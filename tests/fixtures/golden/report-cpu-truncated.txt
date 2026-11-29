@@ -1,0 +1,49 @@
+ntoflame report for cpu run.nfl
+===============================
+
+What was recorded
+-----------------
+  Process       pid 100, CPU mode (counts only time spent running)
+  Length        1.0 seconds, 100 samples at about 100 per second
+  Run finished  no, the end of the recording is missing
+  Dropped       not known (the recording has no end summary)
+  Sampler cost  not known (the recording has no end summary)
+
+How to read the numbers
+-----------------------
+  Every percentage is a share of all samples. The two numbers in brackets are the 95% range: if the
+  program were recorded again, the true share would fall inside this range about 19 times out of 20.
+  A wide range means too few samples to be sure.
+
+Where time goes, counting everything a function calls
+-----------------------------------------------------
+  Share of samples where the function was anywhere on the stack, including time in functions it
+  called.
+  100.0% (96.3 to 100.0)  main  (app)
+   60.0% (50.2 to 69.1)   compute  (app)
+   40.0% (30.9 to 49.8)   a_function_with_a_very_long_name_a_function_with_a_very_long_name_a_fun...
+
+Where time goes, inside the function itself
+-------------------------------------------
+  Share of samples where the function was the one running or waiting, not something it called.
+   60.0% (50.2 to 69.1)  compute  (app)
+   40.0% (30.9 to 49.8)  a_function_with_a_very_long_name_a_function_with_a_very_long_name_a_func...
+
+Time spent waiting
+------------------
+  Not recorded in CPU mode.
+
+What the threads were doing
+---------------------------
+  Share of samples spent in each thread state; RUNNING means on the CPU.
+  RUNNING  100.0% (96.3 to 100.0)
+
+Threads
+-------
+  Samples taken from each thread.
+  1  100 samples  100.0%  main
+
+Things to know
+--------------
+  - The run did not finish cleanly, so the end of the recording may be missing.
+  - This run counts only time on the CPU, so time spent blocked or waiting is not shown.
