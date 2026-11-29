@@ -5,6 +5,7 @@
 // makes scp use the SFTP protocol, and a QNX image may not ship an sftp server,
 // while a plain shell with `cat` is always there.
 import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 
 export interface RemoteOptions {
@@ -132,26 +133,53 @@ export class Remote {
 
 export interface RecordOptions {
   agentLocal: string;
-  agentRemote: string;
+  agentRemote?: string; // default: inside the run's private directory
   pid: number;
   out: string; // local path for the copied .nfl
-  remoteOut: string; // where the agent writes on the target
+  remoteOut?: string; // where the agent writes on the target; default: the private directory
   agentArgs: string[];
+  tmpBase?: string; // where the private directory is made, default /tmp
+}
+
+// A directory only this user can enter, made fresh for one run. mktemp -d gives
+// mode 700 with an unguessable name; a target without mktemp gets mkdir -m 700 on
+// a random name, which fails rather than reuses a directory someone made first.
+async function privateDir(r: Remote, base: string): Promise<string> {
+  const t = await r.run(["mktemp", "-d", `${base}/ntoflame.XXXXXX`]);
+  if (t.code === 255) throw new RemoteError("SSH_FAILED", `Could not reach the target (exit 255).`, t.stderr);
+  const made = new TextDecoder().decode(t.stdout).trim();
+  if (t.code === 0 && made.startsWith(`${base}/ntoflame.`)) return made;
+  const dir = `${base}/ntoflame.${randomBytes(8).toString("hex")}`;
+  const m = await r.run(["mkdir", "-m", "700", dir]);
+  if (m.code !== 0) {
+    throw new RemoteError("SSH_FAILED", `Could not make a private directory in ${base} on the target (exit ${m.code}).`, m.stderr);
+  }
+  return dir;
 }
 
 // Returns what the agent printed to stderr (its one-line run summary).
 export async function record(r: Remote, opts: RecordOptions): Promise<string> {
-  if (!(await r.exists(opts.agentRemote))) {
-    await r.push(opts.agentLocal, opts.agentRemote, "755");
+  const dir = await privateDir(r, opts.tmpBase ?? "/tmp");
+  try {
+    const agent = opts.agentRemote ?? `${dir}/ntoflame-agent`;
+    const remoteOut = opts.remoteOut ?? `${dir}/out.nfl`;
+    // Always a fresh copy, even when one is already there: an agent left by an
+    // older build, or swapped by another user of the target, is never run.
+    await r.push(opts.agentLocal, agent, "700");
+    const res = await r.run([agent, "-p", String(opts.pid), "-o", remoteOut, ...opts.agentArgs]);
+    if (res.code !== 0) {
+      throw new RemoteError("SSH_FAILED", `The agent on the target failed (exit ${res.code}).`, res.stderr);
+    }
+    await r.pull(remoteOut, opts.out);
+    if (opts.remoteOut !== undefined) {
+      const rm = await r.run(["rm", "-f", remoteOut]);
+      if (rm.code !== 0) {
+        throw new RemoteError("SSH_FAILED", `Could not remove ${remoteOut} on the target (exit ${rm.code}).`, rm.stderr);
+      }
+    }
+    return res.stderr;
+  } finally {
+    // Best effort: a failure here must not hide the error that got us here.
+    await r.run(["rm", "-rf", dir]).catch(() => {});
   }
-  const res = await r.run([opts.agentRemote, "-p", String(opts.pid), "-o", opts.remoteOut, ...opts.agentArgs]);
-  if (res.code !== 0) {
-    throw new RemoteError("SSH_FAILED", `The agent on the target failed (exit ${res.code}).`, res.stderr);
-  }
-  await r.pull(opts.remoteOut, opts.out);
-  const rm = await r.run(["rm", "-f", opts.remoteOut]);
-  if (rm.code !== 0) {
-    throw new RemoteError("SSH_FAILED", `Could not remove ${opts.remoteOut} on the target (exit ${rm.code}).`, rm.stderr);
-  }
-  return res.stderr;
 }

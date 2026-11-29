@@ -2,7 +2,7 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -192,7 +192,7 @@ done
 printf 'NFL-FAKE pid=%s%s\\n' "$pid" "$rest" > "$out"
 `;
 
-test("record: pushes a missing agent, runs it, pulls the file, removes the remote copy", async () => {
+test("record: explicit paths: pushes the agent, runs it, pulls the file, removes the remote copy", async () => {
   const remoteDir = trickyDir("record-remote");
   const localDir = trickyDir("record-local");
   const agentLocal = join(localDir, "ntoflame-agent");
@@ -201,27 +201,60 @@ test("record: pushes a missing agent, runs it, pulls the file, removes the remot
   const remoteOut = join(remoteDir, "out file's.nfl");
   const out = join(localDir, "got it.nfl");
   const r = remote({ user: "root" });
-  const opts = { agentLocal, agentRemote, pid: 4242, out, remoteOut, agentArgs: ["--mode", "cpu", "-d", "2"] };
+  const opts = { agentLocal, agentRemote, pid: 4242, out, remoteOut, agentArgs: ["--mode", "cpu", "-d", "2"], tmpBase: remoteDir };
 
   await record(r, opts);
 
   assert.equal(readFileSync(out, "utf8"), "NFL-FAKE pid=4242 [--mode] [cpu] [-d] [2]\n");
   assert.equal(existsSync(remoteOut), false);
-  assert.equal(statSync(agentRemote).mode & 0o777, 0o755);
+  assert.equal(statSync(agentRemote).mode & 0o777, 0o700);
   const cmds = calls().map((c) => c.at(-1)!);
-  assert.equal(cmds.length, 5); // test -x, push, run agent, pull, rm
-  assert.match(cmds[0]!, /^'test' '-x' /);
-  assert.match(cmds[1]!, /^cat > /);
+  assert.equal(cmds.length, 6); // mktemp, push, run agent, pull, rm out, rm private dir
+  assert.match(cmds[0]!, /^'mktemp' '-d' /);
+  assert.match(cmds[1]!, /^cat > .*bin'\\''s agent' && chmod '700' /);
   assert.match(cmds[2]!, /^'.*bin'\\''s agent' '-p' '4242' '-o' '.*' '--mode' 'cpu' '-d' '2'$/);
   assert.match(cmds[3]!, /^cat '/);
   assert.match(cmds[4]!, /^'rm' '-f' /);
+  assert.match(cmds[5]!, /^'rm' '-rf' '.*\/ntoflame\.[A-Za-z0-9]+'$/);
+});
 
-  // Second run: the agent is already there, so there is no push.
-  writeFileSync(logPath, "");
-  await record(r, opts);
-  const again = calls().map((c) => c.at(-1)!);
-  assert.equal(again.length, 4);
-  assert.ok(!again.some((c) => c.startsWith("cat >")));
+test("record: an agent already on the target that differs is replaced before it runs", async () => {
+  const remoteDir = trickyDir("record-stale");
+  const localDir = trickyDir("record-stale-local");
+  const agentLocal = join(localDir, "ntoflame-agent");
+  writeFileSync(agentLocal, FAKE_AGENT);
+  const agentRemote = join(remoteDir, "agent");
+  // A stale or swapped agent: executable, but not the one on this host.
+  writeFileSync(agentRemote, "#!/bin/sh\necho planted >&2\nexit 9\n", { mode: 0o755 });
+  const out = join(localDir, "o.nfl");
+  await record(remote(), { agentLocal, agentRemote, pid: 1, out, agentArgs: [], tmpBase: remoteDir });
+  assert.equal(readFileSync(agentRemote, "utf8"), FAKE_AGENT, "the local agent was pushed over it");
+  assert.equal(readFileSync(out, "utf8"), "NFL-FAKE pid=1\n");
+});
+
+test("record: by default agent and output live in a private directory that is removed after", async () => {
+  const base = trickyDir("record-private");
+  const localDir = trickyDir("record-private-local");
+  const agentLocal = join(localDir, "ntoflame-agent");
+  writeFileSync(agentLocal, FAKE_AGENT);
+  const out = join(localDir, "o.nfl");
+  for (const noMktemp of [false, true]) {
+    if (noMktemp) process.env.FAKE_SSH_NO_MKTEMP = "1";
+    writeFileSync(logPath, "");
+    try {
+      await record(remote(), { agentLocal, pid: 3, out, agentArgs: [], tmpBase: base });
+    } finally {
+      delete process.env.FAKE_SSH_NO_MKTEMP;
+    }
+    assert.equal(readFileSync(out, "utf8"), "NFL-FAKE pid=3\n");
+    const cmds = calls().map((c) => c.at(-1)!);
+    const made = noMktemp ? cmds.find((c) => c.startsWith("'mkdir' '-m' '700' ")) : cmds[0];
+    assert.ok(made, `private directory command (no mktemp: ${noMktemp})`);
+    const run = cmds.find((c) => c.includes("'-p' '3'"))!;
+    assert.match(run, /^'.*\/ntoflame\.[A-Za-z0-9]+\/ntoflame-agent' '-p' '3' '-o' '.*\/ntoflame\.[A-Za-z0-9]+\/out\.nfl'$/);
+    assert.match(cmds.at(-1)!, /^'rm' '-rf' /);
+    assert.deepEqual(readdirSync(base), [], "nothing is left on the target");
+  }
 });
 
 test("record: an agent that exits non-zero gives SSH_FAILED with its message and copies nothing", async () => {

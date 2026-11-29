@@ -24,5 +24,11 @@ while (i < argv.length && argv[i].startsWith("-")) {
 }
 const command = argv.slice(i + 1).join(" ");
 
+// FAKE_SSH_NO_MKTEMP=1 stands in for a target image that ships no mktemp.
+if (process.env.FAKE_SSH_NO_MKTEMP && command.startsWith("'mktemp'")) {
+  process.stderr.write("sh: mktemp: not found\n");
+  process.exit(127);
+}
+
 const res = spawnSync("sh", ["-c", command], { stdio: "inherit" });
 process.exit(res.status ?? 1);

@@ -260,8 +260,10 @@ If Git Bash will not run the `.ts` file directly, use
 SDP environment loaded, `QNX_TARGET` is set and ntoflame finds the QNX libraries there;
 `--bin build/qnx` adds our own binaries.
 
-`ntoflame record` pushes the agent over ssh when it is missing on the guest (default local
-path `build/qnx/ntoflame-agent`, remote `/tmp/ntoflame-agent`), so there is no manual copy.
+`ntoflame record` pushes a fresh copy of the agent over ssh on every run (default local path
+`build/qnx/ntoflame-agent`) into a new mode-700 directory under `/tmp` (from `mktemp -d`, or
+`mkdir -m 700` if the image has no mktemp), and removes that directory afterward, so there is
+no manual copy.
 
 Expect: `make test` prints the same pass counts as on the Mac; `record` writes a
 `.nfl` file and prints the sample count.

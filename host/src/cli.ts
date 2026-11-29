@@ -192,12 +192,16 @@ async function cmdRecord(p: Parsed, io: CliIo): Promise<void> {
     ssh: one(p, "--ssh"),
   });
   const out = one(p, "-o") ?? `ntoflame-${pid}.nfl`;
+  // Without --remote-agent and --remote-out, both live in a fresh private directory
+  // on the target that is removed after the run.
+  const agentRemote = one(p, "--remote-agent");
+  const remoteOut = one(p, "--remote-out");
   const summary = await record(r, {
     agentLocal: one(p, "--agent") ?? "build/qnx/ntoflame-agent",
-    agentRemote: one(p, "--remote-agent") ?? "/tmp/ntoflame-agent",
+    ...(agentRemote === undefined ? {} : { agentRemote }),
     pid,
     out,
-    remoteOut: one(p, "--remote-out") ?? `/tmp/ntoflame-${pid}.nfl`,
+    ...(remoteOut === undefined ? {} : { remoteOut }),
     agentArgs: p.rest,
   });
   if (summary.trim() !== "") io.stderr(summary.endsWith("\n") ? summary : `${summary}\n`);
