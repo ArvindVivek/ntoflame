@@ -139,7 +139,8 @@ export interface RecordOptions {
   agentArgs: string[];
 }
 
-export async function record(r: Remote, opts: RecordOptions): Promise<void> {
+// Returns what the agent printed to stderr (its one-line run summary).
+export async function record(r: Remote, opts: RecordOptions): Promise<string> {
   if (!(await r.exists(opts.agentRemote))) {
     await r.push(opts.agentLocal, opts.agentRemote, "755");
   }
@@ -152,4 +153,5 @@ export async function record(r: Remote, opts: RecordOptions): Promise<void> {
   if (rm.code !== 0) {
     throw new RemoteError("SSH_FAILED", `Could not remove ${opts.remoteOut} on the target (exit ${rm.code}).`, rm.stderr);
   }
+  return res.stderr;
 }
