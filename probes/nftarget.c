@@ -317,7 +317,13 @@ int main(int argc, char **argv)
         return 2;
 #endif
     } else if (strcmp(mode, "fsync") == 0) {
-        g_datafd = open(datapath, O_WRONLY | O_CREAT, 0644);
+        /* The default path is a fixed name in /tmp, so refuse to follow a
+         * symlink planted there and keep the file private. */
+        int oflags = O_WRONLY | O_CREAT;
+#ifdef O_NOFOLLOW
+        oflags |= O_NOFOLLOW;
+#endif
+        g_datafd = open(datapath, oflags, 0600);
         if (g_datafd < 0) {
             perror("nftarget: data file");
             return 1;
