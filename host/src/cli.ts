@@ -58,7 +58,7 @@ Read a recording (FILE is a .nfl recording or a .sym.json profile):
 
 Finding the binaries (for .nfl input):
   --bin DIR      a folder with the target's executables and libraries (repeatable)
-  --sysroot DIR  the QNX target tree, e.g. %QNX_TARGET%
+  --sysroot DIR  the QNX target tree (default: $QNX_TARGET when it is set)
   --force        use local files even when their build id differs from the target
 
   --help, --version
@@ -138,7 +138,8 @@ function loadProfile(path: string, p: Parsed): Profile {
   return buildProfile(file, {
     source: basename(path),
     binDirs: p.flags.get("--bin") ?? [],
-    sysroot: one(p, "--sysroot"),
+    // qnxsdp-env sets QNX_TARGET, so a loaded SDP shell finds libc without flags.
+    sysroot: one(p, "--sysroot") ?? (process.env.QNX_TARGET || undefined),
     force: has(p, "--force"),
   });
 }

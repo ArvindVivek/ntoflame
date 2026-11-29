@@ -2,7 +2,7 @@
 // output, plus help and the friendly errors.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
@@ -135,9 +135,39 @@ test("help, usage errors and bad files give plain messages, not stack traces", a
   assert.equal(bad.code, 1);
   assert.match(bad.err, /not a readable ntoflame recording \(BAD_MAGIC/);
 
-  const noBins = await cli("fold", nfl);
+  // On the Windows host qnxsdp-env sets QNX_TARGET, which would act as a sysroot.
+  const noBins = await withQnxTarget(undefined, () => cli("fold", nfl));
   assert.equal(noBins.code, 0, "missing binaries still give a profile, with addresses as offsets");
   assert.match(noBins.out, /nftarget\+0x/);
+});
+
+async function withQnxTarget<T>(value: string | undefined, fn: () => Promise<T>): Promise<T> {
+  const saved = process.env.QNX_TARGET;
+  if (value === undefined) delete process.env.QNX_TARGET;
+  else process.env.QNX_TARGET = value;
+  try {
+    return await fn();
+  } finally {
+    if (saved === undefined) delete process.env.QNX_TARGET;
+    else process.env.QNX_TARGET = saved;
+  }
+}
+
+test("QNX_TARGET is the sysroot when --sysroot is not given", async () => {
+  const root = tempDir("sysroot");
+  const lib = join(root, "x86_64", "lib");
+  mkdirSync(lib, { recursive: true });
+  for (const f of readdirSync(simBinDir())) copyFileSync(join(simBinDir(), f), join(lib, f));
+
+  const viaEnv = await withQnxTarget(root, () => cli("fold", nfl));
+  assert.equal(viaEnv.code, 0, viaEnv.err);
+  assert.doesNotMatch(viaEnv.out, /\+0x/, "every frame has a name");
+  assert.equal(viaEnv.out, (await cli("fold", nfl, ...bin)).out);
+
+  // An explicit --sysroot wins over the environment.
+  const empty = tempDir("sysroot-empty");
+  const flag = await withQnxTarget(root, () => cli("fold", nfl, "--sysroot", empty));
+  assert.match(flag.out, /nftarget\+0x/);
 });
 
 test("record passes agent options through and copies the recording back", async () => {
