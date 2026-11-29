@@ -21,7 +21,7 @@ CPROBE  := -O1 -fno-omit-frame-pointer -fno-optimize-sibling-calls
 BUILD   := build
 NPM     ?= npm
 
-.PHONY: test test-c test-host typecheck qnx qnx-syntax qnx-unwind demo clean
+.PHONY: test test-c test-host typecheck qnx qnx-syntax qnx-unwind demo sqlite qnx-sqlite clean
 
 test: test-c qnx-syntax test-host typecheck
 
@@ -100,6 +100,25 @@ qnx-unwind: | $(QBUILD)
 	    -lunwind-nto -lunwind-generic
 	-$(QCC) $(QCCFLAGS) -DHAVE_LIBBACKTRACE -o $(QBUILD)/nfprobe-bt probes/nfprobe.c \
 	    -lbacktrace
+
+# ------------------------------------------------------------- demo ----
+# SQLite's speedtest1 benchmark, the demo workload (design.md 6.2). Sources
+# come from scripts/fetch-sources.sh into third_party/sqlite. Frame pointers
+# on so the agent can walk SQLite's stacks; upstream code, so no -Werror.
+SQLITE_DIR := third_party/sqlite
+SQLITE_SRC := $(SQLITE_DIR)/speedtest1.c $(SQLITE_DIR)/sqlite3.c
+SQLITE_FL  := -O2 -g -fno-omit-frame-pointer -I$(SQLITE_DIR) -DSQLITE_THREADSAFE=0 -DSQLITE_OMIT_LOAD_EXTENSION
+
+$(SQLITE_DIR)/sqlite3.c $(SQLITE_DIR)/speedtest1.c:
+	@echo "SQLite sources are missing: run scripts/fetch-sources.sh first" >&2; exit 1
+
+sqlite: $(BUILD)/speedtest1
+
+$(BUILD)/speedtest1: $(SQLITE_SRC) | $(BUILD)
+	$(CC) $(SQLITE_FL) -o $@ $(SQLITE_SRC) -lm
+
+qnx-sqlite: $(SQLITE_SRC) | $(QBUILD)
+	$(QCC) -Vgcc_ntox86_64 $(SQLITE_FL) -o $(QBUILD)/speedtest1 $(SQLITE_SRC) -lm
 
 clean:
 	rm -rf build
