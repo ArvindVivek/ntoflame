@@ -1,0 +1,3 @@
+main;run_test;spin_a 4
+main;run_test;lock_wait;[MUTEX: waiting for a lock] 2
+main;run_test;read_file;[REPLY: waiting on fs-sim] 2

@@ -1,0 +1,4 @@
+main (tid 1);main;run_test;spin_a 3
+main (tid 1);main;run_test;read_file;[REPLY: waiting on fs-sim] 2
+worker (tid 2);main;run_test;lock_wait;[MUTEX: waiting for a lock] 2
+tid 3;main;run_test;spin_a 1
