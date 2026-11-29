@@ -31,7 +31,21 @@ $(BUILD):
 $(BUILD)/nftarget: probes/nftarget.c | $(BUILD)
 	$(CC) $(CSTRICT) $(CPROBE) -pthread -o $@ probes/nftarget.c
 
-test-c: $(BUILD)/nftarget
+# The portable sampler core, its unit tests and the simulated-target recorder.
+# -O1 -g keeps the tests fast and debuggable; -pedantic holds the core to C11.
+CORE_SRC  := $(wildcard target/src/*.c)
+CORE_HDR  := $(wildcard target/include/*.h)
+CTEST_SRC := $(wildcard tests/target/c/*.c)
+CCORE     := $(CSTRICT) -pedantic -O1 -g -Itarget/include
+
+$(BUILD)/ctests: $(CORE_SRC) $(CORE_HDR) $(CTEST_SRC) tests/target/c/t.h | $(BUILD)
+	$(CC) $(CCORE) -Itests/target/c -o $@ $(CORE_SRC) $(CTEST_SRC)
+
+$(BUILD)/nfsim: $(CORE_SRC) $(CORE_HDR) tests/target/nfsim.c | $(BUILD)
+	$(CC) $(CCORE) -o $@ $(CORE_SRC) tests/target/nfsim.c
+
+test-c: $(BUILD)/nftarget $(BUILD)/ctests $(BUILD)/nfsim
+	./$(BUILD)/ctests
 
 test-host: $(BUILD)/nftarget
 	$(NPM) test
