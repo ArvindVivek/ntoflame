@@ -11,15 +11,17 @@ command-line sampler that records full call stacks, can label time spent blocked
 another process, and can show the result as a flame graph or in VS Code. See
 `docs/research.md` for the evidence.
 
-Status: design frozen for the build phase. Everything marked "confirm on day 1" is
-settled by `probes/nfprobe.c` (see `docs/day1-probes.md`).
+Status: the Mac build is done. Every part below is written and tested on the Mac against
+a simulated target (`make test`, `make demo`). The QNX-only files have been checked
+against the documented API but not yet compiled with qcc or run on QNX. Everything
+marked open about QNX is settled by `probes/nfprobe.c` (see `docs/qnx-probes.md`).
 
 ## 1. Architecture
 
 ```
   QNX guest (x86_64, VMware)                    Host (Windows or Mac)
   ---------------------------                   ---------------------
-  target process  <--/proc/<pid>/ctl, as--     ntoflame record   (ssh + scp)
+  target process  <--/proc/<pid>/ctl, as--     ntoflame record   (ssh only)
         ^                                         |
         |  devctl + pread, no ptrace, no trace    v
   ntoflame-agent  -- writes NFL1 file -->      ntoflame symbolize (ELF symtab, build-id)
@@ -56,7 +58,7 @@ The portable files are compiled and unit-tested on the Mac with
 `clang -std=c11 -Wall -Wextra -Werror`. `target/qnx/` is built only by `make qnx`. Because
 the loop is portable and only the backend touches QNX, almost all agent logic is tested
 before the Windows phase; what remains for the guest is whether the backend's devctls
-behave as documented, which the day-1 probe answers first.
+behave as documented, which the QNX probes answer first.
 
 Agent loop, one tick:
 
@@ -83,14 +85,14 @@ defaults: -r 499, -d 10, -o /tmp/ntoflame.nfl, --mode wall, --hold auto
 
 | Command | What it does |
 |---|---|
-| `ntoflame record <host> -p PID [agent opts]` | `scp` the agent if missing, run it over `ssh`, copy the `.nfl` back. |
-| `ntoflame symbolize FILE.nfl --sysroot DIR [--bin DIR]` | Map addresses to functions using ELF `.symtab`, then `.dynsym`; checks the build-id. Writes `FILE.sym.json`. |
+| `ntoflame record <host> -p PID [agent opts]` | Push the agent over `ssh` if it is missing (`cat > path` on the target, not scp: recent OpenSSH scp needs an sftp server the image may not have), run it, copy the `.nfl` back the same way. |
+| `ntoflame symbolize FILE.nfl [--sysroot DIR] [--bin DIR]` | Map addresses to functions using ELF `.symtab`, then `.dynsym`; checks the build-id. Writes `FILE.sym.json`. `--sysroot` defaults to `$QNX_TARGET`. Every other command also takes a `.nfl` with the same options and symbolizes on the fly. |
 | `ntoflame fold FILE` | Folded stacks (`a;b;c 42`), state leaves included. |
 | `ntoflame view FILE` | Writes speedscope JSON and opens it with `speedscope` (npm, MIT). |
 | `ntoflame svg FILE` | Standalone interactive SVG flame graph. Our own writer. |
 | `ntoflame report FILE` | Top functions by self and total share, with 95% intervals, wait-state summary, run health (drops, sampler CPU). |
 | `ntoflame diff A B` | Share change per function with bootstrap intervals; flags only changes whose interval excludes zero. |
-| `ntoflame explain FILE` | Optional. Sends the report (not the binary) to Claude and prints suggestions. Fixture mode by default. |
+| `ntoflame explain FILE` | Optional. Sends the report (not the binary) to Claude and prints suggestions that name a function in the report with its share. Uses recorded replies by default (replay); `--live` calls the API. |
 
 Host files:
 
@@ -105,10 +107,13 @@ Host files:
 | `host/src/svg.ts` | Flame graph SVG writer. |
 | `host/src/stats.ts` | Wilson interval, seeded bootstrap, median ratio. |
 | `host/src/report.ts`, `host/src/diff.ts` | Text report and diff. |
-| `host/src/remote.ts` | `ssh`/`scp` wrapper (Windows OpenSSH and macOS). |
-| `host/src/ai/client.ts` | The one Claude client: fixture mode (default, tests) and live mode. |
+| `host/src/remote.ts` | `ssh` wrapper (Windows OpenSSH and macOS); files go over stdin and stdout. |
+| `host/src/ai/client.ts` | The one Claude client: replay of recorded replies (default, tests) and live mode. |
+| `host/src/explain.ts` | Builds the `explain` input and checks each suggestion against the report. |
+| `host/src/html.ts` | Single-file HTML report (`report --html`), with the SVG inlined. |
 | `host/prompts/explain.v1.md` | Versioned prompt for `explain`. |
 | `host/src/cli.ts` | Argument parsing and command dispatch. |
+| `host/bin/ntoflame.ts` | The executable (`ntoflame` in package.json `bin`). |
 
 ### 1.3 Why TypeScript on Node for the host
 
@@ -189,7 +194,7 @@ Documented facts the design relies on:
 - The procfs page warns that `/proc` is a debugging interface and can affect the target's
   performance. We measure our own cost (END record, `sampler_cpu_ns`) and print it.
 
-Open questions, all settled by the day-1 probe: whether GETGREG works on a thread that is
+Open questions, all settled by the QNX probes: whether GETGREG works on a thread that is
 running on another CPU without stopping it (P2), and how stale TIDSTATUS's `ip` is for
 such a thread (P5).
 
@@ -395,17 +400,22 @@ and is prime so it does not line up with 1, 5 or 10 ms periodic work.
 
 There is one Claude client module, `host/src/ai/client.ts`. It has two modes:
 
-- Fixture mode (the default, and the only mode in tests): requests are matched to recorded
-  responses in `tests/fixtures/ai/` by a hash of the prompt name and input.
+- Replay (the default, and the only mode in tests): requests are matched to recorded
+  replies in `tests/fixtures/ai/` by a hash of the prompt name, version, system prompt
+  and input. `--replies DIR` points at another folder; `--save-reply` records a live reply.
 - Live mode: used only when `ANTHROPIC_API_KEY` is set and `--live` is passed. Default
   model `claude-opus-5-5`, overridable with `--model`.
 
 Prompts live in versioned files (`host/prompts/explain.v1.md`, `host/prompts/tune.v1.md`);
 the prompt version is written into every output.
 
-`ntoflame explain` sends only the text report and folded stacks (never binaries or source
-unless `--with-source DIR` is given) and prints ranked suggestions, each tied to a
-function and its share. This is the cheap, always-shippable AI feature.
+`ntoflame explain` sends only the text report and folded stacks (never binaries or
+source) and prints ranked suggestions, each tied to a function and its share. Each
+suggestion is checked in code before it is shown: the function must be in the report,
+the quoted share must be within 1 point of the report's, and a "cpu" suggestion must not
+name a wait leaf. Suggestions that fail are listed separately with the reason. The
+review asked for one suggestion applied and confirmed by `ntoflame diff` with an interval
+that excludes zero; that is task W13 in the build plan.
 
 The tune loop is a stretch goal. The profiler alone is a complete entry. If built:
 
