@@ -1,0 +1,89 @@
+# Day-1 probes
+
+The first thing run on the QNX guest. Two small programs settle every assumption the
+design makes before any agent code is trusted:
+
+- `probes/nftarget.c`: a target with known behavior (portable; also tested on the Mac).
+- `probes/nfprobe.c`: the probe (QNX only). Each check prints one line
+  `RESULT Pn PASS|FAIL|INFO ...` so the run can be graded with `grep RESULT`.
+
+Exact commands are in `docs/windows-runbook.md`. This file says what each check asks,
+how it passes, and what we do if it fails.
+
+## The target: `nftarget`
+
+| Mode | Behavior | Ground truth printed at exit |
+|---|---|---|
+| `spin` | worker loops 7 ms in `spin_a`, then 3 ms in `spin_b`; stores the phase (1 or 2) in `g_phase` | `truth spin_a_ms ... spin_b_ms ... share_a 0.7000` |
+| `libc` | 2 threads take one mutex and do 64 `write()` calls to `/dev/null` | none; stacks must reach `worker_main` |
+| `reply` | client thread `MsgSend`s to a server thread in the same process, which holds each reply 20 ms | `truth replies N` |
+| `fsync` | `pwrite` 4 KiB then `fsync` in a loop | none; wait leaves must name the filesystem server |
+| `sleep` | idle | none |
+
+`-o FILE` writes the info file the probe reads: `pid`, each `thread <tid> <role>`, each
+`range <function> <lo> <hi>`, the address of `g_phase`, and `ranges_ordered 1` if the
+functions were laid out in source order (required for range grading; the `make qnx`
+flags ensure it).
+
+## The checks
+
+| Check | Command (`nfprobe ...`) | Question | Pass rule |
+|---|---|---|---|
+| P1 | `basic -i spin.info` | Does TIDSTATUS iteration see every thread, using the next-higher-tid rule? | all info-file tids found, no error before `ESRCH` |
+| P2 | `basic` | Do CURTHREAD + GETGREG return `rip/rsp/rbp` for every thread without stopping the process? | GETGREG succeeds for every thread |
+| P3 | `basic` | Does a `pread` of `/proc/<pid>/as` at `rbp` give a saved frame whose return address is in executable memory? | at least one valid frame (the blocked main thread always has one) |
+| P4 | `basic` | Do MAPINFO and MAPDEBUG give executable mappings, their paths, and enough to compute the PIE bias? | exec mappings with paths; `spin_a` located in one; host `addr2line` on the printed address says `spin_a` |
+| P5 | `stale -i spin.info -n 2000` | Is the `ip` of a thread running on another CPU live or stale? Does holding the thread fix it? | phase agreement at least 0.95 and `share_a` within 0.67 to 0.73, from at least 1000 samples, per variant |
+| P6 | `walk -i libc.info -n 1000` | Do frame-pointer walks from inside libc (`write`, mutex wait) reach `worker_main`, with and without the `[sp]` bridge? | at least 95% of stacks reach `worker_main` (either way; bridged result reported separately) |
+| P7 | `cost -i spin.info` | What does each procfs operation cost? | INFO only. Internal, never published |
+| P8 | `nfprobe-unwind walk -i libc.info` | Does libunwind-nto exist in the SDP, link, and walk through libc? | INFO: availability, reach rate, cost |
+| P9 | `nfprobe-bt walk -i libc.info` | Is libbacktrace still shipped in 8.0? | INFO only; we do not depend on it |
+| P10 | `server -i reply.info` and `server -i fsync.info` | Does a REPLY/SEND-blocked thread name its server pid, and can we read the server's `exefile`? | reply mode: at least 90% of client samples are SEND or REPLY, all on our own pid; fsync mode: server name printed |
+| P11 | `basic -p <pid>` as `qnxuser` | What can a non-root user read? | own process: P1 to P4 all pass; root's process: fails with a clear error (expected), message recorded |
+
+P5 runs in three variants (see `docs/design.md`, section 4):
+
+| Variant | How |
+|---|---|
+| A, no hold | `on -C 1 nftarget spin`, `on -C 0 nfprobe stale -m nohold` |
+| B, hold | `on -C 1 nftarget spin`, `on -C 0 nfprobe stale -m hold` |
+| C, same CPU | `on -C 0 nftarget spin`, `on -C 0 nfprobe stale -m nohold -P 60` |
+
+Run P5 and P6 again after switching the VM to 1 vCPU (variant C is then the only one that
+applies).
+
+## Decisions the probes make
+
+| Result | Decision |
+|---|---|
+| P5-A passes | `--hold auto` never holds (cheapest). |
+| P5-A fails, P5-B passes | `--hold auto` holds RUNNING threads only, for one register and stack read. |
+| P5-A and B fail, P5-C passes | Agent warns on multi-CPU and recommends `on -C`; README says so; 1-vCPU accuracy run is the headline. |
+| P6 passes without bridge | Bridge stays on as a fallback but is rarely used. |
+| P6 passes only with bridge | Bridge on by default; samples marked BRIDGED; report shows the share. |
+| P6 fails, P8 passes | `--unwind dwarf` (libunwind-nto with our accessors, task M5.3) becomes the default for stacks that enter libc. |
+| P10 passes | Wait leaves name servers. This is the demo's key picture. |
+| P11 | README documents the exact user and ability requirements found. |
+
+## Kill checks
+
+The entry stops being viable, and the plan changes the same day, if:
+
+1. **P1 or P4 fails** (cannot list threads or mappings through procfs). Nothing else works
+   without them. Re-plan: check whether the image was built with `--secure-procfs=yes`,
+   rebuild without it, retest. If still failing, stop the entry.
+2. **P2 and P3 both fail** (no registers and no stack memory). No stacks at all. Stop the
+   entry.
+3. **P5 fails in all three variants.** CPU-mode profiling is not trustworthy. Narrow the
+   entry to wall-mode wait profiling (blocked threads have exact saved state), and say so
+   in the README.
+4. **P6 fails and P8 is unavailable.** Stacks stop at libc. Ship with truncated stacks
+   clearly flagged, and make the demo use code built with frame pointers only (SQLite and
+   speedtest1 are). Not a kill, but the README must say it.
+
+## What gets saved
+
+All probe output goes to `evidence/day1/` as plain text, named
+`<check>-<variant>-<vcpus>cpu.log` (for example `p5-hold-2cpu.log`), plus the raw CSV
+from `-c` for P5 and P6. P7 output is saved to `evidence/raw/` (gitignored) because it is
+a QNX performance measurement and is not published.
