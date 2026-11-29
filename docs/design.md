@@ -200,7 +200,9 @@ Binary, little-endian, append-only, written by the agent. The C definition in
 
 ```
 header  48 bytes   "NFL1" u16 version u16 mode u32 pid u32 hz u64 start_ns
-                   u32 jitter_pct u32 ncpu u32 flags u32 reserved u64 reserved
+                   u32 jitter_pct u32 ncpu u32 flags u32 seed u64 reserved
+                   (flags: NFL_HF_READONLY, HOLD_AUTO, HOLD_ALWAYS, READY, SIM;
+                    seed: the jitter PRNG seed, so the tick sequence can be replayed)
 record  u8 type  u8 reserved  u16 length  payload[length]
   MODULE  u64 vaddr u64 size u64 file_offset u32 prot u8[20] build_id  str path
   THREAD  u32 tid  str name

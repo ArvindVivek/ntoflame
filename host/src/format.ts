@@ -1,5 +1,5 @@
 // The ntoflame sample stream ("NFL1"), frozen 2026-11-28.
-// TypeScript half of contracts/sample-format.md. The C half is
+// TypeScript half of docs/design.md section 3.1. The C half is
 // target/include/nfl_format.h; tests/host/format-parity.test.ts keeps them equal.
 
 export const NFL_MAGIC = "NFL1";
@@ -48,7 +48,19 @@ export const NFL_MODULE_FIXED_BYTES = 48;
 export const NFL_SAMPLE_FIXED_BYTES = 32;
 export const NFL_END_BYTES = 48;
 
-// Leaf-frame labels, frozen in contracts/folded.md. {server} is replaced by the
+export const NFL_HF_READONLY = 0x01;
+export const NFL_HF_HOLD_AUTO = 0x02;
+export const NFL_HF_HOLD_ALWAYS = 0x04;
+export const NFL_HF_READY = 0x08;
+export const NFL_HF_SIM = 0x10;
+
+// Short state names for reports and tables, indexed by NFL_ST_*.
+export const STATE_NAMES: readonly string[] = [
+  "UNKNOWN", "RUNNING", "READY", "SEND", "RECEIVE", "REPLY", "MUTEX", "CONDVAR", "SEM",
+  "SLEEP", "JOIN", "SIGWAIT", "INTR", "WAITPAGE", "STOPPED", "RWLOCK", "MQUEUE", "OTHER",
+];
+
+// Leaf-frame labels, see docs/design.md section 3.2. {server} is replaced by the
 // server's executable basename, or "pid N" when the name is unknown.
 // RUNNING has no label: the top real frame already says where the CPU is.
 export const LEAF_LABELS: Readonly<Record<number, string | null>> = {

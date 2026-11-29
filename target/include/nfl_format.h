@@ -1,7 +1,7 @@
 /*
  * nfl_format.h - the ntoflame sample stream ("NFL1"), frozen 2026-11-28.
  *
- * This header is the C half of the contract in contracts/sample-format.md.
+ * This header is the C half of the contract in docs/design.md section 3.1.
  * The TypeScript half is host/src/format.ts. tests/host/format-parity.test.ts
  * fails if the two disagree, so change both in one commit or not at all.
  *
@@ -60,6 +60,14 @@
 #define NFL_SF_BRIDGED    0x10u  /* frame 1 taken from [sp] (leaf without frame) */
 #define NFL_SF_REUSED     0x20u  /* thread had not run since last tick: stack reused */
 
+/* Header flags (nfl_header.flags). The hold policy is two bits: neither set
+ * means --hold never. */
+#define NFL_HF_READONLY    0x01u  /* ctl not writable (debugger attached): no holds possible */
+#define NFL_HF_HOLD_AUTO   0x02u  /* --hold auto: RUNNING threads held for the read */
+#define NFL_HF_HOLD_ALWAYS 0x04u  /* --hold always: every sampled thread held */
+#define NFL_HF_READY       0x08u  /* cpu mode also samples READY threads (--ready) */
+#define NFL_HF_SIM         0x10u  /* written by the simulator, not a real target */
+
 /* Fixed-size header, 48 bytes, at offset 0. */
 typedef struct nfl_header {
     char     magic[4];      /* "NFL1" */
@@ -70,8 +78,8 @@ typedef struct nfl_header {
     uint64_t start_ns;      /* CLOCK_REALTIME at start, for the report only */
     uint32_t jitter_pct;    /* +/- jitter on the period, percent */
     uint32_t ncpu;          /* CPUs online on the target */
-    uint32_t flags;         /* reserved, 0 */
-    uint32_t reserved0;
+    uint32_t flags;         /* NFL_HF_* */
+    uint32_t seed;          /* jitter PRNG seed, so a run's tick sequence can be replayed */
     uint64_t reserved1;
 } nfl_header;
 

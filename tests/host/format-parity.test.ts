@@ -47,3 +47,8 @@ test("every state code has a leaf label entry", () => {
   assert.equal(fmt.LEAF_LABELS[fmt.NFL_ST_RUNNING], null);
   assert.match(fmt.LEAF_LABELS[fmt.NFL_ST_REPLY] ?? "", /\{server\}/);
 });
+
+test("every state code has a short name", () => {
+  assert.equal(fmt.STATE_NAMES.length, fmt.NFL_ST_COUNT);
+  assert.equal(fmt.STATE_NAMES[fmt.NFL_ST_REPLY], "REPLY");
+});
