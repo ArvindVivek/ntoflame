@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { replyKey } from "../../host/src/ai/client.ts";
-import { main, stem } from "../../host/src/cli.ts";
+import { main, stem, unsafeForCmd } from "../../host/src/cli.ts";
 import { buildExplainInput } from "../../host/src/explain.ts";
 import { fold } from "../../host/src/fold.ts";
 import { report } from "../../host/src/report.ts";
@@ -205,4 +205,37 @@ test("the installed entry point runs with no warnings on stderr", () => {
   assert.equal(res.status, 0);
   assert.match(res.stdout, /^\d+\.\d+\.\d+\n$/);
   assert.equal(res.stderr, "");
+});
+
+test("unsafeForCmd flags every character cmd.exe treats as syntax", () => {
+  for (const c of ["&", "|", "<", ">", "^", "%", "!", '"', "(", ")", "\n", "\r"]) {
+    assert.ok(unsafeForCmd(`C:\\out\\a${c}b.json`), JSON.stringify(c));
+  }
+  assert.ok(!unsafeForCmd("C:\\Users\\me\\My Profiles\\run-1.speedscope.json"), "spaces are fine once quoted");
+});
+
+test("view on Windows refuses to auto-open a path cmd.exe would misread, and prints it", async () => {
+  const sub = join(dir, "a&calc");
+  mkdirSync(sub, { recursive: true });
+  const o = join(sub, "x.speedscope.json");
+  let opened = 0;
+  const run = async (platform: NodeJS.Platform) => {
+    let err = "";
+    const code = await main(["view", nfl, ...bin, "-o", o], {
+      stdout: () => {},
+      stderr: (s) => (err += s),
+      platform,
+      openViewer: async () => (opened++, true),
+    });
+    return { code, err };
+  };
+  const win = await run("win32");
+  assert.equal(win.code, 0, win.err);
+  assert.equal(opened, 0, "the viewer was not started");
+  assert.match(win.err, /Not opening speedscope automatically/);
+  assert.ok(win.err.includes(`Open it yourself: ${o}\n`));
+  assert.ok(readFileSync(o, "utf8").length > 0, "the file is still written");
+  const mac = await run("darwin");
+  assert.equal(mac.code, 0, mac.err);
+  assert.equal(opened, 1, "elsewhere no shell is involved, so it opens");
 });

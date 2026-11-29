@@ -17,6 +17,7 @@ import { renderReportText, report } from "./report.ts";
 import { toSpeedscope } from "./speedscope.ts";
 import { toSvg } from "./svg.ts";
 import { SymbolizeError, buildProfile } from "./symbolize.ts";
+import { safeText } from "./text.ts";
 import type { Profile } from "./types.ts";
 
 export interface CliIo {
@@ -24,6 +25,8 @@ export interface CliIo {
   stderr: (s: string) => void;
   // Opens a speedscope file; returns false when no viewer is installed.
   openViewer?: (path: string) => Promise<boolean>;
+  // The host OS, injectable so tests can check the Windows path rules on any host.
+  platform?: NodeJS.Platform;
 }
 
 const pkg = JSON.parse(readFileSync(fileURLToPath(new URL("../../package.json", import.meta.url)), "utf8")) as { version: string };
@@ -149,9 +152,24 @@ function write(path: string, text: string, io: CliIo, what: string): void {
   io.stderr(`Wrote ${what} to ${path}\n`);
 }
 
+// On Windows the speedscope command is an npm .cmd shim, which only cmd.exe can run,
+// and cmd.exe reads these characters (and line breaks) as its own syntax. A path that
+// holds any of them is never handed to cmd.exe; the user opens the file by hand.
+const CMD_SPECIAL = /[&|<>^%!"()\r\n]/;
+
+/** True when a path is not safe to pass to cmd.exe, even quoted. */
+export function unsafeForCmd(path: string): boolean {
+  return CMD_SPECIAL.test(path);
+}
+
 function defaultViewer(path: string): Promise<boolean> {
   return new Promise((resolve) => {
-    const child = spawn("speedscope", [path], { stdio: "ignore", detached: true, shell: process.platform === "win32" });
+    // Never shell:true. On Windows the path has passed unsafeForCmd, so quoting it is
+    // enough for cmd.exe; /d skips AutoRun scripts.
+    const child =
+      process.platform === "win32"
+        ? spawn("cmd.exe", ["/d", "/c", "speedscope", `"${path}"`], { stdio: "ignore", detached: true, windowsVerbatimArguments: true })
+        : spawn("speedscope", [path], { stdio: "ignore", detached: true });
     child.on("error", () => resolve(false));
     child.on("spawn", () => {
       child.unref();
@@ -218,6 +236,13 @@ async function run(cmd: string, p: Parsed, io: CliIo): Promise<void> {
       const o = one(p, "-o") ?? `${stem(f)}.speedscope.json`;
       write(o, `${JSON.stringify(toSpeedscope(loadProfile(f, p)))}\n`, io, "the speedscope file");
       if (has(p, "--no-open")) return;
+      if ((io.platform ?? process.platform) === "win32" && unsafeForCmd(o)) {
+        io.stderr(
+          `Not opening speedscope automatically: the path has characters Windows' command shell treats as\n` +
+            `commands. Open it yourself: ${safeText(o)}\n`,
+        );
+        return;
+      }
       const opened = await (io.openViewer ?? defaultViewer)(o);
       if (!opened) {
         io.stderr(
