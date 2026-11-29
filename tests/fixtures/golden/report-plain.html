@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>spin before the fix</title>
+<style>:root{--bg:#f5f1ea;--surface:#fffdf9;--ink:#26201a;--muted:#665c52;--line:#e4dbcf;--track:#efe8dd;--warm:#f2a56e;--cool:#b4c4d5;--cool-line:#c4d1de;--mark:#3b2b1d;--mark-edge:#fffdf9;--note-bg:#fcf4e1;--note-line:#e3c170;--ok-ink:#2a6339;--ok-bg:#e3f0e4;--warn-ink:#7d4a00;--warn-bg:#faecc9;--nfl-bg:#fffdf9}
+@media (prefers-color-scheme:dark){:root{--bg:#151210;--surface:#1e1a17;--ink:#efe8df;--muted:#aaa094;--line:#352e27;--track:#2c2621;--warm:#e39558;--cool:#8296ab;--cool-line:#8fa2b6;--mark:#fff4e6;--mark-edge:#171310;--note-bg:#2a2314;--note-line:#6f5720;--ok-ink:#a5dbb1;--ok-bg:#1f3325;--warn-ink:#f2cd82;--warn-bg:#3a2d12;--nfl-bg:#1e1a17}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:36px 24px 56px}
+h1,h2,p,dl,dd,ul{margin:0}
+ul{padding:0;list-style:none}
+a{color:inherit}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:28px;line-height:1.2;font-weight:650;margin-top:4px;overflow-wrap:anywhere}
+.lede{color:var(--muted);margin-top:6px;max-width:70ch}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:24px}
+.tile,.card{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.tile{padding:14px 16px}
+.tile dt{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tile dd{font-size:22px;line-height:1.3;font-weight:600;margin-top:2px}
+.tile p{font-size:13px;line-height:1.4;color:var(--muted);margin-top:4px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:var(--ok-ink);vertical-align:1px}
+.dot.warn{background:var(--warn-ink)}
+.card{margin-top:16px;padding:22px 24px}
+.split-card h2{font-size:15px}
+.split{display:flex;height:22px;margin-top:12px;border-radius:6px;overflow:hidden;background:var(--track)}
+.split span{display:block;height:100%}
+.split .run,.key.run,.bar.warm i{background:var(--warm)}
+.split .wait,.key.wait,.bar.cool i{background:repeating-linear-gradient(45deg,var(--cool) 0 4px,var(--cool-line) 4px 6px)}
+.split .wait{margin-left:2px}
+.split-key{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:10px;font-size:14px}
+.split-key strong{font-variant-numeric:tabular-nums}
+.key{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+.notes{background:var(--note-bg);border-color:var(--note-line)}
+.notes h2{display:flex;align-items:center;gap:10px}
+.notes svg{flex:none;color:var(--warn-ink)}
+.notes ul{margin-top:10px}
+.notes li{position:relative;padding-left:18px;margin-top:6px}
+.notes li::before{content:"";position:absolute;left:4px;top:.68em;width:5px;height:5px;border-radius:50%;background:var(--warn-ink)}
+nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:20px;font-size:14px}
+nav a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:1px}
+nav a:hover{color:var(--ink);border-color:var(--muted)}
+h2{font-size:19px;line-height:1.3;font-weight:650}
+.intro{color:var(--muted);margin-top:4px;max-width:78ch}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 28px;margin-top:16px;padding:14px 16px;border-radius:8px;background:var(--bg);font-size:13.5px;line-height:1.5}
+.how dt{font-weight:650}
+.how dd{color:var(--muted)}
+.quiet{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.flame{padding:8px 0 20px;overflow:hidden}
+.flame .graph{margin:0 8px}
+.flame svg{display:block;width:100%}
+.flame .nfl-title{font-size:19px;font-weight:650}
+.flame .intro{margin:6px 24px 0;font-size:13.5px}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:14px}
+thead th,thead td{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:0 12px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody th,tbody td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:middle;text-align:left;font-weight:400}
+tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
+thead th.num,td.num{text-align:right;padding-right:0}
+td.num,td.range,.pct{font-variant-numeric:tabular-nums;white-space:nowrap}
+td.range{color:var(--muted)}
+col.c-share{width:36%}
+col.c-range{width:150px}
+col.c-num{width:96px}
+.name{overflow-wrap:anywhere}
+.mono{font:13px/1.45 ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.sub{font-size:12.5px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
+.shares .name{margin-right:10px}
+.mods .name,.mods .sub{display:block}
+.mods .pill{margin-bottom:4px}
+.share{display:flex;align-items:center;gap:12px}
+.pct{flex:none;width:48px;text-align:right;font-weight:600}
+.bar{position:relative;flex:1;min-width:40px;height:10px;border-radius:5px;background:var(--track);overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+.bar b{position:absolute;top:3px;height:4px;min-width:2px;border-radius:2px;background:var(--mark);box-shadow:0 0 0 1px var(--mark-edge)}
+.pill{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap;color:var(--warn-ink);background:var(--warn-bg)}
+.pill.ok{color:var(--ok-ink);background:var(--ok-bg)}
+.more,.empty{color:var(--muted);font-size:13.5px;margin-top:12px}
+.facts{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:8px 24px;margin-top:14px}
+.facts dt{color:var(--muted)}
+footer{margin-top:28px;color:var(--muted);font-size:13px;text-align:center}
+@media (max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.how{grid-template-columns:1fr}}
+@media (max-width:640px){
+main{padding:24px 16px 40px}
+h1{font-size:23px}
+.card{padding:18px 16px}
+.flame{padding:4px 0 16px}
+.flame .graph{margin:0}
+.flame .intro{margin:6px 16px 0}
+.tile dd{font-size:19px}
+table,tbody,tr{display:block}
+colgroup{display:none}
+thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+tbody tr{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+tbody tr:last-child{border-bottom:0}
+tbody th,tbody td{display:block;padding:0;border:0}
+tbody th,td.wide{grid-column:1/-1}
+td.range::before{content:"95% range: "}
+td.count::after{content:" samples"}
+td.num{text-align:right;color:var(--muted)}
+.facts{grid-template-columns:1fr;gap:2px}
+.facts dd{margin-bottom:8px}
+}</style>
+</head>
+<body>
+<main>
+<header>
+<p class="eyebrow">ntoflame profile report</p>
+<h1>spin before the fix</h1>
+<p class="lede">Recorded from process 77 into spin.nfl: 200 samples over 400 ms.</p>
+<dl class="tiles">
+<div class="tile"><dt>Mode</dt><dd>CPU only</dd><p>Counts only time on a CPU. Waiting is not recorded.</p></div>
+<div class="tile"><dt>Length</dt><dd>400 ms</dd><p>Process 77 on the target.</p></div>
+<div class="tile"><dt>Samples</dt><dd>200</dd><p>A sample is one look at what a thread was doing. About 99 were planned per second.</p></div>
+<div class="tile"><dt>Run health</dt><dd><span class="dot warn"></span>1 note</dd><p>The recording was cut short, nothing dropped. <a href="#recording">Details</a></p></div>
+</dl>
+<nav aria-label="Sections"><a href="#total">Total time</a><a href="#self">Self time</a><a href="#waiting">Waiting</a><a href="#states">States</a><a href="#threads">Threads</a><a href="#modules">Modules</a><a href="#recording">Recording</a></nav>
+</header>
+<section class="card notes" id="notes">
+<h2><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="6.4" r="1.1" fill="currentColor"/><rect x="9.1" y="8.9" width="1.8" height="5.6" rx=".9" fill="currentColor"/></svg>Things to know about this recording</h2>
+<ul>
+<li>The run did not finish cleanly, so the end of the recording may be missing.</li>
+</ul>
+</section>
+<section class="card" id="total">
+<h2>Top functions by total time</h2>
+<p class="intro"><strong>Total</strong>: share of samples where this function was anywhere on the stack, so it includes everything it called. Start here to find the expensive parts of the program.</p>
+<dl class="how">
+<div><dt>Share</dt><dd>Percent of all samples. The bar shows the same number.</dd></div>
+<div><dt>95% range</dt><dd>If the program were recorded again, the true share would fall inside this range about 19 times out of 20. A wide range means too few samples to be sure. The small mark near the end of each bar shows it.</dd></div>
+<div><dt>Samples</dt><dd>The raw count behind the share.</dd></div>
+</dl><table class="shares"><colgroup><col><col class="c-share"><col class="c-range"><col class="c-num"></colgroup><thead><tr><th scope="col">Function</th><th scope="col">Total</th><th scope="col">95% range</th><th scope="col" class="num">Samples</th></tr></thead><tbody>
+<tr><th scope="row"><span class="name mono">main</span><span class="sub">spin</span></th><td class="wide"><div class="share"><span class="pct">100.0%</span><span class="bar warm"><i style="width:100.0%"></i><b style="left:98.1%;width:1.9%"></b></span></div></td><td class="range">98.1% to 100.0%</td><td class="num count">200</td></tr>
+<tr><th scope="row"><span class="name mono">spin_a</span><span class="sub">spin</span></th><td class="wide"><div class="share"><span class="pct">75.0%</span><span class="bar warm"><i style="width:75.0%"></i><b style="left:68.6%;width:11.9%"></b></span></div></td><td class="range">68.6% to 80.5%</td><td class="num count">150</td></tr>
+<tr><th scope="row"><span class="name mono">spin_b</span><span class="sub">spin</span></th><td class="wide"><div class="share"><span class="pct">25.0%</span><span class="bar warm"><i style="width:25.0%"></i><b style="left:19.5%;width:11.9%"></b></span></div></td><td class="range">19.5% to 31.4%</td><td class="num count">50</td></tr>
+</tbody></table>
+</section>
+<section class="card" id="self">
+<h2>Top functions by self time</h2>
+<p class="intro"><strong>Self</strong>: share of samples where this function was the innermost one, either running its own code or waiting in a call it made. This is where the time is actually spent.</p>
+<table class="shares"><colgroup><col><col class="c-share"><col class="c-range"><col class="c-num"></colgroup><thead><tr><th scope="col">Function</th><th scope="col">Self</th><th scope="col">95% range</th><th scope="col" class="num">Samples</th></tr></thead><tbody>
+<tr><th scope="row"><span class="name mono">spin_a</span><span class="sub">spin</span></th><td class="wide"><div class="share"><span class="pct">75.0%</span><span class="bar warm"><i style="width:75.0%"></i><b style="left:68.6%;width:11.9%"></b></span></div></td><td class="range">68.6% to 80.5%</td><td class="num count">150</td></tr>
+<tr><th scope="row"><span class="name mono">spin_b</span><span class="sub">spin</span></th><td class="wide"><div class="share"><span class="pct">25.0%</span><span class="bar warm"><i style="width:25.0%"></i><b style="left:19.5%;width:11.9%"></b></span></div></td><td class="range">19.5% to 31.4%</td><td class="num count">50</td></tr>
+</tbody></table>
+</section>
+<section class="card" id="waiting">
+<h2>Time spent waiting</h2>
+<p class="intro">This was a CPU-only recording, which skips threads that are blocked. Record in wall-clock mode to see where a program waits.</p>
+<p class="empty">Nothing to show.</p>
+</section>
+<section class="card" id="states">
+<h2>What the threads were doing</h2>
+<p class="intro">Share of samples spent in each thread state. A state is what the QNX kernel says a thread is doing at that moment.</p>
+<table class="shares"><colgroup><col><col class="c-share"><col class="c-range"><col class="c-num"></colgroup><thead><tr><th scope="col">State</th><th scope="col">Share</th><th scope="col">95% range</th><th scope="col" class="num">Samples</th></tr></thead><tbody>
+<tr><th scope="row"><span class="name">RUNNING</span><span class="sub">Running on a CPU</span></th><td class="wide"><div class="share"><span class="pct">100.0%</span><span class="bar warm"><i style="width:100.0%"></i><b style="left:98.1%;width:1.9%"></b></span></div></td><td class="range">98.1% to 100.0%</td><td class="num count">200</td></tr>
+</tbody></table>
+</section>
+<section class="card" id="threads">
+<h2>Threads</h2>
+<p class="intro">How many samples came from each thread, and its share of all samples.</p>
+<table class="shares"><colgroup><col><col class="c-share"><col class="c-range"><col class="c-num"></colgroup><thead><tr><th scope="col">Thread</th><th scope="col">Share</th><td></td><th scope="col" class="num">Samples</th></tr></thead><tbody>
+<tr><th scope="row"><span class="name">thread 1</span></th><td class="wide"><div class="share"><span class="pct">100.0%</span><span class="bar warm"><i style="width:100.0%"></i></span></div></td><td></td><td class="num count">200</td></tr>
+</tbody></table>
+</section>
+<section class="card" id="modules">
+<h2>Modules and function names</h2>
+<p class="intro">A module is the program itself or a shared library it loaded. Function names come from a copy of each module on this machine, and only if it is the same build that ran on the target.</p>
+<table class="mods"><colgroup><col style="width:42%"><col></colgroup><thead><tr><th scope="col">Module</th><th scope="col">Function names</th></tr></thead><tbody>
+<tr><th scope="row"><span class="name mono">spin</span><span class="sub mono">/data/spin</span></th><td class="wide"><span class="pill">Used anyway</span><span class="sub">The local file is a different build but was used on request. Names may be wrong.</span><span class="sub mono">Local file: build/spin</span></td></tr>
+<tr><th scope="row"><span class="name mono">libm.so.3</span><span class="sub mono">/usr/lib/libm.so.3</span></th><td class="wide"><span class="pill">Different build</span><span class="sub">The local file is not the build that ran, so it was not used. Its frames show as addresses.</span><span class="sub mono">Local file: sysroot/libm.so.3</span></td></tr>
+<tr><th scope="row"><span class="name mono">libold.so</span></th><td class="wide"><span class="pill">Not checked</span><span class="sub">There was no build ID to compare, so the names may be wrong.</span><span class="sub mono">Local file: sysroot/libold.so</span></td></tr>
+</tbody></table>
+</section>
+<section class="card" id="recording">
+<h2>How the recording went</h2>
+<p class="intro">Facts about the run itself, so you can judge how far to trust the numbers above.</p>
+<dl class="facts">
+<dt>Finished</dt><dd>No. The end of the recording is missing.</dd>
+<dt>Planned rate</dt><dd>About 99 samples per second for each thread.</dd>
+<dt>Dropped samples</dt><dd>Unknown, because the summary at the end of the recording is missing.</dd>
+<dt>Sampler cost</dt><dd>Unknown, for the same reason.</dd>
+<dt>Stack note</dt><dd>3 samples had a stack cut short, so outer callers may be missing.</dd>
+<dt>Stack note</dt><dd>1 sample had no usable stack because the thread&#39;s instruction address was invalid.</dd>
+<dt>Stack note</dt><dd>5 samples were rebuilt by scanning the stack, so they are approximate.</dd>
+</dl>
+</section>
+<footer>Made by ntoflame. This page is one file with nothing to download, so it works offline.</footer>
+</main>
+</body>
+</html>
