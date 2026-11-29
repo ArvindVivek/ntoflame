@@ -37,20 +37,22 @@ granted, built on QNX's own `/proc` interfaces.
 - `ntoflame view` opens the profile in speedscope; `ntoflame svg` writes a standalone
   flame graph; `ntoflame report` and `ntoflame diff` give text summaries with
   confidence intervals.
-- [If shipped] `ntoflame explain` asks Claude to read the report and suggest where to
-  look first.
+- `ntoflame explain` asks Claude to read the report and suggest where to look first.
+  Each suggestion must name a function in the profile with its real share, or ntoflame
+  leaves it out and says why.
 
 ### How we built it
 
 A small C agent on the target (about [N] lines) reads thread status, registers and one
 stack window per thread per tick using documented procfs devctls. The host side is
 TypeScript on Node: an ELF symbol reader, the folded-stack and speedscope writers, an
-SVG flame graph writer, and the statistics. Before writing the agent, a day-one probe
-program checked every assumption on the real guest, including whether the instruction
+SVG flame graph writer, and the statistics. Before trusting the agent, a probe program
+checked every assumption on the real guest, including whether the instruction
 pointer of a thread running on another CPU is live or stale ([result]).
 
 ### Accuracy
 
+All runs are in a QNX 8.0 VMware guest, so every number below is from a virtual machine.
 Planted workloads with known answers, at 1 and 2 virtual CPUs: [70:30 split measured as
 X and Y], [REPLY-blocked share], [stack completeness]. Every number is in `evidence/`.
 
@@ -58,7 +60,8 @@ X and Y], [REPLY-blocked share], [stack completeness]. Every number is in `evide
 
 - Sampling a thread on another CPU without stopping it, and proving the result is fresh.
 - QNX 8.0 discontinued the old libbacktrace library, so we wrote our own frame-pointer
-  walker with strict checks, with libunwind-nto as a fallback.
+  walker with strict checks. libunwind-nto stays an option if the probes show
+  frameless libc code losing callers.
 - Doing it with no QNX hardware: everything ran in the QNX 8.0 VMware guest.
 
 ### What we learned
