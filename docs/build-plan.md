@@ -14,8 +14,13 @@ Totals: **32 [MAC]** tasks (28 core, 4 optional in M5) and **12 [WIN]** tasks (1
 1 stretch). The profiler is complete after W9; M5 and W11 (the tune loop) are optional.
 
 Status on 2026-11-29: M0 to M3.5 done (26 tasks) and M5.4 done. Open [MAC] work: M3.6 (needs
-the QNX-built files from Day 0), W12 (submit), M5.1 to M5.3 (optional). Nothing has been
-compiled with qcc or run on QNX yet.
+the QNX-built files from Day 0), W12 (submit), M5.1 to M5.3 (optional). All [WIN] tasks
+(W1 to W11, W13) are open. Nothing has been compiled with qcc or run on QNX yet. Security
+fixes after review are in: escaped control characters in text output, labeled AI lines in
+explain, no shell for speedscope on Windows, a fresh agent in a private directory per record.
+
+**Next step:** W1 on the Windows PC (Day 0): load the SDP env, clone the bundle, run
+`make qnx` and `make qnx-unwind` per `docs/windows-runbook.md`.
 
 ## M0. Scaffold and QNX probes
 
