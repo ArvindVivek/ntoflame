@@ -572,28 +572,89 @@ static void cmd_basic(struct proc *p, const struct info *in, int graded)
 /* ------------------------------------------------------------------ */
 /* stale: P5                                                          */
 
+/* The THREADCTL page does not say the hold has taken effect when devctl
+ * returns. If the hold reaches another CPU asynchronously, reads made right
+ * after it race the stop. Poll TIDSTATUS until the thread leaves RUNNING.
+ * Cap: 200 us, about 10% of a 499 Hz period, so a hold that never lands
+ * costs a bounded slice of the sampling budget. Returns the poll count, or
+ * -1 on timeout; *st holds the last status read. */
+#define HOLD_WAIT_US 200u
+
+static int wait_stopped(struct proc *p, pthread_t tid, procfs_status *st)
+{
+    uint64_t cap = g_cps / (1000000u / HOLD_WAIT_US);
+    uint64_t t0 = ClockCycles();
+    for (int loops = 1;; loops++) {
+        if (tidstatus(p, tid, st) != EOK || st->tid != tid) {
+            return -1;
+        }
+        if (st->state != STATE_RUNNING) {
+            return loops;
+        }
+        if (ClockCycles() - t0 > cap) {
+            return -1;
+        }
+    }
+}
+
+/* P5 variants. HOLD_NOWAIT reads right after the hold devctl (the old probe);
+ * HOLD_WAIT polls until the thread has stopped. Reporting both separates
+ * "hold works but lands late" from "hold does not freeze the thread". */
+enum { V_NOHOLD, V_HOLD_NOWAIT, V_HOLD_WAIT, V_COUNT };
+
+/* 1000 samples per variant puts the 95% interval on share_a at about +/-2.8
+ * points around 0.70, inside the 3-point pass band (docs/day1-probes.md). */
+#define P5_MIN_SAMPLES 1000
+static const char *const k_variant[V_COUNT] = {"nohold", "hold", "hold+wait"};
+
 struct stale_stats {
     int n, in_a, in_b, other, agree, running, ipinval, held_fail;
+    int reg_n, reg_agree, ret_ok; /* GETGREG: rip agrees with the phase; [rbp+8] in worker_main */
+    int wait_timeouts;
+    long wait_loops;
     uint64_t cyc_total;
 };
 
-static void stale_sample(struct proc *p, const struct info *in, pthread_t tid, int use_hold,
+static int phase_of(const struct range *ra, const struct range *rb, uint64_t ip)
+{
+    return in_range(ra, ip) ? 1 : in_range(rb, ip) ? 2 : 0;
+}
+
+static void stale_sample(struct proc *p, const struct info *in, pthread_t tid, int variant,
                          struct stale_stats *s)
 {
     const struct range *ra = find_range(in, "spin_a");
     const struct range *rb = find_range(in, "spin_b");
+    const struct range *caller = find_range(in, "worker_main");
     procfs_status st;
     int phase = 0;
     uint64_t t0 = ClockCycles();
     int held = 0;
-    if (use_hold) {
+    int err = EOK;
+    if (variant != V_NOHOLD) {
         held = hold(p, tid) == EOK;
         if (!held) {
             s->held_fail++;
         }
     }
-    int err = tidstatus(p, tid, &st);
-    /* Read the live phase right after the ip: the gap is microseconds,
+    if (held && variant == V_HOLD_WAIT) {
+        int loops = wait_stopped(p, tid, &st);
+        if (loops < 0) {
+            s->wait_timeouts++;
+        } else {
+            s->wait_loops += loops;
+        }
+    } else {
+        err = tidstatus(p, tid, &st);
+    }
+    /* The sampler unwinds from GETGREG's rbp, so grade it in the same sample:
+     * a fresh ip with a stale frame pointer gives stacks that look right and
+     * are not. spin_a and spin_b are leaves with frames, so [rbp+8] is the
+     * return address into worker_main. */
+    uint64_t rip = 0, rsp = 0, rbp = 0, ret = 0;
+    int regs = get_regs(p, tid, &rip, &rsp, &rbp) == EOK;
+    int ret_read = regs && read_mem(p, rbp + 8, &ret, sizeof ret) == (ssize_t)sizeof ret;
+    /* Read the live phase right after the registers: the gap is microseconds,
      * the phases last 3 and 7 ms, so a fresh ip agrees almost always. */
     ssize_t got = read_mem(p, in->phase_addr, &phase, sizeof phase);
     if (held) {
@@ -606,31 +667,52 @@ static void stale_sample(struct proc *p, const struct info *in, pthread_t tid, i
     s->n++;
     s->running += st.state == STATE_RUNNING;
     s->ipinval += (st.flags & _DEBUG_FLAG_IPINVAL) != 0;
-    int where = in_range(ra, st.ip) ? 1 : in_range(rb, st.ip) ? 2 : 0;
+    int where = phase_of(ra, rb, st.ip);
     s->in_a += where == 1;
     s->in_b += where == 2;
     s->other += where == 0;
     s->agree += where != 0 && where == phase;
+    int rwhere = regs ? phase_of(ra, rb, rip) : 0;
+    if (regs) {
+        s->reg_n++;
+        s->reg_agree += rwhere != 0 && rwhere == phase;
+        s->ret_ok += ret_read && in_range(caller, ret);
+    }
     if (g_csv != NULL) {
-        fprintf(g_csv, "%s,%d,%s,%u,0x%" PRIx64 ",%d,%d\n", use_hold ? "hold" : "nohold",
-                (int)tid, state_name(st.state), st.last_cpu, (uint64_t)st.ip, where, phase);
+        fprintf(g_csv, "%s,%d,%s,%u,0x%" PRIx64 ",%d,%d,0x%" PRIx64 ",%d,%d\n", k_variant[variant],
+                (int)tid, state_name(st.state), st.last_cpu, (uint64_t)st.ip, where, phase,
+                rip, rwhere, ret_read && in_range(caller, ret));
     }
 }
 
-static void stale_report(const char *variant, const struct stale_stats *s)
+static void stale_report(int variant, const struct stale_stats *s)
 {
     double n = s->n > 0 ? (double)s->n : 1.0;
+    double rn = s->reg_n > 0 ? (double)s->reg_n : 1.0;
     double inrange = (double)(s->in_a + s->in_b) / n;
     double agree = (double)s->agree / n;
+    double reg_agree = (double)s->reg_agree / rn;
+    double ret_ok = (double)s->ret_ok / rn;
     double share_a = (s->in_a + s->in_b) > 0 ? (double)s->in_a / (double)(s->in_a + s->in_b) : 0;
     /* Pass rule (docs/day1-probes.md P5): agreement with the live phase >= 95%
-     * and the 70:30 split recovered within 3 points. 95% leaves room for the
-     * microsecond race between reading ip and reading g_phase. */
-    int pass = s->n >= 100 && agree >= 0.95 && share_a >= 0.67 && share_a <= 0.73;
+     * for both the TIDSTATUS ip and the GETGREG rip, the return address at
+     * [rbp+8] inside worker_main >= 95%, and the 70:30 split recovered within
+     * 3 points. 95% leaves room for the microsecond race between reading the
+     * registers and reading g_phase, and for samples in a prologue. */
+    int pass = s->n >= P5_MIN_SAMPLES && agree >= 0.95 && reg_agree >= 0.95 && ret_ok >= 0.95 &&
+               share_a >= 0.67 && share_a <= 0.73;
     verdict("P5", pass,
-            "variant=%s samples=%d in_spin=%.3f phase_agree=%.3f share_a=%.3f (truth 0.700) "
-            "running=%d ipinval=%d hold_fail=%d",
-            variant, s->n, inrange, agree, share_a, s->running, s->ipinval, s->held_fail);
+            "variant=%s samples=%d in_spin=%.3f phase_agree=%.3f greg_agree=%.3f rbp_ret_ok=%.3f "
+            "share_a=%.3f (truth 0.700) running=%d ipinval=%d hold_fail=%d",
+            k_variant[variant], s->n, inrange, agree, reg_agree, ret_ok, share_a, s->running,
+            s->ipinval, s->held_fail);
+    if (variant == V_HOLD_WAIT) {
+        verdict("P5", -1, "variant=%s mean_wait_polls=%.2f wait_timeouts=%d (cap %u us)",
+                k_variant[variant],
+                s->n > s->wait_timeouts ? (double)s->wait_loops / (double)(s->n - s->wait_timeouts)
+                                        : 0.0,
+                s->wait_timeouts, HOLD_WAIT_US);
+    }
 }
 
 static void cmd_stale(struct proc *p, const struct info *in, int nsamples, int hz, const char *which)
@@ -655,28 +737,42 @@ static void cmd_stale(struct proc *p, const struct info *in, int nsamples, int h
                (int)p->pid);
     }
     pthread_t tid = in->tids[0];
-    struct stale_stats sn, sh;
-    memset(&sn, 0, sizeof sn);
-    memset(&sh, 0, sizeof sh);
+    struct stale_stats s[V_COUNT];
+    memset(s, 0, sizeof s);
+    int on[V_COUNT] = {do_nohold, do_hold, do_hold};
+    int variants[V_COUNT];
+    int nv = 0;
+    for (int v = 0; v < V_COUNT; v++) {
+        if (on[v]) {
+            variants[nv++] = v;
+        }
+    }
+    if (nv == 0) {
+        verdict("P5", 0, "no variant can run (-m %s)", which);
+        return;
+    }
     long period = 1000000000L / hz;
     struct timespec next;
     clock_gettime(CLOCK_MONOTONIC, &next);
-    /* Alternate the variants in blocks of 50 so drift hits both equally. */
-    for (int i = 0; i < nsamples; i++) {
-        int use_hold = do_hold && (!do_nohold || ((i / 50) % 2 == 1));
-        stale_sample(p, in, tid, use_hold, use_hold ? &sh : &sn);
+    /* Rotate the variants in blocks of 50 so drift hits each equally. -n is
+     * per variant, so every variant gets the full sample count. */
+    for (int i = 0; i < nsamples * nv; i++) {
+        int v = variants[(i / 50) % nv];
+        stale_sample(p, in, tid, v, &s[v]);
         /* Period jitter of +/-10% keeps the ticks from locking onto the
          * workload's 10 ms cycle. */
         long jitter = (long)(rand() % 21 - 10) * period / 100;
         sleep_until(&next, period + jitter);
     }
-    if (do_nohold) {
-        stale_report("nohold", &sn);
+    for (int k = 0; k < nv; k++) {
+        stale_report(variants[k], &s[variants[k]]);
     }
     if (do_hold) {
-        stale_report("hold", &sh);
-        verdict("P5", -1, "hold_cost_us_per_sample=%.1f nohold_cost_us_per_sample=%.1f (INTERNAL)",
-                sh.n ? cyc_us(sh.cyc_total) / sh.n : 0.0, sn.n ? cyc_us(sn.cyc_total) / sn.n : 0.0);
+        verdict("P5", -1,
+                "cost_us_per_sample nohold=%.1f hold=%.1f hold+wait=%.1f (INTERNAL)",
+                s[V_NOHOLD].n ? cyc_us(s[V_NOHOLD].cyc_total) / s[V_NOHOLD].n : 0.0,
+                s[V_HOLD_NOWAIT].n ? cyc_us(s[V_HOLD_NOWAIT].cyc_total) / s[V_HOLD_NOWAIT].n : 0.0,
+                s[V_HOLD_WAIT].n ? cyc_us(s[V_HOLD_WAIT].cyc_total) / s[V_HOLD_WAIT].n : 0.0);
     }
     printf("  Note: run once with target and probe on different CPUs (on -C 1 / on -C 0) and once\n"
            "  with both on CPU 0 and the probe at a higher priority (-P 60). See day1-probes.md.\n");
@@ -783,7 +879,11 @@ static void cmd_walk(struct proc *p, const struct info *in, int nsamples, int hz
         uint64_t rip, rsp, rbp;
         uint64_t t0 = ClockCycles();
         int held = p->writable && hold(p, tid) == EOK;
-        int ok = tidstatus(p, tid, &st) == EOK && st.tid == tid &&
+        /* Same wait as P5's hold+wait variant: do not read the stack of a
+         * thread the hold has not reached yet. A timeout still walks; the
+         * stack may then be torn, which the reach rate shows. */
+        int ok = (held ? wait_stopped(p, tid, &st) >= 0 || st.tid == tid
+                       : tidstatus(p, tid, &st) == EOK && st.tid == tid) &&
                  get_regs(p, tid, &rip, &rsp, &rbp) == EOK;
         struct walk w, wb;
         if (ok) {

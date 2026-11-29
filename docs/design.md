@@ -281,8 +281,19 @@ Three variants, run back to back:
 | B, hold | as A, but each sample does THREADCTL `ONE_THREAD_HOLD`, read, `ONE_THREAD_CONT` | Does holding force a fresh register save? What does it cost? |
 | C, same CPU | target and probe both `on -C 0`, probe SCHED_FIFO priority 60 | With one CPU the target is preempted at each tick, so its state is always saved. |
 
-Decision rule (pass means phase agreement of at least 95% and a 70:30 split recovered
-within 3 points, from at least 1000 samples):
+Two details keep variant B honest. The THREADCTL page does not say the hold has taken
+effect when the call returns, so B runs twice: once reading at once, once after polling
+TIDSTATUS until the thread leaves RUNNING (capped at 200 microseconds, poll count
+recorded). The agent always does the second. And the sampler unwinds from GETGREG's
+`rbp`, not only from TIDSTATUS's `ip`, so every sample also grades GETGREG's `rip`
+against the phase and checks that the return address at `[rbp+8]` lies in `worker_main`,
+the caller of both spin functions. A live ip with a stale frame pointer would give stacks
+that look right and are wrong.
+
+Decision rule (pass means, from at least 1000 samples, phase agreement of at least 95%
+for both the TIDSTATUS ip and the GETGREG rip, a return address at `[rbp+8]` inside
+`worker_main` in at least 95%, and a 70:30 split recovered within 3 points; B is read
+from its waiting run):
 
 - A passes: default `--hold auto` never holds. Cheapest path.
 - A fails, B passes: `--hold auto` holds only threads whose state is RUNNING, for the

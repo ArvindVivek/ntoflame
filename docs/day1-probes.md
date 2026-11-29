@@ -33,7 +33,7 @@ flags ensure it).
 | P2 | `basic` | Do CURTHREAD + GETGREG return `rip/rsp/rbp` for every thread without stopping the process? | GETGREG succeeds for every thread |
 | P3 | `basic` | Does a `pread` of `/proc/<pid>/as` at `rbp` give a saved frame whose return address is in executable memory? | at least one valid frame (the blocked main thread always has one) |
 | P4 | `basic` | Do MAPINFO and MAPDEBUG give executable mappings, their paths, and enough to compute the PIE bias? | exec mappings with paths; `spin_a` located in one; host `addr2line` on the printed address says `spin_a` |
-| P5 | `stale -i spin.info -n 2000` | Is the `ip` of a thread running on another CPU live or stale? Does holding the thread fix it? | phase agreement at least 0.95 and `share_a` within 0.67 to 0.73, from at least 1000 samples, per variant |
+| P5 | `stale -i spin.info -n 2000` | Is the `ip` of a thread running on another CPU live or stale? Are GETGREG's `rip` and `rbp` live too? Does holding the thread fix it? | per variant, from at least 1000 samples: phase agreement at least 0.95 for both the TIDSTATUS `ip` and the GETGREG `rip`; the return address at `[rbp+8]` inside `worker_main` at least 0.95; `share_a` within 0.67 to 0.73 |
 | P6 | `walk -i libc.info -n 1000` | Do frame-pointer walks from inside libc (`write`, mutex wait) reach `worker_main`, with and without the `[sp]` bridge? | at least 95% of stacks reach `worker_main` (either way; bridged result reported separately) |
 | P7 | `cost -i spin.info` | What does each procfs operation cost? | INFO only. Internal, never published |
 | P8 | `nfprobe-unwind walk -i libc.info` | Does libunwind-nto exist in the SDP, link, and walk through libc? | INFO: availability, reach rate, cost |
@@ -48,6 +48,13 @@ P5 runs in three variants (see `docs/design.md`, section 4):
 | A, no hold | `on -C 1 nftarget spin`, `on -C 0 nfprobe stale -m nohold` |
 | B, hold | `on -C 1 nftarget spin`, `on -C 0 nfprobe stale -m hold` |
 | C, same CPU | `on -C 0 nftarget spin`, `on -C 0 nfprobe stale -m nohold -P 60` |
+
+Variant B prints two results. `hold` reads right after the hold devctl returns. `hold+wait`
+first polls TIDSTATUS until the thread has left RUNNING, for at most 200 microseconds, and
+prints the mean poll count and the number of timeouts. The THREADCTL page does not say the
+hold has taken effect when the call returns. If `hold` fails and `hold+wait` passes, the
+hold lands late, and the agent always waits (it does). Read the decision table with
+`hold+wait` as P5-B. `-m both` runs all three, `-n` samples each.
 
 Run P5 and P6 again after switching the VM to 1 vCPU (variant C is then the only one that
 applies).
