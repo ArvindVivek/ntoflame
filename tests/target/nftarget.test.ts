@@ -1,4 +1,4 @@
-// Smoke tests for the portable day-1 target workload (probes/nftarget.c),
+// Smoke tests for the portable target workload (probes/nftarget.c),
 // built for the host by `make test`. On QNX the probe grades its samples
 // against what this program reports, so its ground truth must hold here too.
 import { test } from "node:test";

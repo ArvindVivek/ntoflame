@@ -1,4 +1,4 @@
-# Day-1 probes
+# QNX probes
 
 The first thing run on the QNX guest. Two small programs settle every assumption the
 design makes before any agent code is trusted:
@@ -72,7 +72,7 @@ applies).
 | P10 passes | Wait leaves name servers. This is the demo's key picture. |
 | P11 | README documents the exact user and ability requirements found. |
 
-## Kill checks
+## Stop rules
 
 The entry stops being viable, and the plan changes the same day, if:
 
@@ -86,11 +86,11 @@ The entry stops being viable, and the plan changes the same day, if:
    in the README.
 4. **P6 fails and P8 is unavailable.** Stacks stop at libc. Ship with truncated stacks
    clearly flagged, and make the demo use code built with frame pointers only (SQLite and
-   speedtest1 are). Not a kill, but the README must say it.
+   speedtest1 are). Not a reason to stop, but the README must say it.
 
 ## What gets saved
 
-All probe output goes to `evidence/day1/` as plain text, named
+All probe output goes to `evidence/probes/` as plain text, named
 `<check>-<variant>-<vcpus>cpu.log` (for example `p5-hold-2cpu.log`), plus the raw CSV
 from `-c` for P5 and P6. P7 output is saved to `evidence/raw/` (gitignored) because it is
 a QNX performance measurement and is not published.

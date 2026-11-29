@@ -1,8 +1,11 @@
 # Windows runbook
 
 Exact steps for the Windows phase, in order. Each step lists what you should see. If a
-step's output differs, stop and note it in `evidence/day1/NOTES.md` before going on; the
-decision tables in `docs/day1-probes.md` say what each failure means.
+step's output differs, stop and note it in `evidence/probes/NOTES.md` before going on; the
+decision tables in `docs/qnx-probes.md` say what each failure means.
+
+Every number in this project comes from a VMware guest, so results are shares within one
+profile, never timings.
 
 Lines starting with `>` are typed in a Windows command prompt. Lines starting with `$`
 are typed in Git Bash started from that prompt (step 1.3), so it inherits the QNX
@@ -20,7 +23,7 @@ has no remote on purpose.
 ## 1. Host setup (once)
 
 1.1 Install: QNX Software Center with SDP 8.0 (default path `C:\Users\<you>\qnx800`),
-VMware Workstation (or Player), Git for Windows (gives Git Bash, ssh and scp), Node.js 22
+VMware Workstation (or Player), Git for Windows (gives Git Bash and ssh), Node.js 22
 LTS or newer.
 
 1.2 Load the QNX environment:
@@ -107,17 +110,24 @@ $ ssh root@QNX pidin info | head -5
 Expect: `QNX qnx 8.0.0 ... x86_64`; `pidin info` shows 2 CPUs. Users `root`, `qnxuser`,
 `user1`..`user6` have passwords equal to their names.
 
-Copy the probes:
+Copy the probes. Files go over ssh with `cat` (not scp), since the QNX image may have no sftp server:
 
 ```
-$ scp build/qnx/nftarget build/qnx/nfprobe root@QNX:/tmp/
-$ mkdir -p evidence/day1
-$ cp C:/qnxvm/options.txt evidence/day1/mkqnximage-options.txt
+$ ssh root@QNX 'cat > /tmp/nftarget && chmod 755 /tmp/nftarget' < build/qnx/nftarget
+$ ssh root@QNX 'cat > /tmp/nfprobe && chmod 755 /tmp/nfprobe' < build/qnx/nfprobe
+$ mkdir -p evidence/probes
+$ cp C:/qnxvm/options.txt evidence/probes/mkqnximage-options.txt
 ```
 
-## 4. Day-1 probes (W3)
+## 4. QNX probes (W3)
 
 Run everything below in one ssh session (`ssh root@QNX`). Save each output with `tee`.
+
+N5. vCPU count. Variants A and B (`on -C 1` for the target, `on -C 0` for the probe)
+need a guest with 2 vCPUs. The 1-vCPU runs (4.8) need the VM's processor count changed
+in VMware: power the VM off, open VM Settings > Processors, set 1, and boot. To
+reconfigure the VM only once, run every 2-vCPU probe (4.1 to 4.7) first, then switch to
+1 vCPU once and run the 1-vCPU set (4.8).
 
 4.1 P1 to P4 on the spin target:
 
@@ -149,7 +159,7 @@ Expect: `spin_a`.
 ```
 
 Expect per variant: `RESULT P5 PASS|FAIL variant=... samples=2000 in_spin=... phase_agree=... share_a=...`.
-Write down which variants pass; `docs/day1-probes.md` turns that into the hold default.
+Write down which variants pass; `docs/qnx-probes.md` turns that into the hold default.
 Also check the nftarget `truth` line printed when it was slain (share_a 0.7000).
 
 4.3 P6 (and P8), stack walks out of libc:
@@ -205,36 +215,53 @@ problem (that is the expected result; record the exact text).
 4.7 Copy results to the PC:
 
 ```
-$ scp 'root@QNX:/tmp/*.log' 'root@QNX:/tmp/*.csv' evidence/day1/
-$ scp 'qnxuser@QNX:~/p11-*.log' evidence/day1/
+$ ssh root@QNX 'cd /tmp && tar cf - *.log *.csv' | tar xf - -C evidence/probes
+$ ssh qnxuser@QNX 'cd ~ && tar cf - p11-*.log' | tar xf - -C evidence/probes
 $ mkdir -p evidence/raw
-$ mv evidence/day1/p7-2cpu.log evidence/raw/
-$ grep -h RESULT evidence/day1/*.log
+$ mv evidence/probes/p7-2cpu.log evidence/raw/
+$ grep -h RESULT evidence/probes/*.log
 ```
 
-4.8 Repeat 4.2 (variant C only) and 4.3 at 1 vCPU: shut the guest down, set Processors to
-1, boot, and save as `*-1cpu.log`.
+4.8 Now switch once to 1 vCPU (see N5): shut the guest down, set Processors to 1, boot,
+and push the probes again (the commands in section 3). Repeat 4.2 (variant C only) and
+4.3, and save as `*-1cpu.log`. With one CPU there is no CPU 1, so start the target with
+`on -C 0` in 4.3 as well. Then pull the new logs the same way as in 4.7.
 
 4.9 Commit the evidence and decisions (W4):
 
 ```
-$ git add evidence/day1
-$ git commit -m "Record day-1 probe results"
+$ git add evidence/probes
+$ git commit -m "Record QNX probe results"
 ```
+
+4.10 (N4) Copy one QNX-built `build/qnx/nftarget` ELF, and one raw agent capture once
+W6 exists (section 5), to the Mac into `tests/fixtures/local/`. That folder is gitignored
+and never committed, because a QNX binary links QNX libc. On the Mac,
+`tests/host/qnx-elf.test.ts` then runs against these files and skips when the folder is
+empty.
 
 ## 5. Build and run the agent (W5, W6)
 
-Sections 5 and 6 use targets and commands added in the Mac build phase (`ntoflame-agent`
-in `make qnx` by M1.6, `host/src/cli.ts` by M2.10, `make qnx-sqlite` and
-`scripts/fetch-sources.sh` by M3.2). Before that, only sections 0 to 4 apply.
+Sections 5 and 6 use targets and commands that all exist now: `ntoflame-agent` in
+`make qnx`, `host/bin/ntoflame.ts`, `make qnx-sqlite` and `scripts/fetch-sources.sh`.
+They were tested on the Mac against the simulator (`make demo`), but have not been
+compiled with qcc or run on QNX yet.
 
 ```
 $ make qnx
-$ scp build/qnx/ntoflame-agent root@QNX:/tmp/
 $ npm ci
 $ make test
-$ node host/src/cli.ts record QNX -p $(ssh root@QNX pidin -f a -P nftarget | tail -1) -d 10
+$ host/bin/ntoflame.ts record root@QNX -p $(ssh root@QNX pidin -f a -P nftarget | tail -1) -d 10
+$ host/bin/ntoflame.ts report ntoflame-<pid>.nfl --bin build/qnx
 ```
+
+If Git Bash will not run the `.ts` file directly, use
+`node --disable-warning=ExperimentalWarning host/bin/ntoflame.ts` in its place. With the
+SDP environment loaded, `QNX_TARGET` is set and ntoflame finds the QNX libraries there;
+`--bin build/qnx` adds our own binaries.
+
+`ntoflame record` pushes the agent over ssh when it is missing on the guest (default local
+path `build/qnx/ntoflame-agent`, remote `/tmp/ntoflame-agent`), so there is no manual copy.
 
 Expect: `make test` prints the same pass counts as on the Mac; `record` writes a
 `.nfl` file and prints the sample count.
@@ -247,11 +274,12 @@ Accuracy runs follow `docs/design.md` section 6.1; outputs go to
 ```
 $ scripts/fetch-sources.sh
 $ make qnx-sqlite
-$ scp build/qnx/speedtest1 root@QNX:/tmp/
+$ ssh root@QNX 'cat > /tmp/speedtest1 && chmod 755 /tmp/speedtest1' < build/qnx/speedtest1
 # /tmp/speedtest1 --size 50 /tmp/st1.db &
-$ node host/src/cli.ts record QNX -p <pid> -d 20 --mode wall -o evidence/demo/st1-wall.nfl
-$ node host/src/cli.ts svg evidence/demo/st1-wall.nfl
-$ node host/src/cli.ts view evidence/demo/st1-wall.nfl
+$ host/bin/ntoflame.ts record root@QNX -p <pid> -d 20 --mode wall -o evidence/raw/st1-wall.nfl
+$ host/bin/ntoflame.ts symbolize evidence/raw/st1-wall.nfl --bin build/qnx -o evidence/demo/st1-wall.sym.json
+$ host/bin/ntoflame.ts svg evidence/demo/st1-wall.sym.json
+$ host/bin/ntoflame.ts view evidence/demo/st1-wall.sym.json --no-open
 ```
 
 Expect: a flame graph with the SQLite VDBE and B-tree code on the CPU side and a

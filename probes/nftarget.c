@@ -81,7 +81,7 @@ static volatile uint64_t g_sink;
 /* Which spin function the worker is in right now: 1 = spin_a, 2 = spin_b.
  * The probe reads this through /proc/<pid>/as at the moment it samples the
  * ip. Memory is coherent across CPUs, so it is a live reference that tells
- * a fresh ip from a stale one (day-1 check P5). */
+ * a fresh ip from a stale one (probe P5). */
 volatile int g_phase;
 
 NOINLINE void spin_a(uint64_t until)

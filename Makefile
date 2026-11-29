@@ -94,7 +94,7 @@ qnx-syntax:
 
 # Optional: the probe with libunwind-nto (P8) and libbacktrace (P9) compiled
 # in. Either library may be absent from the SDP; build failures here are an
-# answer, not a blocker (see docs/day1-probes.md).
+# answer, not a blocker (see docs/qnx-probes.md).
 qnx-unwind: | $(QBUILD)
 	$(QCC) $(QCCFLAGS) -DHAVE_LIBUNWIND -o $(QBUILD)/nfprobe-unwind probes/nfprobe.c \
 	    -lunwind-nto -lunwind-generic

@@ -1,8 +1,8 @@
 /*
- * nfprobe - ntoflame's day-1 kill checks, run on the QNX 8.0 x86_64 guest.
+ * nfprobe - ntoflame's QNX probes, run on the QNX 8.0 x86_64 guest.
  *
  * It answers, with numbers, the questions that decide whether ntoflame's
- * design works (see docs/day1-probes.md for each pass/fail rule):
+ * design works (see docs/qnx-probes.md for each pass/fail rule):
  *
  *   basic   P1 TIDSTATUS walks every thread of a running process
  *           P2 CURTHREAD + GETGREG give rip/rsp/rbp without stopping it
@@ -603,7 +603,7 @@ static int wait_stopped(struct proc *p, pthread_t tid, procfs_status *st)
 enum { V_NOHOLD, V_HOLD_NOWAIT, V_HOLD_WAIT, V_COUNT };
 
 /* 1000 samples per variant puts the 95% interval on share_a at about +/-2.8
- * points around 0.70, inside the 3-point pass band (docs/day1-probes.md). */
+ * points around 0.70, inside the 3-point pass band (docs/qnx-probes.md). */
 #define P5_MIN_SAMPLES 1000
 static const char *const k_variant[V_COUNT] = {"nohold", "hold", "hold+wait"};
 
@@ -694,7 +694,7 @@ static void stale_report(int variant, const struct stale_stats *s)
     double reg_agree = (double)s->reg_agree / rn;
     double ret_ok = (double)s->ret_ok / rn;
     double share_a = (s->in_a + s->in_b) > 0 ? (double)s->in_a / (double)(s->in_a + s->in_b) : 0;
-    /* Pass rule (docs/day1-probes.md P5): agreement with the live phase >= 95%
+    /* Pass rule (docs/qnx-probes.md P5): agreement with the live phase >= 95%
      * for both the TIDSTATUS ip and the GETGREG rip, the return address at
      * [rbp+8] inside worker_main >= 95%, and the 70:30 split recovered within
      * 3 points. 95% leaves room for the microsecond race between reading the
@@ -775,7 +775,7 @@ static void cmd_stale(struct proc *p, const struct info *in, int nsamples, int h
                 s[V_HOLD_WAIT].n ? cyc_us(s[V_HOLD_WAIT].cyc_total) / s[V_HOLD_WAIT].n : 0.0);
     }
     printf("  Note: run once with target and probe on different CPUs (on -C 1 / on -C 0) and once\n"
-           "  with both on CPU 0 and the probe at a higher priority (-P 60). See day1-probes.md.\n");
+           "  with both on CPU 0 and the probe at a higher priority (-P 60). See qnx-probes.md.\n");
 }
 
 /* ------------------------------------------------------------------ */
