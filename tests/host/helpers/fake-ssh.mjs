@@ -1,0 +1,28 @@
+#!/usr/bin/env node
+// Stand-in for ssh in tests. It logs its argv as one JSON line to FAKE_SSH_LOG,
+// then runs the remote command with a local `sh -c` (as a real sshd would), so
+// quoting bugs show up as real shell errors. FAKE_SSH_EXIT=255 makes it fail
+// like an unreachable host instead.
+import { appendFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+
+const argv = process.argv.slice(2);
+if (process.env.FAKE_SSH_LOG) {
+  appendFileSync(process.env.FAKE_SSH_LOG, JSON.stringify(argv) + "\n");
+}
+
+if (process.env.FAKE_SSH_EXIT) {
+  process.stderr.write("ssh: connect to host target port 22: Connection refused\n");
+  process.exit(Number(process.env.FAKE_SSH_EXIT));
+}
+
+// Options that take a value; the first other word is the host, the rest the command.
+const withValue = new Set(["-o", "-p", "-i", "-l"]);
+let i = 0;
+while (i < argv.length && argv[i].startsWith("-")) {
+  i += withValue.has(argv[i]) ? 2 : 1;
+}
+const command = argv.slice(i + 1).join(" ");
+
+const res = spawnSync("sh", ["-c", command], { stdio: "inherit" });
+process.exit(res.status ?? 1);
