@@ -21,7 +21,7 @@ CPROBE  := -O1 -fno-omit-frame-pointer -fno-optimize-sibling-calls
 BUILD   := build
 NPM     ?= npm
 
-.PHONY: test test-c test-host typecheck qnx qnx-syntax qnx-unwind clean
+.PHONY: test test-c test-host typecheck qnx qnx-syntax qnx-unwind demo clean
 
 test: test-c qnx-syntax test-host typecheck
 
@@ -49,8 +49,18 @@ $(BUILD)/nfsim: $(CORE_SRC) $(CORE_HDR) tests/target/nfsim.c | $(BUILD)
 test-c: $(BUILD)/nftarget $(BUILD)/ctests $(BUILD)/nfsim
 	./$(BUILD)/ctests
 
-test-host: $(BUILD)/nftarget
+test-host: $(BUILD)/nftarget $(BUILD)/nfsim $(BUILD)/nflwrite
 	$(NPM) test
+
+# Writes one record of each type with known values; the host tests parse it
+# field for field (the C writer and the TS reader checked against each other).
+$(BUILD)/nflwrite: $(CORE_SRC) $(CORE_HDR) tests/target/nflwrite.c | $(BUILD)
+	$(CC) $(CCORE) -o $@ $(CORE_SRC) tests/target/nflwrite.c
+
+# Simulated recordings and matching ELF files for trying every command on the
+# Mac: build/demo/*.nfl and build/demo/bin/.
+demo: $(BUILD)/nfsim
+	node scripts/sim-demo.ts build/demo
 
 typecheck:
 	$(NPM) run typecheck
