@@ -1,0 +1,18 @@
+ntoflame diff: run1.nfl -> run2.nfl
+===================================
+
+Before: run1.nfl, 100 samples.
+After:  run2.nfl, 100 samples.
+
+Each percentage is the share of samples where the function was anywhere on the stack, including time
+in functions it called. Change is after minus before, in percentage points, with a 95% range in
+brackets. A function is marked "changed" only when that range stays clear of zero; otherwise the
+difference could be chance, and it is marked "no clear change". Ranges come from 2,000 resamples
+with seed 1, so the same two files always give the same answer.
+
+0 of 3 functions changed clearly.
+
+Verdict          Before   After  Change                       Function
+no clear change   40.0%   40.0%  0.0 points (-14.0 to +13.0)  idle  (app)
+no clear change  100.0%  100.0%  0.0 points (0.0 to 0.0)      main  (app)
+no clear change   60.0%   60.0%  0.0 points (-13.0 to +14.0)  work  (app)
