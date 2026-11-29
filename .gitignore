@@ -30,6 +30,10 @@ license*.txt
 evidence/raw/
 *.nfl
 
+# QNX-built binaries and captures for tests/host/qnx-elf.test.ts. They link
+# QNX libc, so they stay local.
+tests/fixtures/local/
+
 # Secrets and local settings
 .env
 .env.*

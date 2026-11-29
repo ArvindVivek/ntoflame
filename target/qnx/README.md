@@ -20,12 +20,29 @@ Run it the same way on `target/qnx/main.c` and `probes/nfprobe.c`. Each source i
 
 ## Build on the Windows host (QNX SDP 8.0)
 
-From the repo root, in a shell where the SDP environment script has run:
+From the repo root, in a shell where the SDP environment script has run, `make qnx` builds
+`build/qnx/ntoflame-agent` (with `nftarget` and `nfprobe`). `ntoflame record` copies the
+agent to the guest the first time; `--agent` and `--remote-agent` override the paths.
 
-    qcc -Vgcc_ntox86_64 -std=gnu11 -Wall -Wextra -O1 -fno-omit-frame-pointer \
-      -I target/include -o build/qnx/nfagent target/qnx/*.c target/src/*.c
+## Not yet confirmed on QNX
 
-Copy `build/qnx/nfagent` to the guest (it is named `ntoflame-agent` in the docs).
+This code has not been compiled with qcc. These points come from reading the QNX docs, not
+from real headers, so W1 and the probes check each one. Fix the code if a probe disagrees.
+
+| Assumption | Where it matters | Checked by |
+|---|---|---|
+| `pthread_t` is an integer thread id | `tests/qnxstub/`, the `--tid` filter | W1 build |
+| `procfs_mapinfo` fields `vaddr`, `size`, `flags`, `offset` | module list from `DCMD_PROC_MAPINFO` | W1 build, P4 |
+| x86_64 register names `rip`, `rsp`, `rbp` in `procfs_greg` | `DCMD_PROC_GETGREG` reads | W1 build, P2 |
+| `DCMD_PROC_THREADCTL` data starts with the tid | hold and continue | P5 |
+| CPU count comes from `_syspage_ptr->num_cpu` | the header's CPU field | W1 build |
+| A thread blocked on a mutex (including muon mutexes) reports `STATE_MUTEX` | the `[MUTEX: ...]` leaf | P6 |
+| Thread ids start at 1 and stay small | the `TIDSTATUS` walk | P1 |
+| `EFAULT`, `EIO`, `EINVAL`, `ENXIO` or `ENOMEM` from `pread` on `as` mean an unreadable address | stack-read faults | P3 |
+| `/proc/<pid>/exefile` may end in a newline (the code strips it) | the main module's name | P4 |
+
+One choice to confirm in P3: a short `pread` keeps the bytes it got, and only a zero-byte
+read counts as a fault, because the stack window can end at an unmapped page.
 
 ## Run on the guest
 
