@@ -3,15 +3,17 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { replyKey } from "../../host/src/ai/client.ts";
-import { main, stem, unsafeForCmd } from "../../host/src/cli.ts";
+import { main, stem, unsafeForCmd, viewerCommand } from "../../host/src/cli.ts";
 import { buildExplainInput } from "../../host/src/explain.ts";
 import { fold } from "../../host/src/fold.ts";
 import { report } from "../../host/src/report.ts";
 import type { Profile } from "../../host/src/types.ts";
+import { buildNfl } from "./helpers/nfl-build.ts";
 import { recordSim, simBinDir, tempDir } from "./helpers/sim-run.ts";
 
 interface Run {
@@ -192,6 +194,59 @@ test("record passes agent options through and copies the recording back", async 
   assert.match(r.err, /agent: done[\s\S]*Saved the recording to/, "the agent's summary is shown");
   const calls = readFileSync(log, "utf8");
   assert.ok(calls.includes(`'-p' '4242' '-o' '${remoteOut}' '-r' '997' '--mode' 'cpu' '--ready' '--tid' '2' '3'`), calls);
+});
+
+test("escape sequences from the target's stderr and module paths reach the terminal escaped", async () => {
+  const fake = fileURLToPath(new URL("./helpers/fake-ssh.mjs", import.meta.url));
+  const target = tempDir("esc-target");
+  const raw = /[\x00-\x09\x0b-\x1f\x7f-\x9f]/;
+  const rec = async (script: string) => {
+    const agent = join(dir, "esc-agent");
+    writeFileSync(agent, script);
+    return cli(
+      "record", "qnx-guest", "-p", "1", "-o", join(dir, "esc.nfl"), "--ssh", fake, "--agent", agent,
+      "--remote-agent", join(target, "agent"), "--remote-out", join(target, "o.nfl"),
+    );
+  };
+  // A summary on success, and a RemoteError's stderr through friendly() on failure.
+  const ok = await rec('#!/bin/sh\nwhile [ $# -gt 0 ]; do [ "$1" = -o ] && printf NFL1 > "$2"; shift; done\nprintf "done\\033[2J\\n" >&2\n');
+  assert.equal(ok.code, 0, ok.err);
+  assert.doesNotMatch(ok.err, raw);
+  assert.match(ok.err, /done\\x1b\[2J\n/);
+  const bad = await rec('#!/bin/sh\nprintf "boom\\033]0;owned\\007\\n" >&2\nexit 3\n');
+  assert.equal(bad.code, 1);
+  assert.doesNotMatch(bad.err, raw);
+  assert.match(bad.err, /boom\\x1b\]0;owned\\x07/);
+
+  // A module path from the recording, in symbolize's notes (no such file here, so "missing").
+  const evil = join(dir, "esc-module.nfl");
+  writeFileSync(
+    evil,
+    buildNfl({
+      records: [
+        { type: "module", m: { vaddr: 0x1000n, size: 0x1000n, path: "/proc/boot/lib\x1b[2J.so" } },
+        { type: "sample", s: { tNs: 1, tid: 1, state: 0, frames: [0x1010n] } },
+        { type: "end", ticks: 1, samples: 1, elapsedNs: 5 },
+      ],
+    }),
+  );
+  const sym = await cli("symbolize", evil, "-o", join(dir, "esc.sym.json"));
+  assert.equal(sym.code, 0, sym.err);
+  assert.doesNotMatch(sym.err, raw);
+  assert.match(sym.err, /note: \/proc\/boot\/lib\\x1b\[2J\.so: missing/);
+});
+
+test("the viewer never uses a shell and, on Windows, never runs a speedscope from the current folder", () => {
+  const win = viewerCommand("C:\\Users\\me\\run.speedscope.json", "win32");
+  assert.equal(win.command, "cmd.exe");
+  assert.deepEqual(win.args, ["/d", "/c", "speedscope", '"C:\\Users\\me\\run.speedscope.json"']);
+  assert.equal(win.options.shell, undefined);
+  assert.equal(win.options.cwd, homedir());
+  assert.equal((win.options.env as NodeJS.ProcessEnv)["NoDefaultCurrentDirectoryInExePath"], "1");
+  const mac = viewerCommand("/Users/me/run.speedscope.json", "darwin");
+  assert.equal(mac.command, "speedscope");
+  assert.equal(mac.options.shell, undefined);
+  assert.equal(mac.options.cwd, homedir());
 });
 
 test("stem drops either extension", () => {

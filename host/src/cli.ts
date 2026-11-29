@@ -2,8 +2,10 @@
 // either a raw recording (FILE.nfl, symbolized on the fly) or a saved profile
 // (FILE.sym.json from `ntoflame symbolize`).
 import { spawn } from "node:child_process";
+import type { SpawnOptions } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
-import { basename } from "node:path";
+import { homedir } from "node:os";
+import { basename, resolve as resolvePath } from "node:path";
 import { fileURLToPath } from "node:url";
 import { AiError } from "./ai/client.ts";
 import { diff, renderDiffText } from "./diff.ts";
@@ -17,7 +19,7 @@ import { renderReportText, report } from "./report.ts";
 import { toSpeedscope } from "./speedscope.ts";
 import { toSvg } from "./svg.ts";
 import { SymbolizeError, buildProfile } from "./symbolize.ts";
-import { safeText } from "./text.ts";
+import { safeLines, safeText } from "./text.ts";
 import type { Profile } from "./types.ts";
 
 export interface CliIo {
@@ -162,14 +164,33 @@ export function unsafeForCmd(path: string): boolean {
   return CMD_SPECIAL.test(path);
 }
 
+export interface ViewerCommand {
+  command: string;
+  args: string[];
+  options: SpawnOptions;
+}
+
+/**
+ * How the viewer is started for an absolute path. Never shell:true. On Windows the
+ * path has passed unsafeForCmd, so quoting it is enough for cmd.exe; /d skips AutoRun
+ * scripts. cmd.exe also looks for speedscope.cmd in the current folder before PATH,
+ * so the child runs from the home folder with NoDefaultCurrentDirectoryInExePath set,
+ * which turns that lookup off: a speedscope.cmd planted next to a recording never runs.
+ */
+export function viewerCommand(path: string, platform: NodeJS.Platform = process.platform): ViewerCommand {
+  const base: SpawnOptions = { stdio: "ignore", detached: true, cwd: homedir() };
+  if (platform !== "win32") return { command: "speedscope", args: [path], options: base };
+  return {
+    command: "cmd.exe",
+    args: ["/d", "/c", "speedscope", `"${path}"`],
+    options: { ...base, windowsVerbatimArguments: true, env: { ...process.env, NoDefaultCurrentDirectoryInExePath: "1" } },
+  };
+}
+
 function defaultViewer(path: string): Promise<boolean> {
   return new Promise((resolve) => {
-    // Never shell:true. On Windows the path has passed unsafeForCmd, so quoting it is
-    // enough for cmd.exe; /d skips AutoRun scripts.
-    const child =
-      process.platform === "win32"
-        ? spawn("cmd.exe", ["/d", "/c", "speedscope", `"${path}"`], { stdio: "ignore", detached: true, windowsVerbatimArguments: true })
-        : spawn("speedscope", [path], { stdio: "ignore", detached: true });
+    const v = viewerCommand(path);
+    const child = spawn(v.command, v.args, v.options);
     child.on("error", () => resolve(false));
     child.on("spawn", () => {
       child.unref();
@@ -204,7 +225,9 @@ async function cmdRecord(p: Parsed, io: CliIo): Promise<void> {
     ...(remoteOut === undefined ? {} : { remoteOut }),
     agentArgs: p.rest,
   });
-  if (summary.trim() !== "") io.stderr(summary.endsWith("\n") ? summary : `${summary}\n`);
+  // The summary is the target's own stderr, so it is escaped like any target text.
+  const said = safeLines(summary.replace(/\n+$/, ""));
+  if (said.trim() !== "") io.stderr(`${said}\n`);
   io.stderr(`Saved the recording to ${out}\n`);
 }
 
@@ -217,14 +240,15 @@ async function run(cmd: string, p: Parsed, io: CliIo): Promise<void> {
       if (!f.endsWith(".nfl")) throw new UsageError("symbolize reads a .nfl recording");
       const prof = loadProfile(f, p);
       write(one(p, "-o") ?? `${stem(f)}.sym.json`, `${JSON.stringify(prof)}\n`, io, "the profile");
-      for (const m of prof.modules) if (m.status !== "ok") io.stderr(`note: ${m.path}: ${m.status}\n`);
+      for (const m of prof.modules) if (m.status !== "ok") io.stderr(`note: ${safeText(m.path)}: ${m.status}\n`);
       return;
     }
     case "fold": {
       const [f = ""] = needFiles(p, 1, "one recording");
       const text = fold(loadProfile(f, p), { perThread: has(p, "--per-thread") });
       const o = one(p, "-o");
-      if (o === undefined) io.stdout(text);
+      // Escaped only on the terminal; the -o file keeps the names byte for byte.
+      if (o === undefined) io.stdout(safeLines(text));
       else write(o, text, io, "folded stacks");
       return;
     }
@@ -240,14 +264,16 @@ async function run(cmd: string, p: Parsed, io: CliIo): Promise<void> {
       const o = one(p, "-o") ?? `${stem(f)}.speedscope.json`;
       write(o, `${JSON.stringify(toSpeedscope(loadProfile(f, p)))}\n`, io, "the speedscope file");
       if (has(p, "--no-open")) return;
-      if ((io.platform ?? process.platform) === "win32" && unsafeForCmd(o)) {
+      // Absolute, because the viewer runs from the home folder, not from here.
+      const abs = resolvePath(o);
+      if ((io.platform ?? process.platform) === "win32" && unsafeForCmd(abs)) {
         io.stderr(
           `Not opening speedscope automatically: the path has characters Windows' command shell treats as\n` +
-            `commands. Open it yourself: ${safeText(o)}\n`,
+            `commands. Open it yourself: ${safeText(abs)}\n`,
         );
         return;
       }
-      const opened = await (io.openViewer ?? defaultViewer)(o);
+      const opened = await (io.openViewer ?? defaultViewer)(abs);
       if (!opened) {
         io.stderr(
           "speedscope is not installed. Install it with `npm install -g speedscope`, or drag the file onto\n" +
@@ -333,7 +359,9 @@ export async function main(argv: string[], io: CliIo): Promise<number> {
   } catch (e) {
     const msg = friendly(e);
     if (msg === null) throw e;
-    io.stderr(`ntoflame: ${msg}\n`);
+    // Error messages quote file contents, paths and the target's stderr (NflError,
+    // ElfError, RemoteError, AiError, ...), so every one is escaped here, at the one exit.
+    io.stderr(`ntoflame: ${safeLines(msg)}\n`);
     return e instanceof UsageError ? 2 : 1;
   }
 }
