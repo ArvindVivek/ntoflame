@@ -29,6 +29,18 @@ if (process.env.FAKE_SSH_NO_MKTEMP && command.startsWith("'mktemp'")) {
   process.stderr.write("sh: mktemp: not found\n");
   process.exit(127);
 }
+// FAKE_SSH_NO_SHA256=1: no sha256sum on the image. FAKE_SSH_SHA256=<hex>: the file on
+// the target hashes to <hex>, standing in for a copy changed after the upload.
+if (command.startsWith("'sha256sum'")) {
+  if (process.env.FAKE_SSH_NO_SHA256) {
+    process.stderr.write("sh: sha256sum: not found\n");
+    process.exit(127);
+  }
+  if (process.env.FAKE_SSH_SHA256) {
+    process.stdout.write(`${process.env.FAKE_SSH_SHA256}  file\n`);
+    process.exit(0);
+  }
+}
 
 const res = spawnSync("sh", ["-c", command], { stdio: "inherit" });
 process.exit(res.status ?? 1);

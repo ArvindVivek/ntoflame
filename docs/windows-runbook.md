@@ -262,8 +262,9 @@ SDP environment loaded, `QNX_TARGET` is set and ntoflame finds the QNX libraries
 
 `ntoflame record` pushes a fresh copy of the agent over ssh on every run (default local path
 `build/qnx/ntoflame-agent`) into a new mode-700 directory under `/tmp` (from `mktemp -d`, or
-`mkdir -m 700` if the image has no mktemp), and removes that directory afterward, so there is
-no manual copy.
+`mkdir -m 700` if the image has no mktemp), checks its sha256 against the local file before
+running it (skipped with a note if the image has no `sha256sum`), and removes that directory
+afterward, so there is no manual copy.
 
 Expect: `make test` prints the same pass counts as on the Mac; `record` writes a
 `.nfl` file and prints the sample count.

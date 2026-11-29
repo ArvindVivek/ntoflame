@@ -209,13 +209,53 @@ test("record: explicit paths: pushes the agent, runs it, pulls the file, removes
   assert.equal(existsSync(remoteOut), false);
   assert.equal(statSync(agentRemote).mode & 0o777, 0o700);
   const cmds = calls().map((c) => c.at(-1)!);
-  assert.equal(cmds.length, 6); // mktemp, push, run agent, pull, rm out, rm private dir
+  assert.equal(cmds.length, 7); // mktemp, push, sha256sum, run agent, pull, rm out, rm private dir
   assert.match(cmds[0]!, /^'mktemp' '-d' /);
   assert.match(cmds[1]!, /^cat > .*bin'\\''s agent' && chmod '700' /);
-  assert.match(cmds[2]!, /^'.*bin'\\''s agent' '-p' '4242' '-o' '.*' '--mode' 'cpu' '-d' '2'$/);
-  assert.match(cmds[3]!, /^cat '/);
-  assert.match(cmds[4]!, /^'rm' '-f' /);
-  assert.match(cmds[5]!, /^'rm' '-rf' '.*\/ntoflame\.[A-Za-z0-9]+'$/);
+  assert.match(cmds[2]!, /^'sha256sum' '.*bin'\\''s agent'$/);
+  assert.match(cmds[3]!, /^'.*bin'\\''s agent' '-p' '4242' '-o' '.*' '--mode' 'cpu' '-d' '2'$/);
+  assert.match(cmds[4]!, /^cat '/);
+  assert.match(cmds[5]!, /^'rm' '-f' /);
+  assert.match(cmds[6]!, /^'rm' '-rf' '.*\/ntoflame\.[A-Za-z0-9]+'$/);
+});
+
+test("record: a pushed agent whose sha256 differs from the local file is never run", async () => {
+  const base = trickyDir("record-sha");
+  const localDir = trickyDir("record-sha-local");
+  const agentLocal = join(localDir, "ntoflame-agent");
+  writeFileSync(agentLocal, FAKE_AGENT);
+  const out = join(localDir, "o.nfl");
+  process.env.FAKE_SSH_SHA256 = "0".repeat(64);
+  try {
+    await assert.rejects(
+      record(remote(), { agentLocal, pid: 5, out, agentArgs: [], tmpBase: base }),
+      (e: unknown) => e instanceof RemoteError && e.code === "AGENT_MISMATCH" && /does not match/.test(e.message),
+    );
+  } finally {
+    delete process.env.FAKE_SSH_SHA256;
+  }
+  const cmds = calls().map((c) => c.at(-1)!);
+  assert.ok(!cmds.some((c) => c.includes("'-p' '5'")), "the agent was not started");
+  assert.equal(existsSync(out), false);
+  assert.match(cmds.at(-1)!, /^'rm' '-rf' /, "the private directory is still removed");
+  assert.deepEqual(readdirSync(base), []);
+});
+
+test("record: a target without sha256sum still records, with a note that the check was skipped", async () => {
+  const base = trickyDir("record-nosha");
+  const localDir = trickyDir("record-nosha-local");
+  const agentLocal = join(localDir, "ntoflame-agent");
+  writeFileSync(agentLocal, FAKE_AGENT);
+  const out = join(localDir, "o.nfl");
+  process.env.FAKE_SSH_NO_SHA256 = "1";
+  let summary = "";
+  try {
+    summary = await record(remote(), { agentLocal, pid: 6, out, agentArgs: [], tmpBase: base });
+  } finally {
+    delete process.env.FAKE_SSH_NO_SHA256;
+  }
+  assert.match(summary, /^Note: the target has no sha256sum, so the copied agent was not verified\.\n/);
+  assert.equal(readFileSync(out, "utf8"), "NFL-FAKE pid=6\n");
 });
 
 test("record: an agent already on the target that differs is replaced before it runs", async () => {

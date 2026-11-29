@@ -5,7 +5,7 @@
 // makes scp use the SFTP protocol, and a QNX image may not ship an sftp server,
 // while a plain shell with `cat` is always there.
 import { spawn } from "node:child_process";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 
 export interface RemoteOptions {
@@ -16,7 +16,7 @@ export interface RemoteOptions {
   ssh?: string; // binary to run, default "ssh"
 }
 
-export type RemoteErrorCode = "SSH_FAILED" | "NOT_FOUND";
+export type RemoteErrorCode = "SSH_FAILED" | "NOT_FOUND" | "AGENT_MISMATCH";
 
 export class RemoteError extends Error {
   readonly code: RemoteErrorCode;
@@ -157,6 +157,28 @@ async function privateDir(r: Remote, base: string): Promise<string> {
   return dir;
 }
 
+// Checks the pushed agent against the local file before it runs. A different hash
+// throws AGENT_MISMATCH. Returns a note when the target has no sha256sum: the check
+// is skipped then, and the fresh push into a private directory is the only guard.
+async function verifyAgent(r: Remote, local: string, remote: string): Promise<string> {
+  const want = createHash("sha256").update(await readFile(local)).digest("hex");
+  const res = await r.run(["sha256sum", remote]);
+  // 127 is the shell's "command not found".
+  if (res.code === 127) return "Note: the target has no sha256sum, so the copied agent was not verified.\n";
+  if (res.code !== 0) {
+    throw new RemoteError("SSH_FAILED", `Could not hash ${remote} on the target (exit ${res.code}).`, res.stderr);
+  }
+  const got = new TextDecoder().decode(res.stdout).trim().split(/\s+/)[0]?.toLowerCase() ?? "";
+  if (got !== want) {
+    throw new RemoteError(
+      "AGENT_MISMATCH",
+      `The agent on the target does not match ${local} (sha256 ${got || "missing"}, expected ${want}), so it was not run.`,
+      "",
+    );
+  }
+  return "";
+}
+
 // Returns what the agent printed to stderr (its one-line run summary).
 export async function record(r: Remote, opts: RecordOptions): Promise<string> {
   const dir = await privateDir(r, opts.tmpBase ?? "/tmp");
@@ -166,6 +188,7 @@ export async function record(r: Remote, opts: RecordOptions): Promise<string> {
     // Always a fresh copy, even when one is already there: an agent left by an
     // older build, or swapped by another user of the target, is never run.
     await r.push(opts.agentLocal, agent, "700");
+    const note = await verifyAgent(r, opts.agentLocal, agent);
     const res = await r.run([agent, "-p", String(opts.pid), "-o", remoteOut, ...opts.agentArgs]);
     if (res.code !== 0) {
       throw new RemoteError("SSH_FAILED", `The agent on the target failed (exit ${res.code}).`, res.stderr);
@@ -177,7 +200,7 @@ export async function record(r: Remote, opts: RecordOptions): Promise<string> {
         throw new RemoteError("SSH_FAILED", `Could not remove ${remoteOut} on the target (exit ${rm.code}).`, rm.stderr);
       }
     }
-    return res.stderr;
+    return note + res.stderr;
   } finally {
     // Best effort: a failure here must not hide the error that got us here.
     await r.run(["rm", "-rf", dir]).catch(() => {});
