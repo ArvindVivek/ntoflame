@@ -116,7 +116,7 @@ test("checkSuggestions: keeps a wait suggestion by label or by caller", () => {
 test("checkSuggestions: drops an unknown function with a plain reason", () => {
   const { kept, dropped } = checkSuggestions([sug({ function: "compute_checksum", share: 9 })], sampleReport);
   assert.equal(kept.length, 0);
-  assert.equal(dropped[0]!.reason, '"compute_checksum" is not one of the functions in the report.');
+  assert.equal(dropped[0]!.reason, 'Not in the profile: "compute_checksum" is not one of the functions in the report.');
 });
 
 test("checkSuggestions: drops a share more than 1 point off and says what the report gives", () => {
@@ -172,9 +172,32 @@ test("renderExplain: prompt id and model first, kept suggestions, then the left-
   const text = renderExplain(await explain(sampleReport, sampleFolded));
   const lines = text.split("\n");
   assert.equal(lines[0], "explain.v1 | claude-opus-5-5 | recorded reply");
-  assert.match(text, /1\. parse_line \(41\.2%, cpu\)\n {3}Why: .*\n {3}Try: /);
-  assert.match(text, /2\. \[REPLY: waiting on fs-sim\] \(32\.0%, waiting\)/);
-  assert.match(text, /Left out \(these did not match the report\):\n- compute_checksum \(9\.0%\): "compute_checksum" is not one of the functions in the report\./);
+  assert.match(text, /the Why and Try lines are Claude's ideas and were not checked/);
+  assert.match(
+    text,
+    /1\. parse_line \(41\.2%, cpu, checked against the report\)\n {3}Why \(Claude, not checked\): .*\n {3}Try \(Claude, not checked\): /,
+  );
+  assert.match(text, /2\. \[REPLY: waiting on fs-sim\] \(32\.0%, waiting, checked against the report\)/);
+  assert.match(
+    text,
+    /Left out \(these did not match the report\):\n- compute_checksum \(9\.0%\): Not in the profile: "compute_checksum" is not one of the functions in the report\./,
+  );
+});
+
+test("renderExplain escapes control characters in the model's strings", () => {
+  const evil = { function: "f\x1b[2J", share: 10, kind: "cpu" as const, why: "line one\nline two\x07", try: "a\x9bb" };
+  const text = renderExplain({
+    promptId: "explain.v1",
+    model: "m\x1b]0;x\x07",
+    origin: "live",
+    kept: [evil],
+    dropped: [{ s: evil, reason: 'Not in the profile: "f\x1b[2J"' }],
+  });
+  assert.doesNotMatch(text, /[\x00-\x09\x0b-\x1f\x7f-\x9f]/, "only newlines survive");
+  assert.match(text, /1\. f\\x1b\[2J \(10\.0%/);
+  assert.match(text, /Why \(Claude, not checked\): line one line two\\x07\n/, "the model's line break becomes a space");
+  assert.match(text, /Try \(Claude, not checked\): a\\x9bb\n/);
+  assert.match(text, /^explain\.v1 \| m\\x1b\]0;x\\x07 \| live\n/);
 });
 
 test("renderExplain: nothing kept, nothing dropped", () => {

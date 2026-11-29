@@ -161,10 +161,13 @@ const XML_ESCAPES: Readonly<Record<string, string>> = {
   "\r": "&#13;",
 };
 
-/** Escapes text for XML content and attributes. Characters XML 1.0 forbids become U+FFFD. */
+/**
+ * Escapes text for XML content and attributes. Characters XML 1.0 forbids, and the
+ * C1 controls it discourages (a target-supplied name could carry them), become U+FFFD.
+ */
 export function escapeXml(s: string): string {
   return s
-    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f￾￿]/g, "�")
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f￾￿]/g, "�")
     .replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, "�")
     .replace(/[&<>"'\t\n\r]/g, (c) => XML_ESCAPES[c] ?? c);
 }

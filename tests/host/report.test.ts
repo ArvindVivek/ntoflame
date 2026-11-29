@@ -8,6 +8,7 @@ import {
   NFL_ST_REPLY,
   NFL_ST_SEM,
 } from "../../host/src/format.ts";
+import { renderReportHtml } from "../../host/src/html.ts";
 import { renderReportText, report } from "../../host/src/report.ts";
 import { wilson } from "../../host/src/stats.ts";
 import { buildProfile, repeat } from "./helpers/profile-build.ts";
@@ -170,6 +171,32 @@ test("text report matches the golden file for a truncated CPU run", () => {
     { source: "cpu run.nfl", mode: "cpu", hz: 100, end: null },
   );
   golden("report-cpu-truncated.txt", renderReportText(report(p)));
+});
+
+test("names from the target cannot put control characters into the text or HTML report", () => {
+  const esc = "\x1b[2J";
+  const prof = buildProfile(
+    [
+      ...repeat(60, ["main", `evil${esc}fn@lib${esc}.so`], { tid: 1 }),
+      ...repeat(40, ["main", `caller${esc}`, `[REPLY: waiting on srv${esc}]`], { tid: 2, state: NFL_ST_REPLY }),
+    ],
+    {
+      source: `run${esc}.nfl`,
+      hz: 499,
+      threads: { "1": `thread${esc}\x9b31m`, "2": "ok" },
+      modules: [{ path: `/proc/boot/lib${esc}.so`, file: null, status: "missing" }],
+    },
+  );
+  const r = report(prof);
+  const text = renderReportText(r);
+  assert.doesNotMatch(text, /[\x00-\x09\x0b-\x1f\x7f-\x9f]/, "only the line breaks are raw");
+  assert.match(text, /thread\\x1b\[2J\\x9b31m/, "the thread name shows its escape as text");
+  assert.match(text, /evil\\x1b\[2Jfn/);
+  assert.match(text, /\[REPLY: waiting on srv\\x1b\[2J\]  in caller\\x1b\[2J/);
+  assert.match(text, /ntoflame report for run\\x1b\[2J\.nfl/);
+  assert.match(text, /No symbols for lib\\x1b\[2J\.so/);
+  const html = renderReportHtml(r);
+  assert.doesNotMatch(html, /\x1b|\x9b/, "the HTML report has no raw escape either");
 });
 
 test("text report fits in 100 columns", () => {

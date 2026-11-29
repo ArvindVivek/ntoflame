@@ -10,6 +10,7 @@ import {
   STATE_NAMES,
 } from "./format.ts";
 import { wilson } from "./stats.ts";
+import { safeText } from "./text.ts";
 import type {
   Estimate,
   FunctionRow,
@@ -227,7 +228,7 @@ function section(title: string): string[] {
 }
 
 function fnLabel(name: string, module: string): string {
-  return module ? `${name}  (${module})` : name;
+  return safeText(module ? `${name}  (${module})` : name);
 }
 
 function functionTable(rows: FunctionRow[], pick: (r: FunctionRow) => Estimate): string[] {
@@ -239,7 +240,7 @@ function functionTable(rows: FunctionRow[], pick: (r: FunctionRow) => Estimate):
 
 export function renderReportText(r: ReportData): string {
   const out: string[] = [];
-  const title = `ntoflame report for ${r.source}`;
+  const title = `ntoflame report for ${safeText(r.source)}`;
   out.push(title, "=".repeat(Math.min(title.length, WIDTH)));
 
   out.push(...section("What was recorded"));
@@ -299,7 +300,7 @@ export function renderReportText(r: ReportData): string {
     const cells = r.waits.map((w) => pctRange(w.share));
     const cw = Math.max(...cells.map((c) => c.length));
     r.waits.forEach((w, i) => {
-      const where = w.caller ? `${w.label}  in ${w.caller}` : w.label;
+      const where = safeText(w.caller ? `${w.label}  in ${w.caller}` : w.label);
       out.push(`  ${cells[i]!.padEnd(cw)}  ${clip(where, WIDTH - 4 - cw)}`);
     });
   }
@@ -317,14 +318,15 @@ export function renderReportText(r: ReportData): string {
   for (const t of r.threads) {
     const share = r.samples > 0 ? t.samples / r.samples : 0;
     out.push(
-      `  ${String(t.tid).padStart(tidW)}  ${count(t.samples).padStart(cntW)} samples  ${pct(share).padStart(6)}  ${clip(t.name, WIDTH - 24 - tidW - cntW)}`,
+      `  ${String(t.tid).padStart(tidW)}  ${count(t.samples).padStart(cntW)} samples  ${pct(share).padStart(6)}  ${clip(safeText(t.name), WIDTH - 24 - tidW - cntW)}`,
     );
   }
 
   if (r.warnings.length > 0) {
     out.push(...section("Things to know"));
-    for (const w of r.warnings) out.push(...wrap(w, "  - ", "    "));
+    for (const w of r.warnings) out.push(...wrap(safeText(w), "  - ", "    "));
   }
 
-  return out.join("\n") + "\n";
+  // Backstop: no line of the report ever carries a raw control character.
+  return out.map(safeText).join("\n") + "\n";
 }

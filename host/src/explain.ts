@@ -6,6 +6,7 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { AiError, complete } from "./ai/client.ts";
 import type { AiOptions } from "./ai/client.ts";
+import { safeText } from "./text.ts";
 import type { Estimate, FunctionRow, ReportData } from "./types.ts";
 
 export interface Suggestion {
@@ -159,7 +160,7 @@ export function checkSuggestions(s: Suggestion[], r: ReportData): { kept: Sugges
 function problem(s: Suggestion, r: ReportData): string | null {
   if (s.kind === "cpu") {
     const rows = [...r.topSelf, ...r.topTotal].filter((f) => f.name === s.function);
-    if (rows.length === 0) return `"${s.function}" is not one of the functions in the report.`;
+    if (rows.length === 0) return `Not in the profile: "${s.function}" is not one of the functions in the report.`;
     const actual: number[] = [];
     for (const f of rows) actual.push(f.selfShare.est * 100, f.totalShare.est * 100);
     if (actual.some((a) => near(s.share, a))) return null;
@@ -167,7 +168,7 @@ function problem(s: Suggestion, r: ReportData): string | null {
     return `The report gives "${s.function}" ${fmt(f.selfShare.est * 100)}% self and ${fmt(f.totalShare.est * 100)}% total, not ${fmt(s.share)}%.`;
   }
   const rows = r.waits.filter((w) => w.label === s.function || w.caller === s.function);
-  if (rows.length === 0) return `"${s.function}" is not a wait label or a caller of a wait in the report.`;
+  if (rows.length === 0) return `Not in the profile: "${s.function}" is not a wait label or a caller of a wait in the report.`;
   const actual = rows.map((w) => w.share.est * 100);
   if (actual.some((a) => near(s.share, a))) return null;
   return `The report gives the wait on "${s.function}" ${actual.map(fmt).join("% or ")}%, not ${fmt(s.share)}%.`;
@@ -182,22 +183,33 @@ export async function explain(r: ReportData, folded: string, opts: AiOptions = {
   return { promptId: ai.promptId, model: ai.model, origin: ai.origin, kept, dropped };
 }
 
+// The model's strings are one line each; its line breaks become spaces, and any
+// other control character becomes a visible \xNN escape.
+const oneLine = (s: string): string => safeText(s.replace(/[\r\n\t]+/g, " "));
+
 export function renderExplain(res: ExplainResult): string {
   const out: string[] = [];
-  out.push(`${res.promptId} | ${res.model} | ${res.origin === "replay" ? "recorded reply" : "live"}`);
+  out.push(`${safeText(res.promptId)} | ${safeText(res.model)} | ${res.origin === "replay" ? "recorded reply" : "live"}`);
   out.push("");
   if (res.kept.length === 0) {
     out.push("No suggestions passed the check against the report.");
   } else {
-    out.push("Suggestions, most worthwhile first:");
+    out.push("Suggestions from Claude, most worthwhile first. The function and its share were checked");
+    out.push("against the report; the Why and Try lines are Claude's ideas and were not checked.");
     res.kept.forEach((s, i) => {
       const what = s.kind === "wait" ? "waiting" : "cpu";
-      out.push("", `${i + 1}. ${s.function} (${fmt(s.share)}%, ${what})`, `   Why: ${s.why}`, `   Try: ${s.try}`);
+      out.push(
+        "",
+        `${i + 1}. ${oneLine(s.function)} (${fmt(s.share)}%, ${what}, checked against the report)`,
+        `   Why (Claude, not checked): ${oneLine(s.why)}`,
+        `   Try (Claude, not checked): ${oneLine(s.try)}`,
+      );
     });
   }
   if (res.dropped.length > 0) {
     out.push("", "Left out (these did not match the report):");
-    for (const d of res.dropped) out.push(`- ${d.s.function} (${fmt(d.s.share)}%): ${d.reason}`);
+    for (const d of res.dropped) out.push(`- ${oneLine(d.s.function)} (${fmt(d.s.share)}%): ${oneLine(d.reason)}`);
   }
-  return out.join("\n") + "\n";
+  // Backstop: no line carries a raw control character.
+  return out.map(safeText).join("\n") + "\n";
 }

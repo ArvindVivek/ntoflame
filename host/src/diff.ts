@@ -1,6 +1,7 @@
 // Compares two profiles function by function. A change is flagged only when the bootstrap
 // interval of the share difference excludes zero.
 import { bootstrapDiff } from "./stats.ts";
+import { safeText } from "./text.ts";
 import type { DiffData, DiffRow, Profile } from "./types.ts";
 
 // Below 1% of samples in both runs, a function has too few samples for an interval to mean much
@@ -143,7 +144,7 @@ export function renderDiffText(d: DiffData): string {
 
   if (d.rows.length === 0) {
     out.push("No function reaches 1% of the samples in either run, so there is nothing to compare.");
-    return out.join("\n") + "\n";
+    return out.map(safeText).join("\n") + "\n";
   }
 
   const changed = d.rows.filter((r) => r.significant).length;
@@ -161,11 +162,12 @@ export function renderDiffText(d: DiffData): string {
     `${"Verdict".padEnd(vw)}  ${"Before".padStart(bw)}  ${"After".padStart(aw)}  ${"Change".padEnd(cw)}  Function`,
   );
   d.rows.forEach((r, i) => {
-    const label = r.module ? `${r.name}  (${r.module})` : r.name;
+    const label = safeText(r.module ? `${r.name}  (${r.module})` : r.name);
     const head =
       `${verdicts[i]!.padEnd(vw)}  ${pct(r.before).padStart(bw)}  ${pct(r.after).padStart(aw)}  ` +
       `${cells[i]!.padEnd(cw)}  `;
     out.push(head + clip(label, Math.max(10, WIDTH - head.length)));
   });
-  return out.join("\n") + "\n";
+  // Names come from the target: no line carries a raw control character.
+  return out.map(safeText).join("\n") + "\n";
 }
