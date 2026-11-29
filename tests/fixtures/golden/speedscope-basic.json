@@ -1,0 +1,44 @@
+{
+  "$schema": "https://www.speedscope.app/file-format-schema.json",
+  "shared": {
+    "frames": [
+      { "name": "main", "file": "spin" },
+      { "name": "spin_a", "file": "spin" },
+      { "name": "lock_wait", "file": "spin" },
+      { "name": "[MUTEX: waiting for a lock]" },
+      { "name": "unused_fn" }
+    ]
+  },
+  "profiles": [
+    {
+      "type": "sampled",
+      "name": "main (tid 1)",
+      "unit": "milliseconds",
+      "startValue": 0,
+      "endValue": 4,
+      "samples": [[0, 1], [0, 1]],
+      "weights": [2, 2]
+    },
+    {
+      "type": "sampled",
+      "name": "worker (tid 2)",
+      "unit": "milliseconds",
+      "startValue": 0,
+      "endValue": 6,
+      "samples": [[0, 2, 3], [0, 2, 3], [0, 1]],
+      "weights": [2, 2, 2]
+    },
+    {
+      "type": "sampled",
+      "name": "tid 3",
+      "unit": "milliseconds",
+      "startValue": 0,
+      "endValue": 2,
+      "samples": [[0, 1]],
+      "weights": [2]
+    }
+  ],
+  "name": "demo.nfl",
+  "activeProfileIndex": 0,
+  "exporter": "ntoflame"
+}
