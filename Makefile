@@ -1,8 +1,10 @@
 # ntoflame build and test entry points.
 #
 #   make test   everything that runs on the Mac (or any POSIX host): strict C
-#               build of the portable code, the target smoke tests, the host
-#               unit tests and the TypeScript typecheck. No QNX SDK needed.
+#               build of the portable code and its C unit tests, a syntax check
+#               of the QNX-only files against doc-derived stubs, the target
+#               smoke tests, the host unit tests and the TypeScript typecheck.
+#               No QNX SDK needed.
 #   make qnx    cross-build the target pieces with qcc. Windows phase only:
 #               needs the QNX SDP 8.0 environment (qnxsdp-env.bat) loaded.
 #
@@ -19,9 +21,9 @@ CPROBE  := -O1 -fno-omit-frame-pointer -fno-optimize-sibling-calls
 BUILD   := build
 NPM     ?= npm
 
-.PHONY: test test-c test-host typecheck qnx qnx-unwind clean
+.PHONY: test test-c test-host typecheck qnx qnx-syntax qnx-unwind clean
 
-test: test-c test-host typecheck
+test: test-c qnx-syntax test-host typecheck
 
 $(BUILD):
 	mkdir -p $(BUILD)
@@ -67,6 +69,18 @@ $(QBUILD):
 qnx: | $(QBUILD)
 	$(QCC) $(QCCFLAGS) -o $(QBUILD)/nftarget probes/nftarget.c
 	$(QCC) $(QCCFLAGS) -o $(QBUILD)/nfprobe probes/nfprobe.c
+	$(QCC) $(QCCFLAGS) -Itarget/include -o $(QBUILD)/ntoflame-agent target/qnx/*.c target/src/*.c
+
+# Mac-side check of the QNX-only files against tests/qnxstub, small headers
+# written from the QNX 8.0 docs (not SDK copies). Syntax only: it catches typos
+# and type errors early, not whether the devctls behave as documented.
+QSTUB := -fsyntax-only -std=gnu11 -Wall -Wextra -Werror -D__QNXNTO__ -D__X86_64__ \
+         -Itests/qnxstub -Itarget/include
+
+qnx-syntax:
+	$(CC) $(QSTUB) target/qnx/procfs.c
+	$(CC) $(QSTUB) target/qnx/main.c
+	$(CC) $(QSTUB) probes/nfprobe.c
 
 # Optional: the probe with libunwind-nto (P8) and libbacktrace (P9) compiled
 # in. Either library may be absent from the SDP; build failures here are an

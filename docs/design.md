@@ -155,6 +155,9 @@ links are QNX SDP 8.0 docs unless marked. Base for the `prog` pages:
 | Thread states (`STATE_*`, `<sys/states.h>`) | Mapped to our NFL_ST_* codes | `process_DCMD_PROC_TIDSTATUS.html` (state list) |
 | `ClockCycles()`, `SYSPAGE_ENTRY(qtime)->cycles_per_sec` | Cheap timestamps for cost probes | `8.0/com.qnx.doc.neutrino.lib_ref/topic/c/clockcycles.html` |
 | `clock_nanosleep()` | Absolute-deadline ticks | `8.0/com.qnx.doc.neutrino.lib_ref/topic/c/clock_nanosleep.html` |
+| `clock_gettime()` (`CLOCK_MONOTONIC`, `CLOCK_REALTIME`, `CLOCK_PROCESS_CPUTIME_ID`) | Tick clock, header start time, the agent's own CPU cost | `8.0/com.qnx.doc.neutrino.lib_ref/topic/c/clock_gettime.html` |
+| `_syspage_ptr`, `num_cpu` | CPU count for the header | `8.0/com.qnx.doc.neutrino.lib_ref/topic/s/_syspage_ptr.html` |
+| `sigaction()` | `SIGINT`/`SIGTERM` stop the agent cleanly (END is still written) | `8.0/com.qnx.doc.neutrino.lib_ref/topic/s/sigaction.html` |
 | `pthread_setschedparam(SCHED_FIFO)` | Probe/agent priority above the target | `8.0/com.qnx.doc.neutrino.lib_ref/topic/p/pthread_setschedparam.html` |
 | `ChannelCreate`, `ConnectAttach`, `MsgSend`, `MsgReceive`, `MsgReply` | Only in `nftarget` reply mode, to produce a REPLY-blocked thread | `8.0/com.qnx.doc.neutrino.lib_ref/topic/m/msgsend.html` |
 | Abilities (`PROCMGR_AID_XPROCESS_QUERY`, `_MEM_READ`, `_DEBUG`) | Which procfs access needs which ability | `8.0/com.qnx.doc.security.system/topic/manual/abilities_reference.html` |
