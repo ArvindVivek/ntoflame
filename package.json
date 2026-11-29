@@ -1,0 +1,19 @@
+{
+  "name": "ntoflame",
+  "version": "0.0.1",
+  "description": "Sampling profiler and flame graphs for QNX 8.0 processes, from the command line.",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --test --test-reporter=spec \"tests/**/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "5.9.3"
+  }
+}

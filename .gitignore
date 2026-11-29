@@ -1,0 +1,41 @@
+# Build output
+build/
+out/
+*.o
+*.a
+*.so
+*.so.*
+
+# Node
+node_modules/
+
+# Fetched upstream sources (sqlite amalgamation, speedtest1.c, libunwind).
+# Never commit them; scripts/fetch-sources.sh pulls them by pinned version.
+third_party/
+
+# QNX SDK material must never enter the repo: headers, libraries, images,
+# license keys, VM disks.
+/qnx800/
+/qnxsdp*/
+/sdp/
+*.ifs
+*.vmdk
+*.vmx
+*.qnxlicense
+license*.txt
+.qnx/
+
+# Raw captures stay local; only curated evidence (svg, speedscope json,
+# probe logs, checksums) is committed, listed by name in evidence/README.md.
+evidence/raw/
+*.nfl
+
+# Secrets and local settings
+.env
+.env.*
+.claude/settings.local.json
+
+# Editors and OS
+.DS_Store
+.vscode/
+*.swp
