@@ -13,6 +13,11 @@
  *   fsync  one worker writes 4 KiB and calls fsync() in a loop; shows which
  *          filesystem server the thread waits on.
  *   sleep  nothing but a sleeping main thread.
+ *   contend  two workers that never block, meant to be pinned to one CPU
+ *          (on -C n). Exactly one of them is on the CPU at any moment, so
+ *          each is RUNNING half the time and READY the other half. Each
+ *          keeps storing its number in g_cur, a live record of which one
+ *          ran last, and reports its own CPU time when it stops.
  *
  * It writes an info file with its pid, thread ids and the address ranges of
  * the functions the probe grades against. Builds on macOS (for the Mac smoke
@@ -156,7 +161,13 @@ NOINLINE void fsync_work(void)
     }
 }
 
-enum role { ROLE_SPIN, ROLE_LIBC, ROLE_CLIENT, ROLE_FSYNC };
+enum role { ROLE_SPIN, ROLE_LIBC, ROLE_CLIENT, ROLE_FSYNC, ROLE_CONTEND };
+
+/* contend mode: the number (1 or 2) of the worker that stored last, which is
+ * the worker on the CPU now, or the one just pushed off it. */
+volatile int g_cur;
+struct worker;
+void contend_work(struct worker *w);
 
 struct worker {
     enum role role;
@@ -167,6 +178,9 @@ struct worker {
     uint64_t cycles;      /* completed spin_a + spin_b rounds */
     uint64_t min_a;       /* shortest single spin_a and spin_b phase: the */
     uint64_t min_b;       /* quanta as coded, free of scheduling delays */
+    int id;               /* contend mode: 1 or 2 */
+    double cpu_s;         /* contend mode: this thread's CPU time and the */
+    double wall_s;        /* wall time it covers, from the thread itself */
 };
 
 NOINLINE void *worker_main(void *arg)
@@ -212,6 +226,9 @@ NOINLINE void *worker_main(void *arg)
         case ROLE_FSYNC:
             fsync_work();
             break;
+        case ROLE_CONTEND:
+            contend_work(w);
+            break;
         }
     }
     return NULL;
@@ -223,6 +240,28 @@ NOINLINE void fn_end_marker(void)
 }
 
 /* ---- end of graded range ---- */
+
+static double ts_s(clockid_t id)
+{
+    struct timespec ts;
+    clock_gettime(id, &ts);
+    return (double)ts.tv_sec + (double)ts.tv_nsec / 1e9;
+}
+
+/* Runs until the stop flag; returns once. No calls in the loop. */
+NOINLINE void contend_work(struct worker *w)
+{
+    FORCE_FRAME();
+    double w0 = ts_s(CLOCK_MONOTONIC), c0 = ts_s(CLOCK_THREAD_CPUTIME_ID);
+    uint64_t x = g_sink;
+    while (!atomic_load(&g_stop)) {
+        g_cur = w->id;
+        x = x * 6364136223846793005ull + 1442695040888963407ull;
+    }
+    g_sink = x;
+    w->cpu_s = ts_s(CLOCK_THREAD_CPUTIME_ID) - c0;
+    w->wall_s = ts_s(CLOCK_MONOTONIC) - w0;
+}
 
 #ifdef __QNXNTO__
 static void *server_main(void *arg)
@@ -251,7 +290,7 @@ static void on_signal(int sig)
 static void usage(void)
 {
     fprintf(stderr,
-            "usage: nftarget spin|libc|reply|fsync|sleep [-t secs] [-o infofile] [-f datafile]\n"
+            "usage: nftarget spin|libc|reply|fsync|sleep|contend [-t secs] [-o infofile] [-f datafile]\n"
             "  -t secs     run time; 0 means until SIGINT/SIGTERM (default 0)\n"
             "  -o file     write pid, thread ids and function ranges here\n"
             "  -f file     data file for fsync mode (default /tmp/nftarget.dat)\n");
@@ -279,6 +318,7 @@ static int write_info(const char *path, const char *mode, struct worker *ws, int
     RANGE(fsync_work, worker_main);
     RANGE(worker_main, fn_end_marker);
     fprintf(fp, "var g_phase 0x%" PRIxPTR "\n", (uintptr_t)&g_phase);
+    fprintf(fp, "var g_cur 0x%" PRIxPTR "\n", (uintptr_t)&g_cur);
     int ordered = FADDR(spin_a) < FADDR(spin_b) && FADDR(spin_b) < FADDR(libc_work) &&
                   FADDR(libc_work) < FADDR(client_call) &&
                   FADDR(client_call) < FADDR(fsync_work) &&
@@ -321,6 +361,11 @@ int main(int argc, char **argv)
     int nw = 0;
     if (strcmp(mode, "spin") == 0) {
         ws[nw++].role = ROLE_SPIN;
+    } else if (strcmp(mode, "contend") == 0) {
+        ws[nw].id = 1;
+        ws[nw++].role = ROLE_CONTEND;
+        ws[nw].id = 2;
+        ws[nw++].role = ROLE_CONTEND;
     } else if (strcmp(mode, "libc") == 0) {
         g_devnull = open("/dev/null", O_WRONLY);
         ws[nw++].role = ROLE_LIBC;
@@ -407,6 +452,13 @@ int main(int argc, char **argv)
                (double)ws[0].min_b / (double)g_cyc_per_ms);
     } else if (strcmp(mode, "reply") == 0) {
         printf("truth replies %lu\n", atomic_load(&g_replies));
+    } else if (strcmp(mode, "contend") == 0) {
+        /* Shares from the kernel's per-thread CPU clock: the part of each
+         * worker's life it spent on the CPU. The rest it spent READY. */
+        double r1 = ws[0].wall_s > 0 ? ws[0].cpu_s / ws[0].wall_s : 0.0;
+        double r2 = ws[1].wall_s > 0 ? ws[1].cpu_s / ws[1].wall_s : 0.0;
+        printf("truth contend running_1 %.4f running_2 %.4f running_both %.4f ready_both %.4f\n",
+               r1, r2, (r1 + r2) / 2.0, 1.0 - (r1 + r2) / 2.0);
     }
     fn_end_marker();
     return 0;

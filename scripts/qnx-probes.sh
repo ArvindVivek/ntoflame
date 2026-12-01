@@ -72,17 +72,23 @@ sleep 1
 on -C 0 ./nfprobe stale -i $D/spin0.info -n 2000 -m nohold -P 60 -c $D/p5-samecpu-$n.csv 2>&1 | tee $D/p5-samecpu-$n.log
 endtarget
 
+echo "== P12: which READY thread did the probe push off the CPU?"
+on -C $T ./nftarget contend -t 0 -o $D/contend.info > $D/truth-contend-$n.log 2>&1 &
+sleep 1
+on -C $T ./nfprobe preempt -i $D/contend.info -n 3000 -P 60 -c $D/p12-preempt-$n.csv 2>&1 | tee $D/p12-preempt-$n.log
+endtarget
+
 echo "== P6: stack walks out of libc"
 on -C $T ./nftarget libc -t 0 -o $D/libc.info > /dev/null 2>&1 &
 sleep 1
 on -C 0 ./nfprobe walk -i $D/libc.info -n 1000 -c $D/p6-$n.csv 2>&1 | tee $D/p6-$n.log
 if [ -x ./nfprobe-unwind ]; then
   echo "== P8: libunwind-nto"
-  LD_LIBRARY_PATH=$D/lib on -C 0 ./nfprobe-unwind walk -i $D/libc.info -n 1000 2>&1 | tee $D/p8-unwind-$n.log
+  LD_LIBRARY_PATH=$D/lib on -C 0 ./nfprobe-unwind walk -i $D/libc.info -n 1000 -w 0 2>&1 | tee $D/p8-unwind-$n.log
 fi
 if [ -x ./nfprobe-bt ]; then
   echo "== P9: libbacktrace"
-  LD_LIBRARY_PATH=$D/lib on -C 0 ./nfprobe-bt walk -i $D/libc.info -n 1000 2>&1 | tee $D/p9-bt-$n.log
+  LD_LIBRARY_PATH=$D/lib on -C 0 ./nfprobe-bt walk -i $D/libc.info -n 1000 -w 0 2>&1 | tee $D/p9-bt-$n.log
 fi
 endtarget
 
