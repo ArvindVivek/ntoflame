@@ -82,6 +82,9 @@ typedef struct nfl_backend_ops {
     int (*sleep_until)(void *ctx, uint64_t deadline_ns);
     /* CPU time used by the sampler itself, ns. */
     uint64_t (*self_cpu_ns)(void *ctx);
+    /* Index of the CPU the sampler is running on right now, or -1 if
+     * unknown. NULL when the backend cannot tell. */
+    int (*self_cpu)(void *ctx);
 } nfl_backend_ops;
 
 typedef struct nfl_backend {

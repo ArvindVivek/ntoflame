@@ -343,21 +343,24 @@ static int one_tick(run *r) {
         if (rc == NFL_B_END) return -1;
         if (rc == NFL_B_GONE) return NFL_EXIT_GONE;
         if (rc != NFL_B_OK) return NFL_EXIT_ERROR;
-        int want = wanted(r, &ts);
-        if (r->cfg->ready_ran && r->cfg->mode == NFL_MODE_CPU) {
-            /* One CPU: the thread this sampler preempted is READY and its CPU
-             * time has moved since the last tick. A thread that woke on the
-             * same clock tick as the sampler is READY too, but has not run. */
+        if (r->cfg->count_preempted && r->cfg->mode == NFL_MODE_CPU) {
+            /* The thread this sampler pushed off its CPU shows as READY, its
+             * CPU time has moved since the last tick, and it last ran on the
+             * CPU the sampler is on. It was running: record it so. A thread
+             * that woke on the same clock tick as the sampler is READY too,
+             * but its CPU time has not moved. */
             thr *th = thread_slot(r, ts.tid);
             if (th != NULL) {
-                if (want && ts.state == NFL_ST_READY && th->seen &&
-                    th->seen_sutime_ns == ts.sutime_ns)
-                    want = 0;
+                int ran = th->seen && th->seen_sutime_ns != ts.sutime_ns;
                 th->seen = 1;
                 th->seen_sutime_ns = ts.sutime_ns;
+                if (ran && ts.state == NFL_ST_READY) {
+                    int cpu = ops->self_cpu ? ops->self_cpu(r->be->ctx) : -1;
+                    if (cpu < 0 || (int)ts.last_cpu == cpu) ts.state = NFL_ST_RUNNING;
+                }
             }
         }
-        if (want) {
+        if (wanted(r, &ts)) {
             rc = sample_thread(r, &ts, t - r->start);
             if (rc == S_GONE) return NFL_EXIT_GONE;
             if (rc == S_SINK) return NFL_EXIT_ERROR;

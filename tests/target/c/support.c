@@ -103,7 +103,7 @@ static uint64_t w_self_cpu_ns(void *ctx) {
 
 static const nfl_backend_ops w_ops = {
     w_thread_next, w_thread_name, w_hold,        w_release,     w_get_regs,    w_read_mem,
-    w_maps,        w_server_name, w_now_ns,      w_sleep_until, w_self_cpu_ns,
+    w_maps,        w_server_name, w_now_ns,      w_sleep_until, w_self_cpu_ns, NULL,
 };
 
 nfl_backend t_wrap_init(t_wrap *w, nfl_backend inner) {

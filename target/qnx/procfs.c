@@ -473,6 +473,12 @@ static uint64_t pf_self_cpu_ns(void *vc)
     return ts_ns(&ts);
 }
 
+static int pf_self_cpu(void *vc)
+{
+    (void)vc;
+    return (int)SchedGetCpuNum();
+}
+
 static const nfl_backend_ops k_ops_rw = {
     .thread_next = pf_thread_next,
     .thread_name = pf_thread_name,
@@ -485,6 +491,7 @@ static const nfl_backend_ops k_ops_rw = {
     .now_ns = pf_now_ns,
     .sleep_until = pf_sleep_until,
     .self_cpu_ns = pf_self_cpu_ns,
+    .self_cpu = pf_self_cpu,
 };
 
 /* Read-only: ctl could not be opened for writing, so there is no hold. */
@@ -500,6 +507,7 @@ static const nfl_backend_ops k_ops_ro = {
     .now_ns = pf_now_ns,
     .sleep_until = pf_sleep_until,
     .self_cpu_ns = pf_self_cpu_ns,
+    .self_cpu = pf_self_cpu,
 };
 
 /* Declared again in main.c (target/qnx has no header of its own). */

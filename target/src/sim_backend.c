@@ -275,7 +275,7 @@ static uint64_t sim_self_cpu_ns(void *ctx) { return ((nfl_sim *)ctx)->cpu; }
 static const nfl_backend_ops sim_ops = {
     sim_thread_next, sim_thread_name, sim_hold,     sim_release,
     sim_get_regs,    sim_read_mem,    sim_maps,     sim_server_name,
-    sim_now_ns,      sim_sleep_until, sim_self_cpu_ns,
+    sim_now_ns,      sim_sleep_until, sim_self_cpu_ns, NULL,
 };
 
 nfl_sim *nfl_sim_new(const nfl_sim_script *script) {

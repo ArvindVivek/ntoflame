@@ -393,16 +393,11 @@ int main(int argc, char **argv)
     cfg.start_realtime_ns = realtime_ns();
     cfg.seed = have_seed ? seed : (uint32_t)(cfg.start_realtime_ns ^ (cfg.start_realtime_ns >> 32) ^ pid);
     cfg.ncpu = _syspage_ptr->num_cpu; /* inferred: member not listed on the _syspage_ptr page */
-    if (cfg.ncpu == 1 && cfg.mode == NFL_MODE_CPU && !cfg.include_ready) {
-        /* With one CPU the agent itself is the running thread at every tick,
-         * so no target thread is ever RUNNING: the one it preempted shows as
-         * READY. Measured on the one-CPU guest: 0 samples in 20 s without this. */
-        cfg.include_ready = 1;
-        cfg.ready_ran = 1; /* not the ones that only just woke on the same clock tick */
-        fprintf(stderr, "ntoflame-agent: note: this system has one CPU, so the agent is the running "
-                        "thread whenever it samples; cpu mode counts the threads it finds ready "
-                        "to run that used CPU time since the last sample.\n");
-    }
+    /* The agent runs above the target, so the thread it pushes off a CPU at a
+     * tick shows as READY, not RUNNING. Measured on the QNX 8.0 guest without
+     * this: 0 CPU-mode samples in 20 s on one CPU (the agent is always the
+     * running thread there), and 1,537 of 9,980 ticks on two. */
+    cfg.count_preempted = cfg.mode == NFL_MODE_CPU;
     cfg.readonly = readonly;
     cfg.tids = ntids > 0 ? tids : NULL;
     cfg.ntids = ntids;

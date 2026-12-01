@@ -25,4 +25,8 @@ struct _thread_name {
     char name_buf[1];
 };
 
+/* CPU the calling thread is running on.
+ *   https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/s/schedgetcpunum.html */
+unsigned int SchedGetCpuNum(void);
+
 #endif
