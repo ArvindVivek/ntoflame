@@ -1,0 +1,39 @@
+Library unwinders against the frame-pointer walker (2026-12-01, 2 vCPU(s))
+Script: scripts/qnx-unwind-check.sh at commit 0b49f08. Workload: nftarget libc
+(two threads in pthread_mutex_lock and write; a stack passes when it reaches worker_main).
+300 stacks per run. cost_us is an internal figure and is not published.
+
+== 1. Target built with frame pointers; the probe holds the write open (-w 1)
+-- nfprobe-unwind
+RESULT P6 PASS method=framepointer stacks=300 reach_root=1.000 avg_depth=4.0 cost_us=[kept local] (INTERNAL)
+RESULT P6 INFO method=framepointer+bridge reach_root=1.000
+RESULT P8 INFO library walk could not start 300 times; first failure: unw_nto_create: Resource busy (errno 16)
+RESULT P8 FAIL method=libunwind-nto stacks=0 reach_root=0.000 avg_depth=0.0 cost_us=[kept local] (INTERNAL)
+RESULT P9 INFO skipped: built without HAVE_LIBBACKTRACE (discontinued in 8.0)
+-- nfprobe-bt
+RESULT P6 PASS method=framepointer stacks=300 reach_root=1.000 avg_depth=4.0 cost_us=[kept local] (INTERNAL)
+RESULT P6 INFO method=framepointer+bridge reach_root=1.000
+RESULT P9 INFO library walk could not start 300 times; first failure: bt_get_backtrace: Invalid argument (errno 22)
+RESULT P8 INFO skipped: built without HAVE_LIBUNWIND (make qnx-unwind)
+RESULT P9 FAIL method=libbacktrace stacks=0 reach_root=0.000 avg_depth=0.0 cost_us=[kept local] (INTERNAL)
+
+== 2. Same target; the probe opens read-only and leaves the write open to the library (-w 0)
+-- nfprobe-unwind
+RESULT P6 INFO method=framepointer run without a hold (-w 0): stacks=300 reach_root=1.000
+RESULT P8 PASS method=libunwind-nto stacks=300 reach_root=1.000 avg_depth=5.0 cost_us=[kept local] (INTERNAL)
+RESULT P9 INFO skipped: built without HAVE_LIBBACKTRACE (discontinued in 8.0)
+-- nfprobe-bt
+RESULT P6 INFO method=framepointer run without a hold (-w 0): stacks=300 reach_root=1.000
+RESULT P8 INFO skipped: built without HAVE_LIBUNWIND (make qnx-unwind)
+RESULT P9 PASS method=libbacktrace stacks=300 reach_root=1.000 avg_depth=5.0 cost_us=[kept local] (INTERNAL)
+
+== 3. Target built with -O2 -fomit-frame-pointer (make qnx-nofp)
+-- nfprobe (frame-pointer walker, with its own hold)
+RESULT P6 FAIL method=framepointer stacks=300 reach_root=0.000 avg_depth=2.0 cost_us=[kept local] (INTERNAL)
+RESULT P6 INFO method=framepointer+bridge reach_root=0.000
+-- nfprobe-unwind -w 0
+RESULT P8 PASS method=libunwind-nto stacks=300 reach_root=1.000 avg_depth=5.0 cost_us=[kept local] (INTERNAL)
+RESULT P9 INFO skipped: built without HAVE_LIBBACKTRACE (discontinued in 8.0)
+-- nfprobe-bt -w 0
+RESULT P8 INFO skipped: built without HAVE_LIBUNWIND (make qnx-unwind)
+RESULT P9 PASS method=libbacktrace stacks=300 reach_root=1.000 avg_depth=5.0 cost_us=[kept local] (INTERNAL)

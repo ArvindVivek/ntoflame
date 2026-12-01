@@ -1,0 +1,2 @@
+nftarget: pid 26808342 mode contend
+truth contend running_1 0.4929 running_2 0.4916 running_both 0.4922 ready_both 0.5078

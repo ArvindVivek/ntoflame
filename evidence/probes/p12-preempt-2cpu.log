@@ -1,0 +1,7 @@
+nfprobe: pid 23908374 cmd preempt ctl_writable=1 cycles_per_sec=3187213976 ncpu=2
+RESULT P12 INFO ticks=3000 both_workers_ready=1.000 probe_cpu=1 smallest_sutime_step_ns=217
+RESULT P12 INFO what /proc reports for a READY worker, split by whether g_cur says it was the one running:
+RESULT P12 INFO   flags=0x10000 tid_flags=0x0 syscall=65 why=0 what=0 priority=10: running 3000, waiting 3000
+RESULT P12 INFO rule=moved running_thread_marked=1.000 other_thread_also_marked=0.498 (ticks where both moved: 1493)
+RESULT P12 INFO when both moved, the running one was the one not picked a tick earlier in 1492 of 1493 ticks
+RESULT P12 PASS rule=one picked_the_running_thread=0.999 picked_the_other=0.000 picked_none=0.000

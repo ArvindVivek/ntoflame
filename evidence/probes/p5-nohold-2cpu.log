@@ -1,4 +1,4 @@
-nfprobe: pid 938006 cmd stale ctl_writable=1 cycles_per_sec=3187934383 ncpu=2
-RESULT P5 FAIL variant=nohold samples=2000 in_spin=1.000 phase_agree=0.753 greg_agree=0.754 rbp_ret_ok=1.000 share_a=0.716 (truth 0.700) running=1999 ipinval=0 hold_fail=0
+nfprobe: pid 23715862 cmd stale ctl_writable=1 cycles_per_sec=3187213976 ncpu=2
+RESULT P5 FAIL variant=nohold samples=2000 in_spin=1.000 phase_agree=0.791 greg_agree=0.791 rbp_ret_ok=1.000 share_a=0.738 (truth 0.700) running=1991 ipinval=0 hold_fail=0
   Note: run once with target and probe on different CPUs (on -C 1 / on -C 0) and once
   with both on CPU 0 and the probe at a higher priority (-P 60). See qnx-probes.md.

@@ -1,0 +1,60 @@
+ntoflame report for contend-wall.nfl
+====================================
+
+What was recorded
+-----------------
+  Process       pid 26808342, wall-clock mode (counts time spent waiting as well as time spent running)
+  Length        20.0 seconds, 29,937 samples at about 499 per second
+  Run finished  yes, cleanly
+  Dropped       1 ticks (0.0% of all ticks; a tick is one planned sample)
+  Sampler cost  the sampler itself used 1.5% of one CPU
+  Stack note    9,979 samples had one caller guessed from the top of the stack (used for leaf
+                functions).
+  Stack note    23,037 samples were taken while the thread was paused briefly, for an exact read.
+  Stack note    6,896 samples reused the previous stack because the thread was still blocked in the
+                same place.
+
+How to read the numbers
+-----------------------
+  Every percentage is a share of all samples. The two numbers in brackets are the 95% range: if the
+  program were recorded again, the true share would fall inside this range about 19 times out of 20.
+  A wide range means too few samples to be sure.
+
+Where time goes, counting everything a function calls
+-----------------------------------------------------
+  Share of samples where the function was anywhere on the stack, including time in functions it
+  called.
+   66.7% (66.1 to 67.2)  __thread_entry  (libc.so.6)
+   66.7% (66.1 to 67.2)  contend_work  (nftarget)
+   66.7% (66.1 to 67.2)  worker_main  (nftarget)
+   33.3% (32.8 to 33.9)  TimerTimeout  (libc.so.6)
+   33.3% (32.8 to 33.9)  _start  (nftarget)
+   33.3% (32.8 to 33.9)  main  (nftarget)
+   33.3% (32.8 to 33.9)  timer_timeout  (libc.so.6)
+
+Where time goes, inside the function itself
+-------------------------------------------
+  Share of samples where the function was the one running or waiting, not something it called.
+   66.7% (66.1 to 67.2)  contend_work  (nftarget)
+   33.3% (32.8 to 33.9)  TimerTimeout  (libc.so.6)
+
+Time spent waiting
+------------------
+  Share of samples where a thread was blocked, and the function that was waiting.
+   33.4% (32.9 to 33.9)  [READY: preempted]  in contend_work
+   28.6% (28.1 to 29.1)  [SLEEP]  in TimerTimeout
+    4.7% (4.5 to 4.9)    [READY: preempted]  in TimerTimeout
+
+What the threads were doing
+---------------------------
+  Share of samples spent in each thread state; RUNNING means on the CPU.
+  READY     38.1% (37.5 to 38.6)
+  RUNNING   33.3% (32.7 to 33.8)
+  SLEEP     28.6% (28.1 to 29.1)
+
+Threads
+-------
+  Samples taken from each thread.
+  1  9,979 samples   33.3%  
+  2  9,979 samples   33.3%  
+  3  9,979 samples   33.3%  

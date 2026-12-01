@@ -1,2 +1,2 @@
-nfprobe: pid 1228822 cmd server ctl_writable=1 cycles_per_sec=3187934383 ncpu=2
-RESULT P10 PASS mode=reply samples=500 send_or_reply=0.972 on_own_pid=486 server=/data/nf/./nftarget
+nfprobe: pid 24064022 cmd server ctl_writable=1 cycles_per_sec=3187213976 ncpu=2
+RESULT P10 PASS mode=reply samples=500 send_or_reply=0.974 on_own_pid=487 server=/data/nf/./nftarget

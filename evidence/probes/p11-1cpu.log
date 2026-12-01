@@ -1,30 +1,30 @@
 uid=1000(qnxuser) gid=1000(qnxuser) groups=1000(qnxuser)
 -- own process
-nfprobe: pid 2355227 cmd basic ctl_writable=1 cycles_per_sec=3187430268 ncpu=1
-  thread tid=1 state=NANOSLEEP prio=10 last_cpu=0 ip=0x22c6d8c98a sp=0x37933069e8 stkbase=0x3793286000 stksize=528384 flags=0x10000 blocked.pid=-1
-  thread tid=2 state=READY prio=10 last_cpu=0 ip=0x523cb300b5 sp=0x3793348810 stkbase=0x3793308000 stksize=266240 flags=0x10000 blocked.pid=-1
+nfprobe: pid 1441819 cmd basic ctl_writable=1 cycles_per_sec=3187294091 ncpu=1
+  thread tid=1 state=READY prio=10 last_cpu=0 ip=0x237774f98a sp=0x34a9f63af8 stkbase=0x34a9ee3000 stksize=528384 flags=0x10000 blocked.pid=-1
+  thread tid=2 state=READY prio=10 last_cpu=0 ip=0x1e5943111a sp=0x34a9fa5e30 stkbase=0x34a9f65000 stksize=266240 flags=0x10000 blocked.pid=-1
 RESULT P1 PASS threads=2 info_threads_found=1/1 ipinval=0
-  tid=1 rip=0x22c6d8c98a rsp=0x37933069e8 rbp=0x3793306a30 (state NANOSLEEP)
-  tid=2 rip=0x523cb300b5 rsp=0x3793348810 rbp=0x3793348810 (state READY)
-RESULT P2 PASS getgreg_ok=2/2 rip_eq_tidstatus=2 rsp_eq_tidstatus=2 (running threads may differ)
-  tid=1 [rbp]=0x3793306b40 [rbp+8]=0x523cb30b1b (return address in text)
-  tid=2 [rbp]=0x3793348840 [rbp+8]=0x523cb302e4 (return address in text)
+  tid=1 rip=0x237774f98a rsp=0x34a9f63af8 rbp=0x34a9f63b40 (state READY)
+  tid=2 rip=0x1e594310b5 rsp=0x34a9fa5e30 rbp=0x34a9fa5e30 (state READY)
+RESULT P2 PASS getgreg_ok=2/2 rip_eq_tidstatus=1 rsp_eq_tidstatus=2 (running threads may differ)
+  tid=1 [rbp]=0x34a9f63c80 [rbp+8]=0x1e59431c8c (return address in text)
+  tid=2 [rbp]=0x34a9fa5e60 [rbp+8]=0x1e594312ab (return address in text)
 RESULT P3 PASS valid_saved_frames=2/2
-  map vaddr=0x22c6d00000 size=0x38000 off=0x362000 flags=0x10531 /proc/boot/ldqnx-64.so.2
-  map vaddr=0x22c6d3c000 size=0xa7000 off=0x2b5000 flags=0x10531 /proc/boot/libc.so.6
-  map vaddr=0x22c6def000 size=0x1c000 off=0x39d000 flags=0x10531 /proc/boot/libgcc_s.so.1
-  map vaddr=0x523cb2f000 size=0x3000 off=0x0 flags=0x1000531 /data/home/qnxuser/nf/nftarget
+  map vaddr=0x1e59430000 size=0x3000 off=0x0 flags=0x1000531 /data/home/qnxuser/nf/nftarget
   CHECK on host: ntox86_64-addr2line -f -e nftarget 0x1073   (expect: spin_a)
-  MAPDEBUG_BASE vaddr=0x523cb2f000 path=./nftarget
+  map vaddr=0x23776c3000 size=0x38000 off=0x362000 flags=0x10531 /proc/boot/ldqnx-64.so.2
+  map vaddr=0x23776ff000 size=0xa7000 off=0x2b5000 flags=0x10531 /proc/boot/libc.so.6
+  map vaddr=0x23777b2000 size=0x1c000 off=0x39d000 flags=0x10531 /proc/boot/libgcc_s.so.1
+  MAPDEBUG_BASE vaddr=0x1e59430000 path=./nftarget
 RESULT P4 PASS exec_maps=4 with_path=4 target_text_located=1 base_ok=1
 -- root's pid 1
 nfprobe: open /proc/1/as: Operation not permitted
 -- root's nftarget
-nfprobe: open /proc/2285590/as: Operation not permitted
+nfprobe: open /proc/1372182/as: Operation not permitted
 -- agent on root's nftarget
 ntoflame-agent: cannot hold threads (holding needs the PROCMGR_AID_XPROCESS_DEBUG ability); sampling without holds.
-ntoflame-agent: not allowed to open /proc/2285590/as. Run as the target's user, or grant the PROCMGR_AID_XPROCESS_MEM_READ ability.
+ntoflame-agent: not allowed to open /proc/1372182/as. Run as the target's user, or grant the PROCMGR_AID_XPROCESS_MEM_READ ability.
 agent exit status: 3
 -- agent on own process
-ntoflame-agent: recorded 1998 samples of process 2355227 over 2.0 s at 499 per second (999 ticks, 0 skipped because the agent fell behind, 0.0%); 1331 threads paused for their sample, 0 pauses failed, 667 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 0.8% of one CPU; it ended because the time limit was reached; output: /data/home/qnxuser/nf/own.nfl
+ntoflame-agent: recorded 1998 samples of process 1441819 over 2.0 s at 499 per second (999 ticks, 0 skipped because the agent fell behind, 0.0%); 0 threads paused for their sample, 0 pauses failed, 671 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 0.9% of one CPU; it ended because the time limit was reached; output: /data/home/qnxuser/nf/own.nfl
 agent exit status: 0

@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" class="nfl-flame" width="1200" height="274" viewBox="0 0 1200 274" data-total="29964" data-rows="6">
+<title>nftarget contend, wall mode, 1 vCPU</title>
+<desc>Flame graph of 29,964 samples. Each box is a function and its width is the share of samples it appears in. Warm colors are code running on a CPU, colored by module. Blue-gray boxes are time spent blocked.</desc>
+<style>.nfl-flame{--nfl-ink:#2a2118;--nfl-muted:#6e6357;--nfl-line:#d9cfc2;--nfl-field:#ffffff;--nfl-frame-ink:#2a1d10;--nfl-hover:#2a1d10}.nfl-flame{background:var(--nfl-bg,#fbf8f3)}.nfl-bg{fill:var(--nfl-bg,#fbf8f3)}.nfl-w00 rect{fill:#f9aa76}.nfl-w01 rect{fill:#faba8e}.nfl-w02 rect{fill:#fbc9a7}.nfl-w10 rect{fill:#f48c7c}.nfl-w11 rect{fill:#f6a093}.nfl-w12 rect{fill:#f8b5ab}.nfl-w20 rect{fill:#d4aa9b}.nfl-w21 rect{fill:#dcb9ad}.nfl-w22 rect{fill:#e3c9bf}.nfl-w30 rect{fill:#e887ab}.nfl-w31 rect{fill:#ec9cba}.nfl-w32 rect{fill:#f0b2c9}.nfl-w40 rect{fill:#f6e479}.nfl-w41 rect{fill:#f8e891}.nfl-w42 rect{fill:#f9eda9}.nfl-unres rect{fill:#d8d0c6}.nfl-base rect{fill:#e9e2d8}.nfl-wait-bg{fill:#b4c4d5}.nfl-wait-line{fill:#c4d1de}@media (prefers-color-scheme:dark){.nfl-flame{--nfl-ink:#efe8df;--nfl-muted:#a99f93;--nfl-line:#40382f;--nfl-field:#26211c;--nfl-frame-ink:#1f160c;--nfl-hover:#fff4e4}.nfl-flame{background:var(--nfl-bg,#1b1815)}.nfl-bg{fill:var(--nfl-bg,#1b1815)}.nfl-w00 rect{fill:#ec8f51}.nfl-w01 rect{fill:#ee9a63}.nfl-w02 rect{fill:#f0a675}.nfl-w10 rect{fill:#e46b58}.nfl-w11 rect{fill:#e77b6a}.nfl-w12 rect{fill:#ea8a7b}.nfl-w20 rect{fill:#b99183}.nfl-w21 rect{fill:#c19d90}.nfl-w22 rect{fill:#c8a99d}.nfl-w30 rect{fill:#d46890}.nfl-w31 rect{fill:#d9789b}.nfl-w32 rect{fill:#dd88a7}.nfl-w40 rect{fill:#e8d254}.nfl-w41 rect{fill:#ead666}.nfl-w42 rect{fill:#eddb78}.nfl-unres rect{fill:#a39a8f}.nfl-base rect{fill:#b3a99d}.nfl-wait-bg{fill:#8296ab}.nfl-wait-line{fill:#8fa2b6}}.nfl-flame{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;display:block}.nfl-flame text{fill:var(--nfl-ink);font-size:12px}.nfl-flame .nfl-title{font-size:16px;font-weight:600}.nfl-flame .nfl-sub,.nfl-flame .nfl-d2,.nfl-flame .nfl-match,.nfl-flame .nfl-lg text{fill:var(--nfl-muted)}.nfl-flame .nfl-d1.nfl-name{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;font-weight:600}.nfl-flame .nfl-d1.nfl-hint{fill:var(--nfl-muted)}.nfl-f text,.nfl-probe{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;pointer-events:none}.nfl-flame .nfl-f text{fill:var(--nfl-frame-ink);font-size:12px}.nfl-wait rect{fill:url(#nfl-hatch)}.nfl-probe{visibility:hidden;font-size:12px}.nfl-flame:not(.nfl-on) .nfl-live{display:none}.nfl-on .nfl-f{cursor:pointer}.nfl-on .nfl-f:hover rect{stroke:var(--nfl-hover);stroke-width:1}.nfl-anc{opacity:.5}.nfl-searching .nfl-f{opacity:.28}.nfl-searching .nfl-f.nfl-hit{opacity:1}.nfl-hit rect{stroke:var(--nfl-hover);stroke-width:1}.nfl-reset{display:none;cursor:pointer}.nfl-zoomed .nfl-reset{display:inline}.nfl-reset rect{fill:var(--nfl-field);stroke:var(--nfl-line)}.nfl-reset:hover rect,.nfl-reset:focus rect{stroke:var(--nfl-muted)}.nfl-reset:focus{outline:none}.nfl-reset text{text-anchor:middle;pointer-events:none}.nfl-flame .nfl-q{box-sizing:border-box;display:block;width:100%;height:100%;margin:0;padding:0 10px;font:13px ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--nfl-ink);background:var(--nfl-field);border:1px solid var(--nfl-line);border-radius:7px;outline:none;-webkit-appearance:none;appearance:none}.nfl-flame .nfl-q:focus{border-color:var(--nfl-muted)}.nfl-flame .nfl-q::placeholder{color:var(--nfl-muted);opacity:1}</style>
+<defs><pattern id="nfl-hatch" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)"><rect class="nfl-wait-bg" width="6" height="6"/><rect class="nfl-wait-line" width="2" height="6"/></pattern></defs>
+<rect class="nfl-bg" width="100%" height="100%"/>
+<text class="nfl-title" x="16" y="30">nftarget contend, wall mode, 1 vCPU</text>
+<text class="nfl-sub" x="16" y="50">29,964 samples · wall-clock time (running and blocked) · 499 Hz · pid 3936278</text>
+<text class="nfl-d1 nfl-hint" x="16" y="78">Each box is a function. Wider means more samples. Callers sit below, the functions they call above.</text>
+<text class="nfl-d2 nfl-live" x="16" y="95"></text>
+<g class="nfl-live"><text class="nfl-match" x="952" y="31" text-anchor="end"></text><foreignObject class="nfl-fo" x="964" y="12" width="220" height="28"><input xmlns="http://www.w3.org/1999/xhtml" class="nfl-q" type="search" placeholder="Search names ( / )" aria-label="Search function and module names" autocomplete="off" spellcheck="false"/></foreignObject><g class="nfl-reset" role="button" tabindex="0" aria-label="Reset zoom" transform="translate(1088 70)"><rect width="96" height="26" rx="7"/><text x="48" y="17">Reset zoom</text></g></g>
+<g class="nfl-frames"><text class="nfl-probe" x="0" y="0">0000000000</text>
+<g class="nfl-f nfl-base nfl-root" data-x="0" data-w="29964" data-d="0" data-n="all samples"><rect x="16" y="208" width="1167" height="19" rx="2"/><text x="21" y="222">all samples</text></g>
+<g class="nfl-f nfl-w42" data-x="0" data-w="19976" data-d="1" data-n="__thread_entry" data-m="libc.so.6"><rect x="16" y="188" width="777.67" height="19" rx="2"/><text x="21" y="202">__thread_entry</text></g>
+<g class="nfl-f nfl-w02" data-x="0" data-w="19976" data-d="2" data-n="worker_main" data-m="nftarget"><rect x="16" y="168" width="777.67" height="19" rx="2"/><text x="21" y="182">worker_main</text></g>
+<g class="nfl-f nfl-w00" data-x="0" data-w="19976" data-d="3" data-n="contend_work" data-m="nftarget"><rect x="16" y="148" width="777.67" height="19" rx="2"/><text x="21" y="162">contend_work</text></g>
+<g class="nfl-f nfl-wait" data-x="0" data-w="9991" data-d="4" data-n="[READY: preempted]"><rect x="16" y="128" width="388.45" height="19" rx="2"/><text x="21" y="142">[READY: preempted]</text></g>
+<g class="nfl-f nfl-w00" data-x="19976" data-w="9988" data-d="1" data-n="_start" data-m="nftarget"><rect x="794.67" y="188" width="388.33" height="19" rx="2"/><text x="799.67" y="202">_start</text></g>
+<g class="nfl-f nfl-w00" data-x="19976" data-w="9988" data-d="2" data-n="main" data-m="nftarget"><rect x="794.67" y="168" width="388.33" height="19" rx="2"/><text x="799.67" y="182">main</text></g>
+<g class="nfl-f nfl-w41" data-x="19976" data-w="9988" data-d="3" data-n="timer_timeout" data-m="libc.so.6"><rect x="794.67" y="148" width="388.33" height="19" rx="2"/><text x="799.67" y="162">timer_timeout</text></g>
+<g class="nfl-f nfl-w40" data-x="19976" data-w="9988" data-d="4" data-n="TimerTimeout" data-m="libc.so.6"><rect x="794.67" y="128" width="388.33" height="19" rx="2"/><text x="799.67" y="142">TimerTimeout</text></g>
+<g class="nfl-f nfl-wait" data-x="19976" data-w="3783" data-d="5" data-n="[READY: preempted]"><rect x="794.67" y="108" width="146.46" height="19" rx="2"/><text x="799.67" y="122">[READY: preempted]</text></g>
+<g class="nfl-f nfl-wait" data-x="23759" data-w="6203" data-d="5" data-n="[SLEEP]"><rect x="942.13" y="108" width="240.79" height="19" rx="2"/><text x="947.13" y="122">[SLEEP]</text></g>
+</g>
+<g class="nfl-legend"><g class="nfl-lg" transform="translate(16 242)"><g class="nfl-w01"><rect width="12" height="12" rx="2"/></g><text x="18" y="10">nftarget</text></g><g class="nfl-lg" transform="translate(108 242)"><g class="nfl-w41"><rect width="12" height="12" rx="2"/></g><text x="18" y="10">libc.so.6</text></g><g class="nfl-lg" transform="translate(207 242)"><g class="nfl-wait"><rect width="12" height="12" rx="2"/></g><text x="18" y="10">Blocked (waiting, not on a CPU)</text></g></g>
+<script type="text/javascript"><![CDATA[(function () {
+  'use strict';
+  var C = {"width":1200,"minWidth":240,"pad":16,"rowH":20,"gap":1,"font":12,"charEm":0.62,"labelPad":5,"minChars":3,"narrow":720,"searchW":220,"resetW":96,"top":108,"topNarrow":154,"baseline":14,"legendGap":14,"legendRow":20,"swatch":12,"bottom":12};
+  var me = document.currentScript;
+  var svg = (me && me.ownerSVGElement) || document.documentElement;
+  var q = function (s) { return svg.querySelector(s); };
+  var total = +svg.getAttribute('data-total'), rows = +svg.getAttribute('data-rows');
+  var title = q('.nfl-title'), sub = q('.nfl-sub'), d1 = q('.nfl-d1'), d2 = q('.nfl-d2');
+  var fo = q('.nfl-fo'), input = q('.nfl-q'), matchEl = q('.nfl-match'), resetEl = q('.nfl-reset');
+  var legend = [].slice.call(svg.querySelectorAll('.nfl-lg'));
+  var frames = [].slice.call(svg.querySelectorAll('.nfl-f')).map(function (g) {
+    var f = {
+      g: g, r: g.firstChild, t: g.lastChild,
+      x: +g.getAttribute('data-x'), w: +g.getAttribute('data-w'), d: +g.getAttribute('data-d'),
+      n: g.getAttribute('data-n') || '', m: g.getAttribute('data-m') || '', on: true
+    };
+    g._f = f;
+    return f;
+  });
+  var titleFull = title.textContent, subFull = sub.textContent, staticHint = d1.textContent;
+  var zoom = null, hover = null, query = '', W = C.width, narrow = false;
+  var charW = C.font * C.charEm;
+
+  function pct(part, whole) { return (whole ? part / whole * 100 : 0).toFixed(1) + '%'; }
+  function num(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, ','); }
+  function has(f, c) { return f.g.classList.contains(c); }
+
+  // Sets the text, then shortens it until it fits: real measurement, because the header uses
+  // a proportional font.
+  function fit(el, s, avail) {
+    el.textContent = s;
+    var n = s.length, len = el.getComputedTextLength();
+    while (n > 1 && len > avail) {
+      n = Math.max(1, Math.min(n - 1, Math.floor(n * avail / len)));
+      el.textContent = s.slice(0, n) + '…';
+      len = el.getComputedTextLength();
+    }
+  }
+
+  function layout() {
+    W = Math.max(svg.getBoundingClientRect().width || C.width, C.minWidth);
+    narrow = W < C.narrow;
+    var inner = W - 2 * C.pad, top = narrow ? C.topNarrow : C.top, dy = top - C.top;
+    // Narrow: the search box gets its own row (with the reset button beside it) and the match
+    // count a line below; wide: both sit on the title row.
+    var sw = narrow ? Math.min(C.searchW, inner - C.resetW - 10) : C.searchW;
+    fit(title, titleFull, narrow ? inner : inner - sw - 170);
+    fit(sub, subFull, narrow ? inner : inner - sw - 16);
+    fo.setAttribute('width', sw);
+    fo.setAttribute('x', narrow ? C.pad : W - C.pad - sw);
+    fo.setAttribute('y', narrow ? 62 : 12);
+    matchEl.setAttribute('text-anchor', narrow ? 'start' : 'end');
+    matchEl.setAttribute('x', narrow ? C.pad : W - C.pad - sw - 12);
+    matchEl.setAttribute('y', narrow ? 106 : 31);
+    d1.setAttribute('y', 78 + dy);
+    d2.setAttribute('y', 95 + dy);
+    resetEl.setAttribute('transform', 'translate(' + (W - C.pad - C.resetW) + ' ' + (narrow ? 63 : 70) + ')');
+
+    var z0 = zoom ? zoom.x : 0, zw = zoom ? zoom.w : total;
+    frames.forEach(function (f) {
+      var anc = zoom !== null && f.d < zoom.d && f.x <= z0 && f.x + f.w >= z0 + zw;
+      var inside = f.x >= z0 && f.x + f.w <= z0 + zw && (zoom === null || f.d >= zoom.d);
+      f.on = anc || inside;
+      f.g.style.display = f.on ? '' : 'none';
+      if (!f.on) return;
+      var px = anc ? 0 : (f.x - z0) / zw * inner, pw = anc ? inner : f.w / zw * inner;
+      var rw = Math.max(pw - C.gap, pw / 2), y = top + (rows - 1 - f.d) * C.rowH;
+      f.g.classList.toggle('nfl-anc', anc);
+      f.r.setAttribute('x', (C.pad + px).toFixed(2));
+      f.r.setAttribute('y', y);
+      f.r.setAttribute('width', rw.toFixed(2));
+      var chars = Math.floor((rw - 2 * C.labelPad) / charW);
+      f.t.textContent = chars >= f.n.length ? f.n : chars >= C.minChars ? f.n.slice(0, chars - 1) + '…' : '';
+      f.t.setAttribute('x', (C.pad + px + C.labelPad).toFixed(2));
+      f.t.setAttribute('y', y + C.baseline);
+    });
+
+    var lx = C.pad, ly = top + rows * C.rowH + C.legendGap;
+    legend.forEach(function (g) {
+      var w = g.lastChild.getComputedTextLength() + (g.firstChild === g.lastChild ? 0 : C.swatch + 6);
+      if (lx > C.pad && lx + w > W - C.pad) { lx = C.pad; ly += C.legendRow; }
+      g.setAttribute('transform', 'translate(' + lx.toFixed(1) + ' ' + ly + ')');
+      lx += w + 18;
+    });
+    svg.setAttribute('height', ly + (legend.length ? C.legendRow : 0) + C.bottom);
+  }
+
+  function describe(f) {
+    var s = num(f.w) + (f.w === 1 ? ' sample' : ' samples') + ' · ' + pct(f.w, total) + ' of all samples';
+    if (zoom && f !== zoom && f.d > zoom.d) s += ' · ' + pct(f.w, zoom.w) + ' of the zoomed box';
+    if (has(f, 'nfl-wait')) return 'Blocked, not using a CPU · ' + s;
+    if (has(f, 'nfl-unres')) return 'Address with no symbol name' + (f.m ? ' in ' + f.m : '') + ' · ' + s;
+    if (has(f, 'nfl-thread')) return 'One thread · ' + s;
+    if (has(f, 'nfl-root')) return 'Every sample in this profile · ' + s;
+    return (f.m ? 'in ' + f.m + ' · ' : '') + s;
+  }
+
+  function show() {
+    var f = hover || zoom, avail = W - 2 * C.pad - (zoom && !narrow ? C.resetW + 12 : 0);
+    d1.setAttribute('class', f ? 'nfl-d1 nfl-name' : 'nfl-d1 nfl-hint');
+    if (f) {
+      fit(d1, f.n, avail);
+      fit(d2, (hover ? '' : 'Zoomed in · ') + describe(f), avail);
+    } else if (!total) {
+      fit(d1, staticHint, avail);
+      d2.textContent = '';
+    } else {
+      fit(d1, narrow ? 'Wider box = more samples. Callers sit below.' : staticHint, avail);
+      fit(d2, narrow ? 'Tap a box to zoom in.' : 'Hover a box for details. Click it to zoom in. Press / to search.', avail);
+    }
+  }
+
+  function setZoom(f) {
+    zoom = f;
+    svg.classList.toggle('nfl-zoomed', zoom !== null);
+    layout();
+    show();
+  }
+
+  function search(text) {
+    query = text.trim().toLowerCase();
+    var spans = [];
+    frames.forEach(function (f) {
+      var hit = query !== '' && !has(f, 'nfl-root') && (f.n + ' ' + f.m).toLowerCase().indexOf(query) >= 0;
+      f.g.classList.toggle('nfl-hit', hit);
+      if (hit) spans.push([f.x, f.x + f.w]);
+    });
+    // A match inside another match must not count twice: add up the union of the ranges.
+    spans.sort(function (a, b) { return a[0] - b[0] || b[1] - a[1]; });
+    var covered = 0, end = 0;
+    spans.forEach(function (s) {
+      if (s[1] > end) { covered += s[1] - Math.max(s[0], end); end = s[1]; }
+    });
+    svg.classList.toggle('nfl-searching', query !== '');
+    matchEl.textContent = query === '' ? '' : spans.length ? pct(covered, total) + ' of samples match' : 'No match';
+  }
+
+  function frameOf(e) {
+    var g = e.target && e.target.closest ? e.target.closest('.nfl-f') : null;
+    return g ? g._f : null;
+  }
+
+  svg.addEventListener('mouseover', function (e) { hover = frameOf(e); show(); });
+  svg.addEventListener('mouseleave', function () { hover = null; show(); });
+  svg.addEventListener('click', function (e) {
+    if (e.target && e.target.closest && e.target.closest('.nfl-reset')) { setZoom(null); return; }
+    var f = frameOf(e);
+    if (f && f !== zoom) setZoom(f.d === 0 ? null : f);
+  });
+  resetEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setZoom(null); }
+  });
+  input.addEventListener('input', function () { search(input.value); });
+  document.addEventListener('keydown', function (e) {
+    var typing = /^(input|textarea|select)$/i.test((e.target && e.target.tagName) || '');
+    if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      input.focus();
+      input.select();
+    } else if (e.key === 'Escape') {
+      if (query !== '') { input.value = ''; search(''); }
+      else if (zoom) setZoom(null);
+      input.blur();
+    }
+  });
+
+  svg.classList.add('nfl-on');
+  svg.removeAttribute('viewBox');
+  svg.setAttribute('width', '100%');
+  // Measure the real label font once; the built-in estimate only has to be safe, not exact.
+  var probe = q('.nfl-probe'), probeLen = probe ? probe.getComputedTextLength() : 0;
+  if (probeLen > 0) charW = probeLen / probe.textContent.length * 1.02;
+  layout();
+  show();
+  window.addEventListener('resize', function () { layout(); show(); });
+})();]]></script>
+</svg>

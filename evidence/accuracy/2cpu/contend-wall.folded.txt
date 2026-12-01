@@ -1,0 +1,6 @@
+tid 1;_start;main;timer_timeout;TimerTimeout;[SLEEP] 8572
+tid 2;__thread_entry;worker_main;contend_work;[READY: preempted] 5013
+tid 3;__thread_entry;worker_main;contend_work 4994
+tid 3;__thread_entry;worker_main;contend_work;[READY: preempted] 4985
+tid 2;__thread_entry;worker_main;contend_work 4966
+tid 1;_start;main;timer_timeout;TimerTimeout;[READY: preempted] 1407

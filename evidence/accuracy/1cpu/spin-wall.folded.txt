@@ -1,6 +1,7 @@
-tid 1;_start;main;timer_timeout;TimerTimeout;[SLEEP] 8299
-tid 2;__thread_entry;worker_main;spin_a 6986
-tid 2;__thread_entry;worker_main;spin_b 2992
-tid 1;_start;main;timer_timeout;TimerTimeout;[READY: preempted] 1678
-tid 1;_start;main;timer_timeout;TimerTimeout 2
+tid 1;_start;main;timer_timeout;TimerTimeout;[SLEEP] 8284
+tid 2;__thread_entry;worker_main;spin_a 7055
+tid 2;__thread_entry;worker_main;spin_b 2928
+tid 1;_start;main;timer_timeout;TimerTimeout;[READY: preempted] 1700
+tid 1;_start;main;timer_timeout;TimerTimeout 1
 tid 2;__thread_entry;worker_main;spin_a;[READY: preempted] 1
+tid 2;__thread_entry;worker_main;spin_b;[READY: preempted] 1
