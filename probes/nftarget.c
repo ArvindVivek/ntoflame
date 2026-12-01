@@ -84,8 +84,17 @@ static volatile uint64_t g_sink;
  * a fresh ip from a stale one (probe P5). */
 volatile int g_phase;
 
+/* gcc (the SDP's 12.2 and Linux gcc alike) gives a leaf function that needs no
+ * stack no frame, even with -fno-omit-frame-pointer and
+ * -mno-omit-leaf-frame-pointer. Taking the frame address forces one, so that
+ * [rbp+8] inside spin_a and spin_b is the return into worker_main, which is
+ * what probe P5 grades. Found on Day 0; see evidence/probes/NOTES.md. */
+static void *volatile g_frame;
+#define FORCE_FRAME() (g_frame = __builtin_frame_address(0))
+
 NOINLINE void spin_a(uint64_t until)
 {
+    FORCE_FRAME();
     uint64_t x = g_sink;
     while (cyc() < until) {
         x = x * 6364136223846793005ull + 1442695040888963407ull;
@@ -95,6 +104,7 @@ NOINLINE void spin_a(uint64_t until)
 
 NOINLINE void spin_b(uint64_t until)
 {
+    FORCE_FRAME();
     uint64_t x = g_sink;
     while (cyc() < until) {
         x ^= x << 13;
