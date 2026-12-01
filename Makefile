@@ -30,9 +30,11 @@ NPM     ?= npm
 
 test: test-c qnx-syntax test-host typecheck
 
-# The same gate with nothing skipped: builds the two QNX-made test files
+# The same gate with nothing skipped: fetches the pinned SQLite sources (needs
+# the network), builds the two QNX-made test files
 # (qcc and a running guest needed), then fails if either is missing.
 test-qnx-fixtures:
+	scripts/fetch-sources.sh
 	scripts/qnx-fixtures.sh
 	NTOFLAME_REQUIRE_QNX_FIXTURES=1 $(MAKE) test
 

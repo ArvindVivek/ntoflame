@@ -25,7 +25,7 @@ test("the script pins a version and two SHA3-256 hashes", () => {
 });
 
 const dir = `${repo}third_party/sqlite`;
-test("fetched sources match the pins", { skip: !existsSync(`${dir}/speedtest1.c`) && "run scripts/fetch-sources.sh first" }, () => {
+test("fetched sources match the pins", { skip: process.env.NTOFLAME_REQUIRE_QNX_FIXTURES !== "1" && !existsSync(`${dir}/speedtest1.c`) && "run scripts/fetch-sources.sh first" }, () => {
   const sha3 = createHash("sha3-256").update(readFileSync(`${dir}/speedtest1.c`)).digest("hex");
   assert.equal(sha3, pin("SPEEDTEST_SHA3"));
   assert.equal(readFileSync(`${dir}/VERSION`, "utf8").trim(), pin("SQLITE_VERSION"));
