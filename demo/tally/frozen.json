@@ -1,0 +1,10 @@
+{
+  "about": "Frozen before any tune run. The tune loop may change tally.c only; bench.c, tally.h and this file are checked by hash before every build, and every run of the benchmark must print these two hashes.",
+  "allow": ["tally.c"],
+  "frozen": ["bench.c", "tally.h", "frozen.json"],
+  "sources": ["bench.c", "tally.c"],
+  "flags": ["-std=gnu11", "-Wall", "-Wextra", "-O2", "-fno-inline", "-fno-omit-frame-pointer"],
+  "records": 60000,
+  "input_hash": "b39e15a8378622bf",
+  "output_hash": "d562d534c0c73849"
+}
