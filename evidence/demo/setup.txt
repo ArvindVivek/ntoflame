@@ -3,5 +3,5 @@ cpus: 2 (nothing pinned)
 workload: speedtest1 --size 100 --cachesize 100000 /data/nf/st1.db (SQLite 3.54.1)
 seconds per recording: 20
 host: QEMU emulator version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.3); kernel 6.6.87.2-microsoft-standard-WSL2
-date: 2026-12-01T03:28:29Z
-repo: b18f71b
+date: 2026-12-01T04:31:13Z
+repo: 5b8b050

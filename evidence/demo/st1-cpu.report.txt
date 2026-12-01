@@ -3,15 +3,14 @@ ntoflame report for st1-cpu.nfl
 
 What was recorded
 -----------------
-  Process       pid 24285206, CPU mode (counts only time spent running)
-  Length        20.0 seconds, 4,667 samples at about 499 per second
+  Process       pid 4567062, CPU mode (counts only time spent running)
+  Length        20.0 seconds, 6,014 samples at about 499 per second
   Run finished  yes, cleanly
-  Dropped       42 ticks (0.4% of all ticks; a tick is one planned sample)
+  Dropped       0 ticks (0.0% of all ticks; a tick is one planned sample)
   Sampler cost  the sampler itself used 0.9% of one CPU
-  Stack note    6 samples had a stack cut short, so outer callers may be missing.
-  Stack note    4,445 samples had one caller guessed from the top of the stack (used for leaf
+  Stack note    5,846 samples had one caller guessed from the top of the stack (used for leaf
                 functions).
-  Stack note    4,656 samples were taken while the thread was paused briefly, for an exact read.
+  Stack note    6,014 samples were taken while the thread was paused briefly, for an exact read.
 
 How to read the numbers
 -----------------------
@@ -23,40 +22,40 @@ Where time goes, counting everything a function calls
 -----------------------------------------------------
   Share of samples where the function was anywhere on the stack, including time in functions it
   called.
-   99.9% (99.7 to 99.9)  _start  (speedtest1)
-   99.9% (99.7 to 99.9)  main  (speedtest1)
-   99.9% (99.7 to 99.9)  testset_main  (speedtest1)
-   99.6% (99.3 to 99.7)  sqlite3_step  (speedtest1)
-   99.5% (99.2 to 99.7)  sqlite3VdbeExec  (speedtest1)
-   95.1% (94.4 to 95.6)  speedtest1_run.part.0  (speedtest1)
-   80.8% (79.7 to 81.9)  btreeBeginTrans  (speedtest1)
-   80.8% (79.7 to 81.9)  sqlite3PagerSharedLock  (speedtest1)
-   51.7% (50.2 to 53.1)  _connect_ctrl  (libc.so.6)
-   51.7% (50.2 to 53.1)  _stat  (libc.so.6)
-   51.6% (50.2 to 53.1)  unixAccess  (speedtest1)
-   29.1% (27.9 to 30.5)  MsgSendv  (libc.so.6)
-   28.0% (26.7 to 29.3)  fcntl  (libc.so.6)
-   27.1% (25.8 to 28.4)  MsgSendvnc  (libc.so.6)
-   19.4% (18.3 to 20.5)  pager_wait_on_lock  (speedtest1)
+  100.0% (99.9 to 100.0)  _start  (speedtest1)
+  100.0% (99.9 to 100.0)  main  (speedtest1)
+  100.0% (99.9 to 100.0)  testset_main  (speedtest1)
+   99.8% (99.6 to 99.8)   sqlite3_step  (speedtest1)
+   99.7% (99.6 to 99.8)   sqlite3VdbeExec  (speedtest1)
+   96.4% (95.9 to 96.9)   speedtest1_run.part.0  (speedtest1)
+   85.2% (84.2 to 86.0)   btreeBeginTrans  (speedtest1)
+   85.2% (84.2 to 86.0)   sqlite3PagerSharedLock  (speedtest1)
+   53.3% (52.0 to 54.5)   _stat  (libc.so.6)
+   53.3% (52.0 to 54.5)   unixAccess  (speedtest1)
+   53.2% (52.0 to 54.5)   _connect_ctrl  (libc.so.6)
+   31.6% (30.4 to 32.8)   MsgSendvnc  (libc.so.6)
+   29.7% (28.6 to 30.9)   MsgSendv  (libc.so.6)
+   29.2% (28.0 to 30.3)   fcntl  (libc.so.6)
+   20.5% (19.5 to 21.5)   pager_wait_on_lock  (speedtest1)
 
 Where time goes, inside the function itself
 -------------------------------------------
   Share of samples where the function was the one running or waiting, not something it called.
-   29.1% (27.9 to 30.5)  MsgSendv  (libc.so.6)
-   27.1% (25.8 to 28.4)  MsgSendvnc  (libc.so.6)
-   17.9% (16.8 to 19.0)  ConnectDetach  (libc.so.6)
-    9.1% (8.3 to 9.9)    MsgSend  (libc.so.6)
-    6.7% (6.0 to 7.5)    ConnectAttach  (libc.so.6)
-    2.4% (2.0 to 2.9)    MsgSendnc  (libc.so.6)
-    1.3% (1.0 to 1.7)    sqlite3VdbeExec  (speedtest1)
-    1.0% (0.7 to 1.3)    sqlite3BtreeIndexMoveto  (speedtest1)
-    0.4% (0.3 to 0.7)    sqlite3BtreeTableMoveto  (speedtest1)
-    0.4% (0.3 to 0.6)    memmove  (libc.so.6)
-    0.4% (0.2 to 0.6)    memcmp  (libc.so.6)
-    0.3% (0.2 to 0.6)    freeSpace  (speedtest1)
-    0.3% (0.2 to 0.5)    vdbeRecordCompareInt  (speedtest1)
-    0.3% (0.2 to 0.5)    memcpy  (libc.so.6)
-    0.3% (0.2 to 0.5)    pcache1Fetch  (speedtest1)
+   31.6% (30.4 to 32.8)  MsgSendvnc  (libc.so.6)
+   29.7% (28.6 to 30.9)  MsgSendv  (libc.so.6)
+   15.5% (14.6 to 16.4)  ConnectDetach  (libc.so.6)
+    8.7% (8.0 to 9.5)    MsgSend  (libc.so.6)
+    6.2% (5.6 to 6.8)    ConnectAttach  (libc.so.6)
+    3.4% (3.0 to 3.9)    MsgSendnc  (libc.so.6)
+    0.8% (0.6 to 1.0)    sqlite3VdbeExec  (speedtest1)
+    0.5% (0.3 to 0.7)    sqlite3BtreeIndexMoveto  (speedtest1)
+    0.4% (0.3 to 0.6)    sqlite3BtreeTableMoveto  (speedtest1)
+    0.4% (0.2 to 0.6)    memmove  (libc.so.6)
+    0.3% (0.2 to 0.5)    btreeParseCellPtr  (speedtest1)
+    0.2% (0.1 to 0.4)    pcache1Fetch  (speedtest1)
+    0.2% (0.1 to 0.3)    vdbeRecordCompareInt  (speedtest1)
+    0.2% (0.1 to 0.3)    memcpy  (libc.so.6)
+    0.2% (0.1 to 0.3)    pageFindSlot  (speedtest1)
 
 Time spent waiting
 ------------------
@@ -70,7 +69,7 @@ What the threads were doing
 Threads
 -------
   Samples taken from each thread.
-  1  4,667 samples  100.0%  
+  1  6,014 samples  100.0%  
 
 Things to know
 --------------

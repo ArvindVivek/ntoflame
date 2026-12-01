@@ -1,252 +1,205 @@
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;MsgSendvnc 1274
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;MsgSendvnc;[READY: preempted] 920
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;pager_wait_on_lock;unixLock;fcntl;MsgSendv 862
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;ConnectDetach 703
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;MsgSendvnc;[REPLY: waiting on devb-eide] 625
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;MsgSendvnc;[REPLY: waiting on procnto-smp-instr] 588
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3BtreeCommitPhaseTwo;pager_unlock;posixUnlock.constprop.0;fcntl;MsgSendv 443
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;pager_wait_on_lock;unixLock;fcntl;MsgSendv;[READY: preempted] 383
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;ConnectAttach 303
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3PagerCommitPhaseOne.part.0;unixSync;fsync;MsgSend;[REPLY: waiting on devb-eide] 297
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;pager_wait_on_lock;unixLock;fcntl;MsgSendv;[REPLY: waiting on devb-eide] 297
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;MsgSendvnc 1328
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;MsgSendvnc;[READY: preempted] 1037
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;pager_wait_on_lock;unixLock;fcntl;MsgSendv 947
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;ConnectDetach 763
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;MsgSendvnc;[REPLY: waiting on procnto-smp-instr] 611
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;MsgSendvnc;[REPLY: waiting on devb-eide] 557
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3BtreeCommitPhaseTwo;pager_unlock;posixUnlock.constprop.0;fcntl;MsgSendv 452
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;pager_wait_on_lock;unixLock;fcntl;MsgSendv;[READY: preempted] 416
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;pager_wait_on_lock;unixLock;fcntl;MsgSendv;[REPLY: waiting on devb-eide] 316
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;ConnectAttach 314
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3PagerCommitPhaseOne.part.0;unixSync;fsync;MsgSend;[REPLY: waiting on devb-eide] 276
 _start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixRead;read;MsgSend 215
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3BtreeCommitPhaseTwo;pager_unlock;posixUnlock.constprop.0;fcntl;MsgSendv;[REPLY: waiting on devb-eide] 196
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;pagerPagecount;unixFileSize;fstat;MsgSendnc 179
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;ConnectDetach;[READY: preempted] 154
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;ConnectAttach;[REPLY: waiting on procnto-smp-instr] 148
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;pagerPagecount;unixFileSize;fstat;MsgSendnc;[READY: preempted] 142
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixRead;lseek;MsgSend 133
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3BtreeCommitPhaseTwo;pager_unlock;posixUnlock.constprop.0;fcntl;MsgSendv;[READY: preempted] 133
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixRead;read;MsgSend;[READY: preempted] 129
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;pagerPagecount;unixFileSize;fstat;MsgSendnc;[REPLY: waiting on devb-eide] 122
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixRead;lseek;MsgSend;[READY: preempted] 104
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixRead;read;MsgSend;[REPLY: waiting on devb-eide] 103
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;ConnectAttach;[READY: preempted] 96
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;pagerPagecount;unixFileSize;fstat;MsgSendnc;[REPLY: waiting on procnto-smp-instr] 88
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;ConnectAttach;[REPLY: waiting on devb-eide] 74
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixRead;read;MsgSend;[REPLY: waiting on procnto-smp-instr] 73
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixRead;lseek;MsgSend;[REPLY: waiting on devb-eide] 70
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3BtreeCommitPhaseTwo;pager_unlock;posixUnlock.constprop.0;fcntl;MsgSendv;[REPLY: waiting on procnto-smp-instr] 62
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3PagerCommitPhaseOne.part.0;pager_write_pagelist;unixWrite;seekAndWriteFd;write;MsgSendv;[REPLY: waiting on devb-eide] 60
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;ConnectDetach;[REPLY: waiting on procnto-smp-instr] 59
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;ConnectDetach;[REPLY: waiting on devb-eide] 57
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec 51
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixRead;lseek;MsgSend;[REPLY: waiting on procnto-smp-instr] 47
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;ConnectDetach;[MUTEX: waiting for a lock] 35
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;pager_wait_on_lock;unixLock;fcntl;MsgSendv;[REPLY: waiting on procnto-smp-instr] 24
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto 24
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv 22
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;MsgSendvnc;[MUTEX: waiting for a lock] 20
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3PagerCommitPhaseOne.part.0;pager_write_pagelist;unixWrite;seekAndWriteFd;write;MsgSendv 19
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;lseek;MsgSend 17
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv;[REPLY: waiting on devb-eide] 17
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;lseek;MsgSend;[REPLY: waiting on devb-eide] 16
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeFinishMoveto;sqlite3BtreeTableMoveto 16
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixRead;read;MsgSend;[MUTEX: waiting for a lock] 15
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;pagerPagecount;unixFileSize;fstat;MsgSendnc;[MUTEX: waiting for a lock] 14
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv;[REPLY: waiting on devb-eide] 13
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3PagerCommitPhaseOne.part.0;pager_write_pagelist;unixWrite;seekAndWriteFd;lseek;MsgSend 13
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;ConnectDetach;[READY: preempted] 200
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3BtreeCommitPhaseTwo;pager_unlock;posixUnlock.constprop.0;fcntl;MsgSendv;[READY: preempted] 187
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3BtreeCommitPhaseTwo;pager_unlock;posixUnlock.constprop.0;fcntl;MsgSendv;[REPLY: waiting on devb-eide] 178
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixRead;read;MsgSend;[READY: preempted] 159
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;pagerPagecount;unixFileSize;fstat;MsgSendnc;[READY: preempted] 157
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;pagerPagecount;unixFileSize;fstat;MsgSendnc 153
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;ConnectAttach;[READY: preempted] 118
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixRead;lseek;MsgSend 115
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixRead;lseek;MsgSend;[READY: preempted] 110
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;ConnectAttach;[REPLY: waiting on procnto-smp-instr] 109
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;pagerPagecount;unixFileSize;fstat;MsgSendnc;[REPLY: waiting on devb-eide] 85
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;ConnectDetach;[REPLY: waiting on procnto-smp-instr] 61
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixRead;lseek;MsgSend;[REPLY: waiting on devb-eide] 60
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;pagerPagecount;unixFileSize;fstat;MsgSendnc;[REPLY: waiting on procnto-smp-instr] 58
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;ConnectDetach;[REPLY: waiting on devb-eide] 56
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;ConnectAttach;[REPLY: waiting on devb-eide] 55
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixRead;read;MsgSend;[REPLY: waiting on procnto-smp-instr] 54
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixRead;read;MsgSend;[REPLY: waiting on devb-eide] 52
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixRead;lseek;MsgSend;[REPLY: waiting on procnto-smp-instr] 50
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3BtreeCommitPhaseTwo;pager_unlock;posixUnlock.constprop.0;fcntl;MsgSendv;[REPLY: waiting on procnto-smp-instr] 47
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec 35
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3PagerCommitPhaseOne.part.0;pager_write_pagelist;unixWrite;seekAndWriteFd;write;MsgSendv;[REPLY: waiting on devb-eide] 33
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3PagerCommitPhaseOne.part.0;pager_write_pagelist;unixWrite;seekAndWriteFd;lseek;MsgSend 23
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;lseek;MsgSend 23
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;pager_wait_on_lock;unixLock;fcntl;MsgSendv;[REPLY: waiting on procnto-smp-instr] 22
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto 21
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3PagerCommitPhaseOne.part.0;pager_write_pagelist;unixWrite;seekAndWriteFd;write;MsgSendv 20
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeFinishMoveto;sqlite3BtreeTableMoveto 19
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeParseCellPtr 15
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto 13
 _start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3PagerCommitPhaseOne.part.0;pager_write_pagelist;unixWrite;seekAndWriteFd;lseek;MsgSend;[REPLY: waiting on devb-eide] 13
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixRead;lseek;MsgSend;[MUTEX: waiting for a lock] 13
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec 12
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeParseCellPtr 12
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;getCellInfo 12
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;lseek;MsgSend 11
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv 10
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto;getAndInitPage;getPageNormal;pcache1Fetch 10
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeTableMoveto 10
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;balance;balance_nonroot;freePage2;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;lseek;MsgSend 9
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert 9
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;dropCell.part.0;freeSpace 9
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;lseek;MsgSend 8
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3BtreeCommitPhaseTwo;pager_unlock;posixUnlock.constprop.0;fcntl;MsgSendv;[MUTEX: waiting for a lock] 8
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto;vdbeRecordCompareInt 7
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot 7
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;memmove 7
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;sqlite3BtreeIndexMoveto 7
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3PagerCommitPhaseOne.part.0;pager_write_pagelist;unixWrite;seekAndWriteFd;write;MsgSendv;[READY: preempted] 7
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto;vdbeRecordCompareInt 7
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto 6
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;sqlite3BtreeIndexMoveto;vdbeRecordCompareString;memcmp 6
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;lseek;MsgSend 12
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv;[REPLY: waiting on devb-eide] 11
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3PagerCommitPhaseOne.part.0;pager_write_pagelist;unixWrite;seekAndWriteFd;write;MsgSendv;[READY: preempted] 10
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3BtreeCommitPhaseTwo;pager_unlock;posixUnlock.constprop.0;fcntl;MsgSendv;[MUTEX: waiting for a lock] 10
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec 9
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;lseek;MsgSend;[REPLY: waiting on devb-eide] 9
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv 9
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv;[READY: preempted] 9
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;memmove 8
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;sqlite3BtreeIndexMoveto 8
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;MsgSendvnc;[MUTEX: waiting for a lock] 8
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;getCellInfo 8
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto;vdbeRecordCompareInt 8
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;balance;balance_nonroot;freePage2;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;lseek;MsgSend 7
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert 7
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv 7
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;sqlite3BtreeIndexMoveto;vdbeRecordCompareString 7
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeFinishMoveto;sqlite3BtreeTableMoveto;moveToChild;getAndInitPage;getPageNormal;pcache1Fetch 7
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto;vdbeRecordCompareInt 6
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot 6
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;lseek;MsgSend 6
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv;[REPLY: waiting on devb-eide] 6
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto;getAndInitPage;getPageNormal;pcache1Fetch 6
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;sqlite3BtreeIndexMoveto;vdbeRecordCompareString 6
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;balance;balance_nonroot;freePage2;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv;[REPLY: waiting on devb-eide] 5
 _start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;allocateBtreePage;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;lseek;MsgSend 5
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;pageFindSlot 5
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;pager_wait_on_lock;unixLock;fcntl;MsgSendv;[MUTEX: waiting for a lock] 5
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;ConnectAttach;[MUTEX: waiting for a lock] 5
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;sqlite3BtreeIndexMoveto 5
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeNext.constprop.0 5
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3VdbeFreeCursorNN;btreeReleaseAllCursorPages.part.0;pcacheManageDirtyList 5
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;balance;balance_nonroot;freePage2;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv 4
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;allocateBtreePage;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv;[REPLY: waiting on devb-eide] 4
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;lseek;MsgSend;[REPLY: waiting on devb-eide] 4
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv;[REPLY: waiting on devb-eide] 4
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;[REPLY: waiting on devb-eide] 4
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv;[REPLY: waiting on devb-eide] 5
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv 5
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;ConnectDetach;[MUTEX: waiting for a lock] 5
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixRead;lseek;MsgSend;[MUTEX: waiting for a lock] 5
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;lseek;MsgSend;[READY: preempted] 5
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto;vdbeRecordCompareString 5
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeTableMoveto 5
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;memcpy 4
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;sqlite3BtreeIndexMoveto;vdbeRecordCompareString;memcmp 4
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;[READY: preempted] 4
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixRead;read;MsgSend;[MUTEX: waiting for a lock] 4
 _start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;dropCell.part.0;memmove 4
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto;vdbeRecordCompareString 4
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto;vdbeRecordCompareString;memcmp 4
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeFinishMoveto;sqlite3BtreeTableMoveto;moveToChild;getAndInitPage;getPageNormal;pcache1Fetch 4
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete 3
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv;[REPLY: waiting on devb-eide] 3
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;lseek;MsgSend;[REPLY: waiting on devb-eide] 3
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;sqlite3BtreeIndexMoveto;getAndInitPage;getPageNormal;pcache1Fetch 3
-_start;main;testset_main;speedtest1_numbername;sqlite3_snprintf;sqlite3_str_vappendf;memcpy 3
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;allocateCursor 3
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv;[READY: preempted] 3
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto;getAndInitPage;getPageNormal;pcache1Fetch;[REPLY: waiting on devb-eide] 3
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot 3
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;sqlite3BtreeIndexMoveto;vdbeRecordCompareString 3
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeRecordCompareWithSkip 3
-_start;main;testset_main;bindText 2
-_start;main;testset_main;bindText;vdbeUnbind 2
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;btreeParseCellPtr 2
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;balance;balance_nonroot;freePage2;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;lseek;MsgSend;[READY: preempted] 2
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;balance;balance_nonroot;freePage2;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv;[REPLY: waiting on devb-eide] 2
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv 2
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto;[REPLY: waiting on devb-eide] 2
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;allocateBtreePage;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;lseek;MsgSend;[REPLY: waiting on devb-eide] 2
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;allocateBtreePage 2
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;allocateBtreePage;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv 2
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;computeCellSize;cellSizePtrIdxLeaf 2
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;memcpy 2
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot 4
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;sqlite3BtreeIndexMoveto 4
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeNext.constprop.0 4
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;btreeParseCellPtr 3
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;balance;balance_nonroot;freePage2;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv 3
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;lseek;MsgSend;[REPLY: waiting on devb-eide] 3
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto;moveToRoot 3
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;pcache1Alloc;sqlite3Malloc;sqlite3MemMalloc;malloc;mspace_malloc 3
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;pageFindSlot 3
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3BtreeCommitPhaseTwo;pager_end_transaction;unixDelete;unlinkat;_connect_ctrl;MsgSendvnc;[REPLY: waiting on devb-eide] 3
+_start;main;testset_main;speedtest1_numbername;sqlite3_snprintf;sqlite3_str_vappendf;strchr 3
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;pagerPagecount;unixFileSize;fstat;MsgSendnc;[MUTEX: waiting for a lock] 3
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;dropCell.part.0;freeSpace 3
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert 3
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;dropCell.part.0;freeSpace 3
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;sqlite3BtreeIndexMoveto;vdbeRecordCompareString;memcmp 3
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;getCellInfo 2
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;dropCell.part.0;memmove 2
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;moveToRoot 2
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto;getAndInitPage;getPageNormal 2
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;allocateBtreePage;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv 2
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;allocateBtreePage;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv;[REPLY: waiting on devb-eide] 2
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;allocateBtreePage;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;lseek;MsgSend;[REPLY: waiting on devb-eide] 2
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;allocateBtreePage;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv;[REPLY: waiting on devb-eide] 2
 _start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;memmove 2
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;memset 2
 _start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;pageInsertArray;pageFindSlot 2
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;lseek;MsgSend;[READY: preempted] 2
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv;[READY: preempted] 2
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;rebuildPage;memcpy 2
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;defragmentPage 2
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv 2
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;sqlite3BtreeIndexMoveto;vdbeRecordCompareString 2
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;sqlite3BtreeIndexMoveto;vdbeRecordCompareString;memcmp 2
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;lseek;MsgSend;[REPLY: waiting on devb-eide] 2
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;sqlite3BtreeIndexMoveto;getAndInitPage;getPageNormal;pcache1Fetch 2
 _start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3PagerCommitPhaseOne.part.0;pager_write_pagelist;unixWrite;seekAndWriteFd;lseek;MsgSend;[READY: preempted] 2
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3PagerCommitPhaseOne.part.0;syncJournal.part.0 2
-_start;main;testset_main;speedtest1_numbername;sqlite3_snprintf;sqlite3_str_vappendf 2
-_start;main;testset_main;speedtest1_numbername;strlen 2
-_start;main;testset_main;speedtest1_run.part.0 2
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;[READY: preempted] 2
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;btreeGetPage;getPageNormal;[REPLY: waiting on devb-eide] 2
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;btreeGetPage;getPageNormal;pcache1Fetch;[REPLY: waiting on devb-eide] 2
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;moveToLeftmost;moveToChild;getAndInitPage;getPageNormal;pcache1Fetch 2
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto;[READY: preempted] 2
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeParseCellPtr;[READY: preempted] 2
 _start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto;getAndInitPage 2
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto;moveToRoot 2
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto;moveToRoot;getAndInitPage;getPageNormal;pcache1Fetch 2
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert 2
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;pageInsertArray;pageFindSlot 2
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;defragmentPage;memcpy 2
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeTableMoveto;moveToRoot;getAndInitPage;getPageNormal;pcache1Fetch;[REPLY: waiting on devb-eide] 2
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto;getAndInitPage;getPageNormal 2
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto;moveToRoot;pcache1Unpin 2
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto;vdbeRecordCompareString;memcmp 2
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;rebuildPage;memcpy 2
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;defragmentPage;memmove 2
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;memmove 2
 _start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt 2
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;releaseMemArray.part.0 2
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeIdxRowid 2
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeMemGrow 2
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;btreeNext.constprop.0 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;clearDatabasePage;clearDatabasePage;clearDatabasePage;btreeParseCellPtr 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;getCellInfo 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;balance;balance_nonroot 1
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3VdbeFreeCursorNN;btreeReleaseAllCursorPages.part.0;pcacheManageDirtyList 2
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeIdxRowid;sqlite3VdbeSerialGet 2
+_start;main;testset_main;bindText;sqlite3VdbeMemSetText;strlen;[REPLY: waiting on procnto-smp-instr] 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;btreeLast;moveToRightmost;moveToChild;getAndInitPage 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;clearDatabasePage;clearDatabasePage;btreeParseCellPtrIndex 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;memcpy 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;speedtest1+0x7f00 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;balance;balance_nonroot;computeCellSize 1
 _start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;balance;balance_nonroot;freePage2;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;lseek;MsgSend;[REPLY: waiting on devb-eide] 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;balance;balance_nonroot;memset 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;balance;balance_nonroot;freePage2;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv;[READY: preempted] 1
 _start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;balance;balance_nonroot;pageInsertArray;pageFindSlot 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;dropCell.part.0;memmove;[REPLY: waiting on devb-eide] 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;moveToRoot 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;moveToRoot;sqlite3PcacheRelease 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;balance;balance_nonroot;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;lseek;MsgSend 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;dropCell.part.0;freeSpace 1
 _start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;lseek;MsgSend 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;lseek;MsgSend;[REPLY: waiting on devb-eide] 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv 1
 _start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto;[READY: preempted] 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto;getAndInitPage;getPageNormal;pcache1Fetch 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto;moveToRoot;pcacheManageDirtyList 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto;sqlite3VdbeRecordCompareWithSkip 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto;vdbeRecordCompareString 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto;vdbeRecordCompareString;memcmp 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;allocateBtreePage;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;allocateBtreePage;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv;[READY: preempted] 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;[READY: preempted] 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;allocateBtreePage;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv;[READY: preempted] 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;allocateBtreePage;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv;[REPLY: waiting on devb-eide] 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;dropCell.part.0;freeSpace 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;pageFreeArray 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto;getAndInitPage 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;allocateBtreePage;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;computeCellSize 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;free;mspace_free;insert_large_chunk 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;free;pthread_mutex_lock 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;getAndInitPage;getPageNormal;pcache1Fetch 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;insertCell 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;memcpy 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;pageFreeArray;[REPLY: waiting on devb-eide] 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;pageFreeArray;freeSpace 1
 _start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;pageInsertArray 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;pageInsertArray;[READY: preempted] 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;pageInsertArray;memcpy 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;pageInsertArray;speedtest1+0x7ec0 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;sqlite3Malloc;sqlite3MemMalloc;malloc;mspace_malloc 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;sqlite3_free 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;free;release_unused_segments 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;defragmentPage;cellSizePtrIdxLeaf 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;memcpy 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;memcpy;[REPLY: waiting on devb-eide] 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;memmove;[READY: preempted] 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;pageInsertArray;memmove 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;lseek;MsgSend;[READY: preempted] 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv;[READY: preempted] 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;rebuildPage;memcpy 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;free;pthread_mutex_lock 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;lseek;MsgSend;[REPLY: waiting on devb-eide] 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;pcache1Alloc;sqlite3Malloc;sqlite3MemMalloc;pthread_mutex_trylock 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;pcache1Alloc;sqlite3Malloc;sqlite3MemMalloc;speedtest1+0x7f20 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;defragmentPage;memcpy 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;lseek;MsgSend;[READY: preempted] 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;lseek;MsgSend;[REPLY: waiting on devb-eide] 1
 _start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv;[READY: preempted] 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;pager_write;writeJournalHdr.constprop.0;unixWrite;seekAndWriteFd;write;MsgSendv;[REPLY: waiting on devb-eide] 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;putVarint64 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;sqlite3BtreeIndexMoveto;getAndInitPage;getPageNormal 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;sqlite3BtreeIndexMoveto;moveToRoot 1
 _start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;sqlite3BtreeIndexMoveto;vdbeRecordCompareInt 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3BtreeCommitPhaseTwo;pager_end_transaction;pcache1Truncate;pcache1TruncateUnsafe 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3BtreeCommitPhaseTwo;pager_end_transaction;posixUnlock.constprop.0;fcntl;MsgSendv;[REPLY: waiting on devb-eide] 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3BtreeCommitPhaseTwo;pager_end_transaction;unixDelete;unlinkat;_connect_ctrl;MsgSendvnc;[REPLY: waiting on devb-eide] 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3PagerCommitPhaseOne.part.0;pcache1Unpin 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3PagerCommitPhaseOne.part.0;sqlite3PcacheMakeClean 1
-_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeRecordCompareWithSkip;[READY: preempted] 1
-_start;main;testset_main;speedtest1_numbername;speedtest1_numbername 1
-_start;main;testset_main;speedtest1_numbername;speedtest1_numbername;sqlite3_snprintf;sqlite3_str_vappendf;speedtest1+0x80f0 1
-_start;main;testset_main;speedtest1_numbername;sqlite3_snprintf;sqlite3_str_vappendf;[READY: preempted] 1
-_start;main;testset_main;speedtest1_numbername;sqlite3_snprintf;sqlite3_str_vappendf;strlen 1
-_start;main;testset_main;speedtest1_run.part.0;speedtest1+0x80f0 1
-_start;main;testset_main;speedtest1_run.part.0;speedtest1+0x80f0;[REPLY: waiting on devb-eide] 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_column_text;valueToText;sqlite3VdbeMemStringify 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_reset 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_reset;[REPLY: waiting on devb-eide] 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_reset;[REPLY: waiting on procnto-smp-instr] 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_reset;sqlite3VdbeReset 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;[REPLY: waiting on devb-eide] 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;allocateCursor;[READY: preempted] 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;allocateCursor;[REPLY: waiting on devb-eide] 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;applyAffinity 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;[REPLY: waiting on devb-eide] 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;pagerPagecount;unixFileSize;[READY: preempted] 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;pagerPagecount;unixFileSize;stat_convert_form 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;pager_wait_on_lock 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;pager_wait_on_lock;unixLock;libc.so.6+0x8fb40;fcntl 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;pager_wait_on_lock;unixLock;libc.so.6+0x8fb40;fcntl;[READY: preempted] 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;[REPLY: waiting on procnto-smp-instr] 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;[READY: preempted] 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixRead;lseek 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixRead;lseek;[REPLY: waiting on devb-eide] 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeCursor;[READY: preempted] 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeParseCellPtrIndex 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;sqlite3BtreeIndexMoveto;vdbeRecordCompareString;[READY: preempted] 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;sqlite3BtreeTableMoveto 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;sqlite3PagerWrite 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3PagerCommitPhaseOne.part.0;sqlite3PcacheMakeClean;pcacheManageDirtyList 1
+_start;main;testset_main;speedtest1_exec;sqlite3_exec;sqlite3_step;sqlite3VdbeExec;sqlite3_exec;sqlite3LockAndPrepare;sqlite3Prepare;sqlite3RunParser;yy_reduce.constprop.0;sqlite3Select;sqlite3WhereBegin;wherePathSolver.isra.0;wherePathSatisfiesOrderBy;sqlite3WhereFindTerm;whereScanNext 1
+_start;main;testset_main;speedtest1_numbername 1
+_start;main;testset_main;speedtest1_numbername;speedtest1_numbername;sqlite3_snprintf 1
+_start;main;testset_main;speedtest1_numbername;speedtest1_numbername;sqlite3_snprintf;sqlite3_str_vappendf 1
+_start;main;testset_main;speedtest1_numbername;speedtest1_numbername;sqlite3_snprintf;sqlite3_str_vappendf;strlen 1
+_start;main;testset_main;speedtest1_numbername;sqlite3_snprintf;sqlite3_str_vappendf 1
+_start;main;testset_main;speedtest1_numbername;sqlite3_snprintf;sqlite3_str_vappendf;speedtest1+0x80f0 1
+_start;main;testset_main;speedtest1_numbername;strlen 1
+_start;main;testset_main;speedtest1_numbername;strlen;[READY: preempted] 1
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;[REPLY: waiting on procnto-smp-instr] 1
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;pager_wait_on_lock;unixLock;fcntl;MsgSendv;[MUTEX: waiting for a lock] 1
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl;ConnectAttach;[MUTEX: waiting for a lock] 1
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;btreeBeginTrans;sqlite3PagerSharedLock;unixRead;read 1
 _start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;memcpy 1
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;moveToLeftmost;moveToChild;getAndInitPage;getPageNormal;pcache1Fetch 1
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;moveToRoot 1
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeBeginTrans 1
 _start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;balance;balance_nonroot 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;balance;balance_nonroot;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;balance;balance_nonroot;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;write;MsgSendv;[READY: preempted] 1
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;balance;balance_nonroot;pageFreeArray;freeSpace 1
 _start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;moveToRoot 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;moveToRoot;sqlite3PcacheRelease 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeDelete;pager_write;pagerAddPageToRollbackJournal;unixWrite;seekAndWriteFd;lseek;MsgSend;[READY: preempted] 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto;moveToRoot;sqlite3PcacheRelease 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;allocateBtreePage;btreeGetUnusedPage;getPageNormal;pcache1FetchStage2 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;dropCell.part.0 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;free;release_unused_segments 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;memmove 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;pageFreeArray 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;sqlite3Malloc;sqlite3MemMalloc;malloc;mspace_malloc;insert_large_chunk 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;free;mspace_free;insert_large_chunk 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;pcache1Alloc;sqlite3Malloc;sqlite3MemMalloc;malloc;mspace_malloc;unlink_large_chunk 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;pcacheManageDirtyList 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;btreeParseCellPtr 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;defragmentPage;cellSizePtrTableLeaf 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;defragmentPage;memmove 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;memcpy 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;memmove 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;pageFindSlot 1
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto;getAndInitPage;getPageNormal;pcache1Fetch;[READY: preempted] 1
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeIndexMoveto;vdbeRecordCompareString;memcmp;[REPLY: waiting on devb-eide] 1
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;computeCellSize;cellSizePtrTableLeaf 1
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;dropCell.part.0;freeSpace 1
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;insertCell;pageFindSlot 1
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;pageInsertArray 1
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;balance;balance_nonroot;pcacheManageDirtyList 1
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;defragmentPage;memcpy 1
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;dropCell.part.0 1
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;sqlite3BtreeIndexMoveto;moveToRoot;getAndInitPage;getPageNormal 1
 _start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeInsert;sqlite3PagerWrite 1
 _start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3BtreeTableMoveto;[REPLY: waiting on devb-eide] 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeFinishMoveto 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeFinishMoveto;sqlite3BtreeTableMoveto;btreeParseCellPtr 1
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeFinishMoveto;sqlite3BtreeTableMoveto;[READY: preempted] 1
 _start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeFinishMoveto;sqlite3BtreeTableMoveto;moveToChild 1
 _start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeFinishMoveto;sqlite3BtreeTableMoveto;moveToChild;getAndInitPage 1
 _start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeFinishMoveto;sqlite3BtreeTableMoveto;moveToChild;getAndInitPage;getPageNormal 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeFinishMoveto;sqlite3BtreeTableMoveto;moveToLeftmost;moveToChild;getAndInitPage;getPageNormal;pcache1Fetch 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3BtreeCommitPhaseTwo;pager_unlock;unixUnlock 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3VdbeEnter.isra.0 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;sqlite3VdbeFreeCursorNN;btreeReleaseAllCursorPages.part.0;pcacheManageDirtyList;[READY: preempted] 1
-_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeIdxRowid;getCellInfo 1
-_start;main;testset_main;sqlite3_bind_int64 1
-_start;main;testset_main;sqlite3_reset 1
-_stat;_connect_ctrl;ConnectDetach 1
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeFinishMoveto;sqlite3BtreeTableMoveto;moveToRoot;getAndInitPage;getPageNormal 1
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeHalt;releaseMemArray.part.0 1
+_start;main;testset_main;speedtest1_run.part.0;sqlite3_step;sqlite3VdbeExec;sqlite3VdbeIdxRowid 1
