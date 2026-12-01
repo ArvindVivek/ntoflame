@@ -1,6 +1,12 @@
-# Video script (target 2:45, hard limit 3:00)
+# Video storyboard (target 2:45, hard limit 3:00)
 
-Screen recording of the Windows host and the QNX guest's ssh session, plus the flame
+**The narration to record is `docs/voiceover-script.md`**, written after the QNX runs and
+using only measured numbers. This file is the earlier storyboard, kept for its shot list
+and its rules; where the two differ, the voiceover script wins. Real footage for every
+shot is in `video/clips/` (terminal recordings made against the QNX guest, with
+transcripts) and `media/` (the flame graphs).
+
+Screen recording of the host terminal and the QNX guest's ssh session, plus the flame
 graph in a browser. No music under the voice. Captions on. Every number on screen comes
 from a file in `evidence/`.
 
@@ -24,11 +30,27 @@ Rules for the cut:
   Profiler in the IDE; ntoflame is the command-line, flame-graph side."
 - Fill in the (number) placeholders only from `evidence/` files; if a run is missing, cut
   the line.
-- Say once, on the first number: "All runs are in a QNX 8.0 VMware guest."
+- Say once: all runs are in a QNX 8.0 virtual machine under QEMU (the guest runs under
+  QEMU with KVM inside WSL2 on Windows 11; there is no VMware in this project).
+
+## Real footage
+
+| Shot | File |
+|---|---|
+| Record SQLite, report, flame graph | `video/clips/01-record-sqlite.cast`, `media/sqlite-qnx-wall.svg` |
+| Accuracy, 70:30 | `video/clips/02-accuracy-70-30.cast`, `media/spin-70-30-qnx-cpu.svg` |
+| The wait leaf | `video/clips/03-reply-wait.cast`, `media/reply-qnx-wall.svg` |
+| Stale instruction pointer | `video/clips/04-stale-ip-probe.cast` |
+| Diff of one change | `video/clips/05-diff-one-change.cast` |
+| Ordinary user | `video/clips/06-non-root.cast` |
+
+The `explain` shot (2:25) has no QNX footage: applying a live suggestion was cut because
+it needs paid API calls. Drop that shot or show the replay-mode output from `make demo`,
+labeled as a simulation.
 
 ## Placeholder frames (from the Mac simulator)
 
-Until the QNX footage exists, each shot can be blocked out with simulator output. Run
+The QNX footage now exists (above). Before it did, each shot was blocked out with simulator output. Run
 `make demo` first; it writes the recordings and matching ELF files to `build/demo/`. These
 frames are for timing the cut only and never appear in the final video, since they are not
 QNX output.
