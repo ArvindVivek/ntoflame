@@ -40,7 +40,7 @@ Usage: ntoflame <command> [options]
 Record on the target (over ssh):
   record HOST -p PID [-o OUT.nfl] [--user U] [--port N] [-i KEYFILE]
                 [--agent PATH] [--remote-agent PATH] [--remote-out PATH]
-                [agent options]
+                [--ssh PROGRAM] [--ssh-option KEY=VALUE ...] [agent options]
       Copies the agent to the target if it is not there, records, and copies
       the recording back. Agent options are passed through unchanged:
       -r HZ, -d SECONDS, --mode wall|cpu, --ready, --hold auto|always|never,
@@ -82,7 +82,7 @@ interface Parsed {
 // Options that take a value; everything else starting with "-" is a switch.
 const VALUE_OPTS = new Set([
   "-o", "-p", "-i", "--bin", "--sysroot", "--top", "--html", "--seed", "--resamples", "--model",
-  "--replies", "--user", "--port", "--agent", "--remote-agent", "--remote-out", "--ssh", "--title",
+  "--replies", "--user", "--port", "--agent", "--remote-agent", "--remote-out", "--ssh", "--ssh-option", "--title",
 ]);
 const SWITCHES = new Set(["--force", "--json", "--per-thread", "--no-open", "--live", "--save-reply", "--help", "-h", "--version"]);
 
@@ -201,6 +201,15 @@ function defaultViewer(path: string): Promise<boolean> {
 
 // ---- Commands ---------------------------------------------------------------
 
+// --ssh-option KEY=VALUE, repeatable: each becomes `-o KEY=VALUE` for ssh.
+function sshOptions(p: Parsed): string[] {
+  const all = p.flags.get("--ssh-option") ?? [];
+  for (const x of all) {
+    if (!/^[A-Za-z][A-Za-z0-9]*=\S/.test(x)) throw new UsageError(`--ssh-option wants KEY=VALUE, got "${x}"`);
+  }
+  return all;
+}
+
 async function cmdRecord(p: Parsed, io: CliIo): Promise<void> {
   const [host] = needFiles(p, 1, "one target host, e.g. ntoflame record root@192.168.56.101 -p 1234");
   const pid = int(p, "-p", 1);
@@ -211,6 +220,7 @@ async function cmdRecord(p: Parsed, io: CliIo): Promise<void> {
     port: int(p, "--port", 1),
     identity: one(p, "-i"),
     ssh: one(p, "--ssh"),
+    sshOptions: sshOptions(p),
   });
   const out = one(p, "-o") ?? `ntoflame-${pid}.nfl`;
   // Without --remote-agent and --remote-out, both live in a fresh private directory

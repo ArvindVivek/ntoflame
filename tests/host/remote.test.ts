@@ -38,7 +38,7 @@ function calls(): string[][] {
     .map((l) => JSON.parse(l) as string[]);
 }
 
-function remote(extra: { user?: string; port?: number; identity?: string } = {}): Remote {
+function remote(extra: { user?: string; port?: number; identity?: string; sshOptions?: string[] } = {}): Remote {
   return new Remote({ host: "target", ssh: fakeSsh, ...extra });
 }
 
@@ -75,6 +75,16 @@ test("run: argv carries BatchMode, a connect timeout, user, port and identity; c
   assert.deepEqual(argv.slice(argv.indexOf("-i"), argv.indexOf("-i") + 2), ["-i", "/keys/my key"]);
   assert.equal(argv.at(-2), "root@target");
   assert.equal(argv.at(-1), `'echo' 'a b' 'it'\\''s'`);
+});
+
+test("run: extra ssh options are passed as -o pairs, in order, before the host", async () => {
+  const r = remote({ sshOptions: ["MACs=hmac-sha2-256-etm@openssh.com", "ServerAliveInterval=5"] });
+  assert.equal((await r.run(["true"])).code, 0);
+  const argv = calls().at(-1)!;
+  const at = argv.indexOf("MACs=hmac-sha2-256-etm@openssh.com");
+  assert.ok(at > 0 && argv[at - 1] === "-o");
+  assert.deepEqual(argv.slice(at + 1, at + 3), ["-o", "ServerAliveInterval=5"]);
+  assert.ok(at < argv.indexOf("target"));
 });
 
 test("run: without user the host is passed alone; remote code, stdout and stderr come back", async () => {

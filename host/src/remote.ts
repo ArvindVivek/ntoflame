@@ -14,6 +14,9 @@ export interface RemoteOptions {
   port?: number;
   identity?: string;
   ssh?: string; // binary to run, default "ssh"
+  // Extra `-o KEY=VALUE` settings for ssh, in order. Windows' own OpenSSH 9.5
+  // needs MACs=hmac-sha2-256-etm@openssh.com to talk to the QNX 8.0 sshd.
+  sshOptions?: string[];
 }
 
 export type RemoteErrorCode = "SSH_FAILED" | "NOT_FOUND" | "AGENT_MISMATCH";
@@ -100,6 +103,7 @@ export class Remote {
       // Errors only: OpenSSH 10 prints a three-line key-exchange warning for the QNX
       // 8.0 sshd on every connection, which would bury the agent's one-line summary.
       "-o", "LogLevel=ERROR",
+      ...(o.sshOptions ?? []).flatMap((x) => ["-o", x]),
       // No pty: stdin and stdout carry raw file bytes.
       "-T",
       ...(o.port === undefined ? [] : ["-p", String(o.port)]),
