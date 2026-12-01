@@ -11,15 +11,19 @@ command-line sampler that records full call stacks, can label time spent blocked
 another process, and can show the result as a flame graph or in VS Code. See
 `docs/research.md` for the evidence.
 
-Status: the Mac build is done. Every part below is written and tested on the Mac against
-a simulated target (`make test`, `make demo`). The QNX-only files have been checked
-against the documented API but not yet compiled with qcc or run on QNX. Everything
-marked open about QNX is settled by `probes/nfprobe.c` (see `docs/qnx-probes.md`).
+Status (2026-11-30): built with qcc and run on a QNX 8.0 guest (QEMU with KVM, inside WSL2
+on Windows 11). The probes in `probes/nfprobe.c` settled every open question below; what
+they found, and the three places where the result changed this design, are in
+`evidence/probes/NOTES.md`. In short: `--hold auto` holds for every fresh stack read, not
+only for RUNNING threads (section 4); the agent raises its own priority above the
+target's on a one-CPU system; and CPU mode records a thread the agent itself pushed off a CPU as RUNNING (it
+shows as READY, with CPU time that moved since the last sample), which on one CPU is the
+only way a target thread is ever seen.
 
 ## 1. Architecture
 
 ```
-  QNX guest (x86_64, VMware)                    Host (Windows or Mac)
+  QNX guest (x86_64, QEMU/KVM)                  Host (Windows/WSL or Mac)
   ---------------------------                   ---------------------
   target process  <--/proc/<pid>/ctl, as--     ntoflame record   (ssh only)
         ^                                         |
@@ -158,12 +162,13 @@ links are QNX SDP 8.0 docs unless marked. Base for the `prog` pages:
 | `DCMD_PROC_INFO` | Process info (pid, uid, flags) | `process_DCMD_PROC_INFO.html` |
 | `DCMD_PROC_STOP` / `DCMD_PROC_RUN` | Not used by default; documented here as the rejected stop-the-world option | `process_DCMD_PROC_STOP.html`, `process_DCMD_PROC_RUN.html` |
 | Thread states (`STATE_*`, `<sys/states.h>`) | Mapped to our NFL_ST_* codes | `process_DCMD_PROC_TIDSTATUS.html` (state list) |
+| `SchedGetCpuNum()` | The CPU the agent is on, to recognize the thread it preempted | `8.0/com.qnx.doc.neutrino.lib_ref/topic/s/schedgetcpunum.html` (URL inferred from the docs' naming pattern; the function is declared in the SDP's `sys/neutrino.h`) |
 | `ClockCycles()`, `SYSPAGE_ENTRY(qtime)->cycles_per_sec` | Cheap timestamps for cost probes | `8.0/com.qnx.doc.neutrino.lib_ref/topic/c/clockcycles.html` |
 | `clock_nanosleep()` | Absolute-deadline ticks | `8.0/com.qnx.doc.neutrino.lib_ref/topic/c/clock_nanosleep.html` |
 | `clock_gettime()` (`CLOCK_MONOTONIC`, `CLOCK_REALTIME`, `CLOCK_PROCESS_CPUTIME_ID`) | Tick clock, header start time, the agent's own CPU cost | `8.0/com.qnx.doc.neutrino.lib_ref/topic/c/clock_gettime.html` |
 | `_syspage_ptr`, `num_cpu` | CPU count for the header | `8.0/com.qnx.doc.neutrino.lib_ref/topic/s/_syspage_ptr.html` |
 | `sigaction()` | `SIGINT`/`SIGTERM` stop the agent cleanly (END is still written) | `8.0/com.qnx.doc.neutrino.lib_ref/topic/s/sigaction.html` |
-| `pthread_setschedparam(SCHED_FIFO)` | Probe/agent priority above the target | `8.0/com.qnx.doc.neutrino.lib_ref/topic/p/pthread_setschedparam.html` |
+| `pthread_getschedparam`, `pthread_setschedparam` | Probe/agent priority above the target (the agent keeps its policy and goes one above the target's highest thread; `8.0/com.qnx.doc.neutrino.lib_ref/topic/p/pthread_getschedparam.html`) | `8.0/com.qnx.doc.neutrino.lib_ref/topic/p/pthread_setschedparam.html` |
 | `ChannelCreate`, `ConnectAttach`, `MsgSend`, `MsgReceive`, `MsgReply` | Only in `nftarget` reply mode, to produce a REPLY-blocked thread | `8.0/com.qnx.doc.neutrino.lib_ref/topic/m/msgsend.html` |
 | Abilities (`PROCMGR_AID_XPROCESS_QUERY`, `_MEM_READ`, `_DEBUG`) | Which procfs access needs which ability | `8.0/com.qnx.doc.security.system/topic/manual/abilities_reference.html` |
 | `on -C cpu`, `on -p prio` | Pin target and probe to CPUs; set priority | `8.0/com.qnx.doc.neutrino.utilities/topic/o/on.html` |
@@ -317,6 +322,15 @@ from its waiting run):
 
 The probe also counts `_DEBUG_FLAG_IPINVAL` samples; any non-zero count is reported.
 
+**Result on QNX 8.0 (2026-11-30, `evidence/probes/NOTES.md`).** A fails (one
+sample in four or five is stale). B passes only in its waiting run: a hold that is read at once is
+as stale as no hold. C passes. So the second rule applied, and then recording SQLite
+widened it: a thread blocked on the disk driver for a fraction of a millisecond can get
+its reply and run on between the register read and the stack read, which cut stacks
+short. `--hold auto` therefore holds every thread whose stack is read fresh, blocked or
+not, and waits until it has stopped. A thread that stays blocked in one place is read
+once and reused, so it is held once.
+
 ## 5. Stack walking: our walker first, libunwind-nto as fallback
 
 Options considered:
@@ -388,6 +402,8 @@ systems, so nothing we publish is a QNX performance evaluation.
 | Corrupt or foreign frame chain | walker checks (monotonic, aligned, exec) | Stop the walk; never follow an unchecked pointer; no crash possible since all reads are from our own buffer. |
 | Agent falls behind the tick rate | deadline already passed | Skip the missed ticks, count them as `dropped`; report shows the drop rate. |
 | Agent perturbs the target | `sampler_cpu_ns` in END | Report prints agent CPU as a share of one CPU; docs advise pinning the agent with `on -C`. |
+| Target never blocks and has the agent's priority | agent gets the CPU only at time-slice ends (measured on one vCPU: 37 of 996 ticks) | On one CPU the agent raises itself one above the target's highest thread; if that is refused it says so. With more CPUs it finds a free one and leaves its priority alone, since running above the target makes wall mode show the target as preempted by the agent itself; `--priority N` forces a level. |
+| The agent preempts the thread it wants to sample | it is found READY, not RUNNING (measured in CPU mode: 0 samples on one vCPU; 1,537 of 9,980 ticks on two with the agent above the target) | A READY thread whose CPU time moved since the previous tick, and that last ran on the agent's CPU (`SchedGetCpuNum()`), is recorded as RUNNING (CPU mode always; wall mode on one CPU or with a raised priority). A thread that ran in the last tick and was already waiting for the CPU when the agent woke is counted as running too. |
 | Stripped or mismatched binary on host | no symtab, or build-id differs | `.dynsym` fallback, then `module+0xoff`; build-id mismatch refuses unless `--force`. |
 | Truncated `.nfl` (agent killed, disk full) | no END record | Host reads what is there and labels the report "truncated". |
 | Periodic workload locks onto the tick | fixed-rate sampling bias | Prime default rate (499 Hz) plus or minus 10% jitter per tick, seeded and recorded in the header. |

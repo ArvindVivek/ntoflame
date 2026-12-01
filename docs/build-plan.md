@@ -1,9 +1,10 @@
 # ntoflame build plan
 
-Deadline: 2026-12-15, 2:00 pm ET. Plan written 2026-11-28; status updated 2026-11-29.
+Deadline: 2026-12-15, 2:00 pm ET. Plan written 2026-11-28; status updated 2026-11-30.
 
 Every task is tagged **[MAC]** (done on the Mac with no QNX tools) or **[WIN]** (needs the
-Windows PC with QNX SDP 8.0 and the VMware guest). The goal is to finish every [MAC] task
+Windows PC with QNX SDP 8.0 and a QNX guest; planned as VMware, in the end QEMU under
+WSL2). The goal is to finish every [MAC] task
 first, so the Windows phase is only: build, run, capture evidence, fix what the guest
 disagrees with. A task marked **done** met its acceptance check on the Mac.
 
@@ -19,7 +20,52 @@ the QNX-built files from Day 0), W12 (submit), M5.1 to M5.3 (optional). All [WIN
 fixes after review are in: escaped control characters in text output, labeled AI lines in
 explain, no shell for speedscope on Windows, a fresh agent in a private directory per record.
 
-### Status on 2026-11-30 (Windows PC, first pass, before the SDP and VMware are installed)
+### Status on 2026-11-30, end of day: the QNX phase is done
+
+**Read this section first; the older sections below are history.** Everything here was
+run, on a QNX 8.0.0 x86_64 guest under QEMU 10.2.1 with KVM inside WSL2 on Windows 11
+(not VMware: with Hyper-V on, VMware would not boot QNX on this PC). Runbook:
+`docs/windows-runbook.md`. Findings: `evidence/probes/NOTES.md`.
+
+| Task | State | Where to look |
+|---|---|---|
+| W1 build with qcc | done | `make qnx qnx-unwind qnx-sqlite`, no warnings |
+| W2 guest | done | `evidence/probes/mkqnximage-options*.txt`, `guest-info-*.txt` |
+| W3 probes P1 to P11, 2 vCPUs and 1 vCPU | done | `evidence/probes/`, `scripts/qnx-probes.sh` |
+| W4 probe decisions applied | done | hold every fresh read; frame pointers plus bridge; no unwinder. NOTES.md |
+| W5 agent on the guest | done | `ntoflame-agent --help` runs; every `record` below used it |
+| W6 host gate and `record` over ssh | done | WSL: C 63 of 63, Node 226 of 226, 0 skipped, `tsc` clean. `record` works from WSL and from native Windows (`evidence/host-tests/2026-11-30-windows-native-record.md`) |
+| W7 accuracy, 2 vCPUs | done, every rule PASS | `evidence/accuracy/2cpu/summary.md` |
+| W8 accuracy, 1 vCPU | done, every rule PASS | `evidence/accuracy/1cpu/summary.md` |
+| W9 SQLite demo | done | `evidence/demo/`, copies in `media/` |
+| W10 footage | clips done; the cut is not | `video/clips/` (six `.cast` files with transcripts), `docs/voiceover-script.md` |
+| W11 tune loop (stretch) | cut | optional from the start; M5.1 and M5.2 were never built |
+| W12 submit | open, Arvind | `docs/submission-form.md` is filled in |
+| W13 apply an `explain --live` suggestion | cut | needs an API key and paid calls, which this phase was not allowed to make. `explain` ships in replay mode. The before-and-after `diff` it was meant to show is in `video/clips/05-diff-one-change.txt`, with a change chosen by hand (SQLite's page cache size) |
+| M3.6 host tests on a real QNX ELF | done | `tests/fixtures/local/` (gitignored) holds the QNX-built `nftarget` and a `spin.nfl`; with them the suite has 0 skipped |
+
+What changed in the code because of what QNX did, each with its evidence file:
+
+- `--hold auto` holds for every fresh stack read, not only RUNNING threads
+  (`evidence/probes/hold-modes-2cpu.txt`).
+- The agent buffers its output in memory, because a write per tick stalled behind a busy
+  filesystem server (`evidence/probes/sink-buffer-2cpu.txt`).
+- On one CPU the agent raises its priority above the target and records the thread it
+  preempted as RUNNING (`evidence/probes/priority-1cpu.txt`).
+- Smaller fixes (thread entry frame, boot-image libraries, `openssl` for the hash check,
+  exit status 126) are listed in NOTES.md.
+
+**Still to do, in order:**
+
+1. Run the quiet-machine measurement (`docs/windows-runbook.md` section 7). Every number
+   committed so far was taken with four other guests busy on the same PC and is labeled a
+   development number. Update the numbers quoted in README, the submission form and the
+   voiceover script from the new files.
+2. Cut the video from `video/clips/` and `docs/voiceover-script.md` (under 3 minutes).
+3. Make the repo public and fill in the two URLs in `docs/submission-form.md` (Arvind).
+4. W12: submit by Dec 14.
+
+### Status on 2026-11-30, morning (Windows PC, first pass, before the SDP was installed)
 
 Details and commands: `evidence/host-tests/2026-11-30-windows-wsl.md`.
 
@@ -51,12 +97,8 @@ Open decisions for W6 ("same test counts as on the Mac" on Windows):
 2. make the suite pass natively: needs a host C compiler and `make` on Windows, a fake
    ssh that Windows can start, and Node 22.18+. The SDP's qcc only targets QNX.
 
-Still blocked on the SDP and VMware: every [WIN] task (W1 to W11, W13) and M3.6. Nothing
-has been compiled with qcc or run on QNX yet.
-
-**Next step:** W1 on the Windows PC (Day 0), once the SDP is installed: load the SDP env,
-run `make qnx` and `make qnx-unwind` per `docs/windows-runbook.md` (start at step 1.2 and
-skip 1.4; use this checkout).
+At that point every [WIN] task was still blocked on the SDP. They are closed now; see the
+section above. The W6 decision was option 1: the host gate runs in WSL.
 
 ## M0. Scaffold and QNX probes
 
@@ -103,7 +145,7 @@ skip 1.4; use this checkout).
 | M3.3 | [MAC] done | `host/src/ai/client.ts` + `host/prompts/explain.v1.md` + `ntoflame explain` with recorded replies (replay) by default and `--live` | Test runs with no key and no network; prompt version printed in output |
 | M3.4 | [MAC] done | README and docs final pass; video storyboard with sim output as placeholder frames | Every command in the README's Mac section runs against `make demo` output |
 | M3.5 | [MAC] done | Transfer bundle: `git -C <repo> bundle create ntoflame.bundle --all` | `git clone ntoflame.bundle` on a scratch dir gives a tree where `make test` passes |
-| M3.6 | [MAC] | Host tests against a real QNX ELF (review N4), after Day 0 | Copy the QNX-built `nftarget` and one `spin.nfl` into `tests/fixtures/local/`; `tests/host/qnx-elf.test.ts` runs its 2 tests instead of skipping them |
+| M3.6 | [MAC] done | Host tests against a real QNX ELF (review N4), after Day 0 | Copy the QNX-built `nftarget` and one `spin.nfl` into `tests/fixtures/local/`; `tests/host/qnx-elf.test.ts` runs its 2 tests instead of skipping them |
 
 ## M4. Windows phase (the profiler is complete after W9)
 
@@ -112,19 +154,19 @@ results can change Mac code.
 
 | # | Tag | Task | Acceptance check |
 |---|---|---|---|
-| W1 | [WIN] | Day 0: SDP env, clone the bundle, `make qnx` (nftarget, nfprobe, ntoflame-agent), `make qnx-unwind` | Binaries in `build/qnx/`; `qcc` warnings fixed in `probes/` and `target/qnx/` |
-| W2 | [WIN] | Day 0: `mkqnximage --type=vmware` guest with 2 vCPUs, ssh working | `ssh root@<ip> uname -a` prints QNX 8.0 x86_64; `mkqnximage --options` saved |
-| W3 | [WIN] | Day 0: QNX probes P1 to P11 per `docs/windows-runbook.md` | Every `RESULT` line saved to `evidence/probes/`; stop rules decided per `docs/qnx-probes.md`; files for M3.6 copied back |
-| W4 | [WIN] | Apply the probe decisions: hold policy default, walker default | One-line default changes, committed with the probe log that justifies each |
-| W5 | [WIN] | `make qnx` builds `ntoflame-agent` from `target/qnx/` + `target/src/` | Clean build; agent runs `--help` on the guest |
-| W6 | [WIN] | Host on Windows: `npm ci`, `make test`, `ntoflame record` over ssh | Same test counts as on the Mac; one recorded `.nfl` symbolized end to end; speedscope loads its output |
-| W7 | [WIN] | Accuracy runs at 2 vCPUs: spin, reply, libc, fsync | Each meets its pass rule in design.md section 6.1; outputs in `evidence/accuracy/2cpu/` |
-| W8 | [WIN] | Same at 1 vCPU (VM setting) | Same pass rules; `evidence/accuracy/1cpu/` |
-| W9 | [WIN] | SQLite speedtest1 for QNX; wall and CPU profiles; svg and speedscope | Flame graphs in `evidence/demo/` with the filesystem wait leaf visible; shares only, no timings |
-| W10 | [WIN] | Record video footage per `docs/video-script.md` (editing happens on the Mac) | Raw clips plus final cut under 3 minutes |
-| W11 | [WIN] | (Stretch) tune loop: `demo/tally` on the guest, 12 half-size ablation sessions | Gate log with bootstrap intervals in `evidence/tune/` |
+| W1 | [WIN] done | Day 0: SDP env, clone the bundle, `make qnx` (nftarget, nfprobe, ntoflame-agent), `make qnx-unwind` | Binaries in `build/qnx/`; `qcc` warnings fixed in `probes/` and `target/qnx/` |
+| W2 | [WIN] done | Day 0: `mkqnximage --type=qemu` guest with 2 vCPUs under QEMU/KVM in WSL2, ssh working | `ssh -p 2301 root@127.0.0.1 uname -a` prints QNX 8.0 x86_64; `mkqnximage --options` saved |
+| W3 | [WIN] done | Day 0: QNX probes P1 to P11 per `docs/windows-runbook.md` | Every `RESULT` line saved to `evidence/probes/`; stop rules decided per `docs/qnx-probes.md`; files for M3.6 copied back |
+| W4 | [WIN] done | Apply the probe decisions: hold policy default, walker default | One-line default changes, committed with the probe log that justifies each |
+| W5 | [WIN] done | `make qnx` builds `ntoflame-agent` from `target/qnx/` + `target/src/` | Clean build; agent runs `--help` on the guest |
+| W6 | [WIN] done | Host on Windows (in WSL): `npm ci`, `make test`, `ntoflame record` over ssh | Same test counts as on the Mac; one recorded `.nfl` symbolized end to end; speedscope loads its output |
+| W7 | [WIN] done | Accuracy runs at 2 vCPUs: spin, reply, libc, fsync | Each meets its pass rule in design.md section 6.1; outputs in `evidence/accuracy/2cpu/` |
+| W8 | [WIN] done | Same at 1 vCPU (image rebuilt with `--cpu=1`) | Same pass rules; `evidence/accuracy/1cpu/` |
+| W9 | [WIN] done | SQLite speedtest1 for QNX; wall and CPU profiles; svg and speedscope | Flame graphs in `evidence/demo/` with the filesystem wait leaf visible; shares only, no timings |
+| W10 | [WIN] clips done | Record video footage per `docs/video-script.md` (editing happens on the Mac) | Raw clips plus final cut under 3 minutes |
+| W11 | [WIN] cut | (Stretch) tune loop: `demo/tally` on the guest, 12 half-size ablation sessions | Gate log with bootstrap intervals in `evidence/tune/` |
 | W12 | [MAC] | Submit on Devpost per `docs/submission-form.md` (browser only) | Submission page live before 2026-12-15 2:00 pm ET |
-| W13 | [WIN] | Apply one `ntoflame explain --live` suggestion on the SQLite demo, record again, `ntoflame diff` | The suggested function's share changes with a diff interval that excludes zero; explain output and diff saved in `evidence/demo/`; the reply saved with `--save-reply` so it replays |
+| W13 | [WIN] cut | Apply one `ntoflame explain --live` suggestion on the SQLite demo, record again, `ntoflame diff` | The suggested function's share changes with a diff interval that excludes zero; explain output and diff saved in `evidence/demo/`; the reply saved with `--save-reply` so it replays |
 
 ## M5. Optional extras (only if time remains)
 

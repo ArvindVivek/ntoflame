@@ -77,7 +77,8 @@ Full table with URLs: `docs/design.md`, section 2. Key findings:
 - The kernel is tickless in 8.0; `ClockPeriod()` can no longer change the tick; timer
   resolution defaults to 1 ms (`procnto -C`).
 - `mkqnximage` (verified, `8.0/com.qnx.doc.neutrino.utilities/topic/m/mkqnximage.html`)
-  builds the VMware guest on Windows (`--type=vmware --run`), creates users `root`,
+  builds the guest image (`--type=vmware` or `--type=qemu`; this project ended up on
+  `--type=qemu` under WSL2, see `docs/windows-runbook.md`), creates users `root`,
   `qnxuser`, `user1`..`user6` with password equal to the name, supports `--ssh-ident` and
   `--getip`, and has a `--secure-procfs=yes` option. **Risk: a secure-procfs image may
   restrict what our agent can read. Build the image without it and record

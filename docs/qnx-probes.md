@@ -7,8 +7,10 @@ design makes before any agent code is trusted:
 - `probes/nfprobe.c`: the probe (QNX only). Each check prints one line
   `RESULT Pn PASS|FAIL|INFO ...` so the run can be graded with `grep RESULT`.
 
-Exact commands are in `docs/windows-runbook.md`. This file says what each check asks,
-how it passes, and what we do if it fails.
+`scripts/qnx-probes.sh` runs all of them (`docs/windows-runbook.md` section 4). This file
+says what each check asks, how it passes, and what we do if it fails. The results from
+the QNX 8.0 guest are in `evidence/probes/NOTES.md`; the decisions actually taken are
+marked below.
 
 ## The target: `nftarget`
 
@@ -56,21 +58,21 @@ hold has taken effect when the call returns. If `hold` fails and `hold+wait` pas
 hold lands late, and the agent always waits (it does). Read the decision table with
 `hold+wait` as P5-B. `-m both` runs all three, `-n` samples each.
 
-Run P5 and P6 again after switching the VM to 1 vCPU (variant C is then the only one that
-applies).
+Run P5 and P6 again after rebuilding the guest with 1 vCPU (variant C is then the only one
+that applies).
 
 ## Decisions the probes make
 
 | Result | Decision |
 |---|---|
 | P5-A passes | `--hold auto` never holds (cheapest). |
-| P5-A fails, P5-B passes | `--hold auto` holds RUNNING threads only, for one register and stack read. |
+| P5-A fails, P5-B passes | `--hold auto` holds RUNNING threads only, for one register and stack read. **This is what happened**, and the demo then widened it: `--hold auto` holds every thread whose stack is read fresh, because a briefly blocked thread can resume mid-read (`evidence/probes/hold-modes-2cpu.txt`). |
 | P5-A and B fail, P5-C passes | Agent warns on multi-CPU and recommends `on -C`; README says so; 1-vCPU accuracy run is the headline. |
-| P6 passes without bridge | Bridge stays on as a fallback but is rarely used. |
+| P6 passes without bridge | Bridge stays on as a fallback but is rarely used. **This is what happened** for libc's C code; the kernel-call stubs (`MsgSend` and the like) have no frame and do use the bridge. |
 | P6 passes only with bridge | Bridge on by default; samples marked BRIDGED; report shows the share. |
 | P6 fails, P8 passes | `--unwind dwarf` (libunwind-nto with our accessors, task M5.3) becomes the default for stacks that enter libc. |
-| P10 passes | Wait leaves name servers. This is the demo's key picture. |
-| P11 | README documents the exact user and ability requirements found. |
+| P10 passes | Wait leaves name servers. This is the demo's key picture. **Passed**: `[REPLY: waiting on devb-eide]`. |
+| P11 | README documents the exact user and ability requirements found. **Found**: your own processes work as an ordinary user; another user's process is refused with exit status 3. |
 
 ## Stop rules
 

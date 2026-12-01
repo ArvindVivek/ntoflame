@@ -1,299 +1,226 @@
 # Windows runbook
 
-Exact steps for the Windows phase, in order. Each step lists what you should see. If a
-step's output differs, stop and note it in `evidence/probes/NOTES.md` before going on; the
-decision tables in `docs/qnx-probes.md` say what each failure means.
+How the QNX phase of this project is run on a Windows 11 PC, step by step, with what you
+should see at each step. Everything here was run as written on 2026-11-30 unless a line
+says otherwise.
 
-Every number in this project comes from a VMware guest, so results are shares within one
-profile, never timings.
+**The target is a QNX 8.0 guest under QEMU with KVM, inside WSL2 (Ubuntu) on Windows 11.**
+KVM in WSL2 is nested under Hyper-V. There is no VMware and no QNX hardware in this
+project: with Hyper-V on, VMware would not boot QNX on this PC, so the guest moved to
+QEMU. Every number therefore comes from a virtual machine, and results are shares within
+one profile, never timings.
 
-Lines starting with `>` are typed in a Windows command prompt. Lines starting with `$`
-are typed in Git Bash started from that prompt (step 1.3), so it inherits the QNX
-environment. Lines starting with `#` are typed on the QNX guest over ssh.
-
-## 0. Before leaving the Mac
-
-```
-git -C "<repo>" bundle create ntoflame.bundle --all
-```
-
-Copy `ntoflame.bundle` to the PC (USB drive or a cloud folder you already use). The repo
-has no remote on purpose.
+Lines starting with `$` are typed in a WSL (Ubuntu) shell. Lines starting with `#` are
+typed on the QNX guest over ssh. Lines starting with `>` are typed in Windows PowerShell.
 
 ## 1. Host setup (once)
 
-1.1 Install: QNX Software Center with SDP 8.0 (default path `C:\Users\<you>\qnx800`),
-VMware Workstation (or Player), Git for Windows (gives Git Bash and ssh), Node.js 22
-LTS or newer.
+1.1 In WSL: QNX Software Center with SDP 8.0 installed to `~/qnx800`, `qemu-system-x86`
+10.x, `make`, `clang` or `gcc`, and Node.js 22.18 or newer from nodejs.org (Ubuntu's
+packaged Node is built without TypeScript stripping and cannot run this project).
+`/dev/kvm` must be writable by your user.
 
-1.2 Load the QNX environment:
-
-```
-> C:\Users\<you>\qnx800\qnxsdp-env.bat
-> qcc -V
-```
-
-Expect: a list of targets that includes `gcc_ntox86_64`. If `qcc` is not found, the
-environment script did not run; reopen the prompt.
-
-1.3 Start Git Bash from the same prompt so it inherits `QNX_HOST` and `QNX_TARGET`:
+1.2 Load the QNX environment in every shell you build or measure from:
 
 ```
-> "C:\Program Files\Git\bin\bash.exe"
-$ echo "$QNX_TARGET"
+$ source ~/qnx800/qnxsdp-env.sh
+$ qcc -V 2>&1 | grep x86_64
 ```
 
-Expect: a path ending in `qnx800/target/qnx`.
+Expect: a list that includes `gcc_ntox86_64`.
 
-1.4 Clone the bundle:
-
-```
-$ git clone /c/Users/<you>/Downloads/ntoflame.bundle ~/ntoflame
-$ cd ~/ntoflame
-$ git log --oneline | head -3
-```
-
-Expect: the same top commits as on the Mac.
-
-## 2. Build the probes (W1)
+1.3 Clone on the Linux filesystem (not under `/mnt/c`: file modes and speed both suffer
+there):
 
 ```
-$ make qnx
+$ git clone git@github.com:ArvindVivek/ntoflame.git ~/qnx/ntoflame
+$ cd ~/qnx/ntoflame
+$ npm ci
+$ scripts/fetch-sources.sh
 ```
 
-Expect: `build/qnx/nftarget` and `build/qnx/nfprobe`, no errors. If `make` is missing
-(check `which make`; the SDP may ship one under `$QNX_HOST/usr/bin`), run the two
-commands by hand:
+## 2. Build (W1, W5)
 
 ```
-$ mkdir -p build/qnx
-$ qcc -Vgcc_ntox86_64 -std=gnu11 -Wall -Wextra -O1 -fno-omit-frame-pointer -fno-optimize-sibling-calls -fno-toplevel-reorder -fno-reorder-functions -o build/qnx/nftarget probes/nftarget.c
-$ qcc -Vgcc_ntox86_64 -std=gnu11 -Wall -Wextra -O1 -fno-omit-frame-pointer -fno-optimize-sibling-calls -fno-toplevel-reorder -fno-reorder-functions -o build/qnx/nfprobe probes/nfprobe.c
+$ make test
+$ make qnx qnx-unwind qnx-sqlite
 ```
 
-Fix any compile errors in `probes/` now (they were written against the docs without a
-compiler) and commit each fix.
-
-Optional unwinder builds (P8, P9):
-
-```
-$ make qnx-unwind
-```
-
-Expect: `build/qnx/nfprobe-unwind` if libunwind-nto is in the SDP. `nfprobe-bt` failing
-to link means libbacktrace is gone, which is the expected 8.0 answer; note it.
+Expect: `make test` ends with `C tests: 63 passed, 0 failed` and a Node summary with
+0 failures (226 tests on 2026-11-30; 2 of them skip unless the QNX-built fixtures of
+step 4.3 are present). `make qnx` leaves `nftarget`, `nfprobe` and `ntoflame-agent` in
+`build/qnx/`; `qnx-unwind` adds `nfprobe-unwind` and `nfprobe-bt`; `qnx-sqlite` adds
+`speedtest1`.
 
 ## 3. Make and boot the guest (W2)
 
-```
-> mkdir C:\qnxvm
-> cd C:\qnxvm
-> mkqnximage --type=vmware --hostname=qnx --ssh-ident=%USERPROFILE%\.ssh\id_ed25519.pub --run
-```
-
-(Create the key first with `ssh-keygen -t ed25519` if you have none.) Do not pass
-`--secure-procfs=yes`. In VMware, set the VM to **2 processors** before the first boot
-(VM settings, Processors), then boot.
+The image is a stock `mkqnximage` image with a larger data partition, since the root
+filesystem is read-only and `/data` is the only place with room:
 
 ```
-> mkqnximage --getip
-> mkqnximage --options > C:\qnxvm\options.txt
+$ mkdir -p ~/qnx-vm/ntoflame && cd ~/qnx-vm/ntoflame
+$ mkqnximage --noprompt --type=qemu --arch=x86_64 --cpu=2 --ram=1G --secure-procfs=no \
+    --graphics=no --hostname=ntoflame --ssh-ident=$HOME/.ssh/id_ed25519.pub --data-size=400
+$ qemu-system-x86_64 -smp 2 -enable-kvm -cpu host -m 1G \
+    -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 \
+    -netdev user,id=net0,hostfwd=tcp:127.0.0.1:2301-:22 -device virtio-net-pci,netdev=net0 \
+    -object rng-random,filename=/dev/urandom,id=rng0 -device virtio-rng-pci,rng=rng0 \
+    -kernel output/ifs.bin -display none -serial file:output/console.log \
+    -pidfile output/qemu.pid -daemonize
 ```
 
-Expect: an IP address, for example `192.168.x.y`. Below it is called `QNX`.
+On this PC both steps are wrapped by `~/bin/qnx-guest.sh` from the planning repo:
+`qnx-guest.sh build ntoflame --data-size=400`, then `qnx-guest.sh start ntoflame 2301`,
+and `qnx-guest.sh stop ntoflame` when done. Do not pass `--secure-procfs=yes`.
+
+A rebuilt image has a new ssh host key. Refresh it, then check the guest:
 
 ```
-$ ssh root@QNX uname -a
-$ ssh root@QNX pidin info | head -5
+$ ssh-keygen -R '[127.0.0.1]:2301'; ssh-keyscan -p 2301 127.0.0.1 >> ~/.ssh/known_hosts
+$ ssh -p 2301 root@127.0.0.1 'uname -a; pidin info | grep -c ^Processor'
 ```
 
-Expect: `QNX qnx 8.0.0 ... x86_64`; `pidin info` shows 2 CPUs. Users `root`, `qnxuser`,
-`user1`..`user6` have passwords equal to their names.
+Expect: `QNX ntoflame 8.0.0 ... x86pc x86_64` and `2`.
 
-Copy the probes. Files go over ssh with `cat` (not scp), since the QNX image may have no sftp server:
+To switch the CPU count, stop the guest, run the `mkqnximage` line again with `--cpu=1`
+(the `/data` partition is rebuilt, which is fine: the scripts push everything they need),
+start it with `-smp 1`, and refresh the host key. `qnx-guest.sh start` reads the count
+from the image options.
 
-```
-$ ssh root@QNX 'cat > /tmp/nftarget && chmod 755 /tmp/nftarget' < build/qnx/nftarget
-$ ssh root@QNX 'cat > /tmp/nfprobe && chmod 755 /tmp/nfprobe' < build/qnx/nfprobe
-$ mkdir -p evidence/probes
-$ cp C:/qnxvm/options.txt evidence/probes/mkqnximage-options.txt
-```
+## 4. Probes (W3)
 
-## 4. QNX probes (W3)
-
-Run everything below in one ssh session (`ssh root@QNX`). Save each output with `tee`.
-
-N5. vCPU count. Variants A and B (`on -C 1` for the target, `on -C 0` for the probe)
-need a guest with 2 vCPUs. The 1-vCPU runs (4.8) need the VM's processor count changed
-in VMware: power the VM off, open VM Settings > Processors, set 1, and boot. To
-reconfigure the VM only once, run every 2-vCPU probe (4.1 to 4.7) first, then switch to
-1 vCPU once and run the 1-vCPU set (4.8).
-
-4.1 P1 to P4 on the spin target:
+4.1 One script pushes the probe binaries to `/data/nf` on the guest, runs every check in
+`docs/qnx-probes.md` and copies the logs back, named after the guest's CPU count:
 
 ```
-# cd /tmp
-# on -C 1 ./nftarget spin -t 0 -o /tmp/spin.info &
-# on -C 0 ./nfprobe basic -i /tmp/spin.info | tee /tmp/p1-4-2cpu.log
+$ scripts/qnx-probes.sh
+$ grep -h RESULT evidence/probes/*-2cpu.log
 ```
 
-Expect: `RESULT P1 PASS threads=2 ...`, `RESULT P2 PASS ...`, `RESULT P3 PASS ...`,
-`RESULT P4 PASS ...`, plus a line `CHECK on host: ntox86_64-addr2line -f -e nftarget 0x...`.
-Run that check on the PC:
+Expect, at 2 vCPUs: P1 to P4 PASS; `P5 FAIL variant=nohold`, `P5 FAIL variant=hold`,
+`P5 PASS variant=hold+wait`; P5 same-CPU PASS; P6 PASS with `reach_root=1.000`; P8 and P9
+FAIL with 0 stacks; P10 PASS, naming `/proc/boot/devb-eide` for fsync; P11 passes on the
+user's own process and is refused on root's. At 1 vCPU the cross-CPU P5 variants are
+skipped. What each result decided is in `evidence/probes/NOTES.md`.
+
+The P7 cost lines are internal: the script moves them to `evidence/raw/` (gitignored) and
+removes the `cost_us` fields from the copied logs.
+
+4.2 If P5 fails only on `share_a`, read the target's `truth` line before blaming the
+probe. The phases end on wall-clock deadlines, so when the PC deschedules the guest's
+vCPU the delay is charged in full to the phase it lands in. `min_a_ms 7.000 min_b_ms
+3.000` with a `share_a` away from 0.7000 means the target was delayed: close other
+programs and run again.
+
+4.3 Fixtures for the host tests against a real QNX ELF (M3.6). The folder is gitignored,
+because a QNX binary links QNX libc:
 
 ```
-$ ntox86_64-addr2line -f -e build/qnx/nftarget 0x<printed address>
-```
-
-Expect: `spin_a`.
-
-4.2 P5, the stale-ip check, three variants (the spin target from 4.1 is still running on CPU 1):
-
-```
-# on -C 0 ./nfprobe stale -i /tmp/spin.info -n 2000 -m nohold -c /tmp/p5-nohold.csv | tee /tmp/p5-nohold-2cpu.log
-# on -C 0 ./nfprobe stale -i /tmp/spin.info -n 2000 -m hold -c /tmp/p5-hold.csv | tee /tmp/p5-hold-2cpu.log
-# slay nftarget
-# on -C 0 ./nftarget spin -t 0 -o /tmp/spin0.info &
-# on -C 0 ./nfprobe stale -i /tmp/spin0.info -n 2000 -m nohold -P 60 | tee /tmp/p5-samecpu-2cpu.log
-# slay nftarget
-```
-
-Expect per variant: `RESULT P5 PASS|FAIL variant=... samples=2000 in_spin=... phase_agree=... share_a=...`.
-Write down which variants pass; `docs/qnx-probes.md` turns that into the hold default.
-Also check the nftarget `truth` line printed when it was slain (share_a 0.7000).
-
-The `truth` share is the wall-clock split, and it moves when the worker is kept off the
-CPU: a delay that runs past a phase deadline is charged in full to that phase (on a loaded
-Linux host it ranged from 0.61 to 0.82; see `evidence/host-tests/`). A busy PC that
-deschedules the guest's vCPU, or variant C where the probe preempts the target, can do the
-same on QNX. So if P5 fails only on `share_a`, read the truth line before blaming the
-probe: `min_a_ms 7.000 min_b_ms 3.000` with a `share_a` away from 0.7000 means the target
-was delayed. Compare the probe's `share_a` with the truth line's, close other programs on
-the PC, and run the variant again.
-
-4.3 P6 (and P8), stack walks out of libc:
-
-```
-# on -C 1 ./nftarget libc -t 0 -o /tmp/libc.info &
-# on -C 0 ./nfprobe walk -i /tmp/libc.info -n 1000 -c /tmp/p6.csv | tee /tmp/p6-2cpu.log
-# slay nftarget
-```
-
-Expect: `RESULT P6 PASS|FAIL method=framepointer stacks=1000 reach_root=...`, an INFO
-line for `+bridge`, and P8/P9 INFO lines (skipped unless built). If `nfprobe-unwind` was
-built, copy it and rerun this step with it.
-
-4.4 P10, server naming:
-
-```
-# ./nftarget reply -t 0 -o /tmp/reply.info &
-# ./nfprobe server -i /tmp/reply.info -n 500 | tee /tmp/p10-reply-2cpu.log
-# slay nftarget
-# ./nftarget fsync -t 0 -o /tmp/fsync.info -f /tmp/nf.dat &
-# ./nfprobe server -i /tmp/fsync.info -n 500 | tee /tmp/p10-fsync-2cpu.log
-# slay nftarget
-```
-
-Expect: `RESULT P10 PASS mode=reply ... on_own_pid=... server=/tmp/nftarget` and, for
-fsync, an INFO line naming the filesystem server (its name is what the demo will show).
-
-4.5 P7, cost (internal, not published):
-
-```
-# on -C 1 ./nftarget spin -t 0 -o /tmp/spin.info &
-# on -C 0 ./nfprobe cost -i /tmp/spin.info | tee /tmp/p7-2cpu.log
-# slay nftarget
-```
-
-Expect: `RESULT P7 INFO INTERNAL-DO-NOT-PUBLISH us/op: ...`.
-
-4.6 P11, non-root:
-
-```
-# cp /tmp/nftarget /tmp/nfprobe /home/qnxuser/ ; chown qnxuser /home/qnxuser/nf*
-# exit
-$ ssh qnxuser@QNX
-# ~/nftarget spin -t 0 -o ~/spin.info &
-# ~/nfprobe basic -i ~/spin.info | tee ~/p11-own.log
-# ~/nfprobe basic -p 1 | tee ~/p11-root.log
-```
-
-Expect: `p11-own.log` P1 to P4 PASS; `p11-root.log` fails with an error naming the access
-problem (that is the expected result; record the exact text).
-
-4.7 Copy results to the PC:
-
-```
-$ ssh root@QNX 'cd /tmp && tar cf - *.log *.csv' | tar xf - -C evidence/probes
-$ ssh qnxuser@QNX 'cd ~ && tar cf - p11-*.log' | tar xf - -C evidence/probes
-$ mkdir -p evidence/raw
-$ mv evidence/probes/p7-2cpu.log evidence/raw/
-$ grep -h RESULT evidence/probes/*.log
-```
-
-4.8 Now switch once to 1 vCPU (see N5): shut the guest down, set Processors to 1, boot,
-and push the probes again (the commands in section 3). Repeat 4.2 (variant C only) and
-4.3, and save as `*-1cpu.log`. With one CPU there is no CPU 1, so start the target with
-`on -C 0` in 4.3 as well. Then pull the new logs the same way as in 4.7.
-
-4.9 Commit the evidence and decisions (W4):
-
-```
-$ git add evidence/probes
-$ git commit -m "Record QNX probe results"
-```
-
-4.10 (N4) Copy one QNX-built `build/qnx/nftarget` ELF, and one raw agent capture once
-W6 exists (section 5), to the Mac into `tests/fixtures/local/`. That folder is gitignored
-and never committed, because a QNX binary links QNX libc. On the Mac,
-`tests/host/qnx-elf.test.ts` then runs against these files and skips when the folder is
-empty.
-
-## 5. Build and run the agent (W5, W6)
-
-Sections 5 and 6 use targets and commands that all exist now: `ntoflame-agent` in
-`make qnx`, `host/bin/ntoflame.ts`, `make qnx-sqlite` and `scripts/fetch-sources.sh`.
-They were tested on the Mac against the simulator (`make demo`), but have not been
-compiled with qcc or run on QNX yet.
-
-```
-$ make qnx
-$ npm ci
+$ mkdir -p tests/fixtures/local
+$ cp build/qnx/nftarget tests/fixtures/local/nftarget
+$ cp evidence/raw/accuracy-2cpu/spin-cpu.nfl tests/fixtures/local/spin.nfl    # after step 6
 $ make test
-$ host/bin/ntoflame.ts record root@QNX -p $(ssh root@QNX pidin -f a -P nftarget | tail -1) -d 10
-$ host/bin/ntoflame.ts report ntoflame-<pid>.nfl --bin build/qnx
 ```
 
-If Git Bash will not run the `.ts` file directly, use
-`node --disable-warning=ExperimentalWarning host/bin/ntoflame.ts` in its place. With the
-SDP environment loaded, `QNX_TARGET` is set and ntoflame finds the QNX libraries there;
-`--bin build/qnx` adds our own binaries.
+Expect: 0 skipped.
 
-`ntoflame record` pushes a fresh copy of the agent over ssh on every run (default local path
-`build/qnx/ntoflame-agent`) into a new mode-700 directory under `/tmp` (from `mktemp -d`, or
-`mkdir -m 700` if the image has no mktemp), checks its sha256 against the local file before
-running it (skipped with a note if the image has no `sha256sum`), and removes that directory
-afterward, so there is no manual copy.
+## 5. Record a process (W6)
 
-Expect: `make test` prints the same pass counts as on the Mac; `record` writes a
-`.nfl` file and prints the sample count.
+```
+$ ssh -p 2301 root@127.0.0.1 'cd /data/nf && (./nftarget spin -t 0 -o spin.info >/dev/null 2>&1 &)'
+$ ssh -p 2301 root@127.0.0.1 'head -1 /data/nf/spin.info'
+$ host/bin/ntoflame.ts record root@127.0.0.1 --port 2301 -p <pid> -d 10 --mode cpu -o spin.nfl
+$ host/bin/ntoflame.ts report spin.nfl --bin build/qnx
+$ host/bin/ntoflame.ts view spin.nfl --bin build/qnx --no-open
+```
+
+Expect: one summary line from the agent with the sample count, then a report with
+`spin_a` near 70% and `spin_b` near 30%. With the SDP environment loaded, `QNX_TARGET` is
+set and ntoflame finds the QNX libraries there; `--bin build/qnx` adds our own binaries.
+
+`record` pushes a fresh copy of the agent over ssh on every run into a new mode-700
+directory under `/tmp`, checks its SHA-256 against the local file before running it, and
+removes the directory afterward. The stock image has no `sha256sum`, so the check uses
+`openssl dgst -sha256`, which the image does have; if a target has neither, `record` says
+the check was skipped.
+
+**From Windows itself, outside WSL.** WSL2 forwards the guest's ssh port, so
+`127.0.0.1:2301` is reachable from PowerShell. Windows' own OpenSSH 9.5 fails against the
+QNX sshd with "Corrupted MAC on input" unless one setting is passed:
+
+```
+> node --experimental-strip-types host\bin\ntoflame.ts record root@127.0.0.1 --port 2301 `
+    -i <key file> --ssh-option MACs=hmac-sha2-256-etm@openssh.com -p <pid> -d 5 -o spin.nfl
+```
+
+This was run once and worked (`evidence/host-tests/2026-11-30-windows-native-record.md`).
+`--experimental-strip-types` is needed only for Node older than 22.18. The routine path is
+WSL, where the key, the SDP and the guest already are, and where `make test` runs.
 
 ## 6. Accuracy and demo (W7 to W9)
 
-Accuracy runs follow `docs/design.md` section 6.1; outputs go to
-`evidence/accuracy/<n>cpu/`. The demo:
-
 ```
-$ scripts/fetch-sources.sh
-$ make qnx-sqlite
-$ ssh root@QNX 'cat > /tmp/speedtest1 && chmod 755 /tmp/speedtest1' < build/qnx/speedtest1
-# /tmp/speedtest1 --size 50 /tmp/st1.db &
-$ host/bin/ntoflame.ts record root@QNX -p <pid> -d 20 --mode wall -o evidence/raw/st1-wall.nfl
-$ host/bin/ntoflame.ts symbolize evidence/raw/st1-wall.nfl --bin build/qnx -o evidence/demo/st1-wall.sym.json
-$ host/bin/ntoflame.ts svg evidence/demo/st1-wall.sym.json
-$ host/bin/ntoflame.ts view evidence/demo/st1-wall.sym.json --no-open
+$ scripts/qnx-accuracy.sh evidence/accuracy/2cpu 20
+$ scripts/qnx-demo.sh
 ```
 
-Expect: a flame graph with the SQLite VDBE and B-tree code on the CPU side and a
-`[REPLY: waiting on <filesystem server>]` leaf under `unixSync`. Publish shares only,
-never timings.
+Expect: `evidence/accuracy/2cpu/summary.md` with a PASS on every row, and
+`evidence/demo/st1-wall.svg` with `[REPLY: waiting on devb-eide]` leaves, one of them
+under `unixSync;fsync`. At 1 vCPU the output folder is `evidence/accuracy/1cpu`. Raw
+`.nfl` recordings go to `evidence/raw/` (gitignored). Publish shares only.
+
+## 7. The final measurement run, on a quiet machine
+
+Every number committed on 2026-11-30 was taken while four other QNX guests were building
+and testing on the same PC, so each is labeled a development number. Before quoting
+numbers in the submission, run this once with nothing else running: no other guests
+(`qnx-guest.sh status` shows only ntoflame), no builds, browser closed, on mains power.
+
+```
+$ source ~/qnx800/qnxsdp-env.sh && cd ~/qnx/ntoflame && git pull && make test && make qnx qnx-unwind qnx-sqlite
+
+$ ~/bin/qnx-guest.sh stop ntoflame; ~/bin/qnx-guest.sh build ntoflame --data-size=400 --cpu=2 && ~/bin/qnx-guest.sh start ntoflame 2301
+$ ssh-keygen -R '[127.0.0.1]:2301'; ssh-keyscan -p 2301 127.0.0.1 >> ~/.ssh/known_hosts
+$ scripts/qnx-probes.sh && scripts/qnx-accuracy.sh evidence/accuracy/2cpu 20 && scripts/qnx-demo.sh
+
+$ ~/bin/qnx-guest.sh stop ntoflame; ~/bin/qnx-guest.sh build ntoflame --data-size=400 --cpu=1 && ~/bin/qnx-guest.sh start ntoflame 2301
+$ ssh-keygen -R '[127.0.0.1]:2301'; ssh-keyscan -p 2301 127.0.0.1 >> ~/.ssh/known_hosts
+$ scripts/qnx-probes.sh && scripts/qnx-accuracy.sh evidence/accuracy/1cpu 20
+
+$ ~/bin/qnx-guest.sh stop ntoflame
+$ git status --short evidence
+```
+
+It takes about ten minutes. Then:
+
+- Read both `summary.md` files. Every row should say PASS. Each file records the commit
+  and the date it was produced from.
+- Copy the refreshed flame graphs to `media/` if they are to replace the ones there
+  (`evidence/demo/st1-wall.svg` is `media/sqlite-qnx-wall.svg`, and so on).
+- Update the numbers quoted in `README.md`, `docs/submission-form.md` and
+  `docs/voiceover-script.md` to the new files, remove the words "development run" from
+  `evidence/probes/NOTES.md`, and commit.
+
+## 8. Terminal clips for the video (W10)
+
+```
+$ sudo apt install asciinema
+$ video/clips/make-clips.sh
+```
+
+Expect: six `.cast` files and six `.txt` transcripts in `video/clips/`. Nothing in them is
+staged: each command runs against the guest while it is recorded. The script needs a
+2-vCPU guest on which `scripts/qnx-probes.sh` has run once (it leaves the test programs in
+`/data/nf`). Replay one with `asciinema play video/clips/01-record-sqlite.cast`.
+
+## 9. Things that went wrong here, and the fix
+
+| Symptom | Cause and fix |
+|---|---|
+| `ssh` asks about a changed host key after a rebuild | A new image has a new key. Run the `ssh-keygen -R` and `ssh-keyscan` line in section 3. |
+| `ssh qnxuser@...` with root's key is refused | The image installs the key for root only. Use `su - qnxuser -c '...'` from a root session, as `scripts/qnx-probes.sh` does for P11. |
+| A shell function named `stop` is a syntax error on the guest | `stop` is an alias in QNX's `sh`. Pick another name. |
+| A script on the guest reports exit status 126 for a missing command | QNX's `sh` uses 126 where others use 127. |
+| An `ssh host 'cmd &'` never returns | The background process still holds the session's output. Use `ssh -n host '(cmd >/dev/null 2>&1 &)'`. |
+| Windows `ssh.exe`: "Corrupted MAC on input" | Pass `-o MACs=hmac-sha2-256-etm@openssh.com` (section 5). |
+| "No space left" under `/tmp` on the guest | `/tmp` lives on `/data`. Build the image with `--data-size=400`. |
