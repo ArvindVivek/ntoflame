@@ -4,3 +4,6 @@
 * text=auto eol=lf
 *.o binary
 *.nfl binary
+*.mp4 binary
+*.png binary
+*.mp3 binary
