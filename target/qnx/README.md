@@ -55,13 +55,15 @@ Defaults: 499 samples per second for 10 s, written to `/tmp/ntoflame.nfl`, wall 
 `--hold auto`. `-d 0` records until Ctrl-C or the target exits; `-o -` writes to a pipe.
 One line of run stats goes to stderr at the end.
 
-- The agent raises itself one priority level above the target's highest thread, so a target
-  that never blocks cannot keep it off the CPU. `--priority N` picks the level; `--priority
-  0` leaves it alone.
-- Because the agent runs above the target, the thread it pushes off a CPU at a tick shows
-  as READY. In `--mode cpu` a READY thread that used CPU time since the last sample, and
-  last ran on the CPU the agent is on, is recorded as RUNNING. On one CPU that is the only
-  way a target thread is ever seen: the agent is always the running thread there.
+- On a one-CPU system the agent raises itself one priority level above the target's highest
+  thread, so a target that never blocks cannot keep it off the CPU. With more CPUs it
+  leaves its priority alone and runs on a free one. `--priority N` picks a level.
+- The thread the agent pushes off a CPU at a tick shows as READY. A READY thread that used
+  CPU time since the last sample, and last ran on the CPU the agent is on, is recorded as
+  RUNNING: always in `--mode cpu`, and in wall mode on one CPU or when the priority was
+  raised. On one CPU that is the only way a target thread is ever seen running. The limit:
+  a thread that ran in the last tick and was already waiting for the CPU when the agent
+  woke is counted as running too.
 
 - Run as root or as the target's user. Holding threads needs the `PROCMGR_AID_XPROCESS_DEBUG`
   ability; reading the target's memory needs `PROCMGR_AID_XPROCESS_MEM_READ`.

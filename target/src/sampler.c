@@ -343,7 +343,7 @@ static int one_tick(run *r) {
         if (rc == NFL_B_END) return -1;
         if (rc == NFL_B_GONE) return NFL_EXIT_GONE;
         if (rc != NFL_B_OK) return NFL_EXIT_ERROR;
-        if (r->cfg->count_preempted && r->cfg->mode == NFL_MODE_CPU) {
+        if (r->cfg->count_preempted) {
             /* The thread this sampler pushed off its CPU shows as READY, its
              * CPU time has moved since the last tick, and it last ran on the
              * CPU the sampler is on. It was running: record it so. A thread

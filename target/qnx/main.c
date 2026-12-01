@@ -143,9 +143,10 @@ static void usage(FILE *fp)
             "                read again); always: the same; never: no pauses\n"
             "  --tid TID ... sample only these threads\n"
             "  --seed N      seed for the tick jitter, to replay a run's tick timing\n"
-            "  --priority N  run the agent at this priority; by default one above the\n"
-            "                target's highest thread, so a busy target cannot keep the\n"
-            "                agent off the CPU; 0 leaves the priority alone\n");
+            "  --priority N  run the agent at this priority. On a one-CPU system the\n"
+            "                default is one above the target's highest thread, so a busy\n"
+            "                target cannot keep the agent off the CPU; with more CPUs\n"
+            "                the default, and 0, leave the priority alone\n");
 }
 
 static int parse_u32(const char *s, uint32_t lo, uint32_t hi, uint32_t *out)
@@ -188,16 +189,17 @@ static const char *end_reason(int why, double secs, char *buf, size_t len)
  * agent off its CPU until the time slice ends: on the one-CPU QNX 8.0 guest
  * the agent got 37 of 996 ticks against a spinning thread, and those ticks
  * fall on slice boundaries, not at random. want < 0 means one above the
- * target's highest thread; the priority is only ever raised. */
+ * target's highest thread; the priority is only ever raised. Returns 1 if it
+ * was raised. */
 #define PRIO_AUTO (-1)
 #define PRIO_MAX 255
 
-static void raise_priority(const nfl_backend *be, int want)
+static int raise_priority(const nfl_backend *be, int want)
 {
     struct sched_param sp;
     int policy = SCHED_RR;
     if (want == 0 || pthread_getschedparam(pthread_self(), &policy, &sp) != 0) {
-        return;
+        return 0;
     }
     if (want < 0) {
         nfl_thread_status ts;
@@ -215,7 +217,7 @@ static void raise_priority(const nfl_backend *be, int want)
         want = top < PRIO_MAX ? top + 1 : PRIO_MAX;
     }
     if (want <= sp.sched_priority) {
-        return;
+        return 0;
     }
     int had = sp.sched_priority;
     sp.sched_priority = want;
@@ -225,7 +227,9 @@ static void raise_priority(const nfl_backend *be, int want)
                 "ntoflame-agent: could not raise the agent's priority from %d to %d (%s); a target "
                 "that never blocks may make it miss ticks.\n",
                 had, want, strerror(err));
+        return 0;
     }
+    return 1;
 }
 
 int main(int argc, char **argv)
@@ -369,7 +373,15 @@ int main(int argc, char **argv)
         return EXIT_ATTACH;
     }
 
-    raise_priority(&be, prio);
+    /* By default only where it is needed. With a second CPU the agent finds
+     * one that is free, and running above the target there makes wall mode
+     * show the target as preempted (READY) by the agent itself: on the
+     * two-CPU guest SQLite's READY share went from 21% to 38%. */
+    uint32_t ncpu = _syspage_ptr->num_cpu; /* inferred: member not listed on the _syspage_ptr page */
+    if (prio == PRIO_AUTO && ncpu > 1) {
+        prio = 0;
+    }
+    int raised = raise_priority(&be, prio);
 
     struct sigaction sa;
     memset(&sa, 0, sizeof sa);
@@ -392,12 +404,13 @@ int main(int argc, char **argv)
     cfg.duration_ns = (uint64_t)secs * 1000000000u;
     cfg.start_realtime_ns = realtime_ns();
     cfg.seed = have_seed ? seed : (uint32_t)(cfg.start_realtime_ns ^ (cfg.start_realtime_ns >> 32) ^ pid);
-    cfg.ncpu = _syspage_ptr->num_cpu; /* inferred: member not listed on the _syspage_ptr page */
-    /* The agent runs above the target, so the thread it pushes off a CPU at a
-     * tick shows as READY, not RUNNING. Measured on the QNX 8.0 guest without
-     * this: 0 CPU-mode samples in 20 s on one CPU (the agent is always the
-     * running thread there), and 1,537 of 9,980 ticks on two. */
-    cfg.count_preempted = cfg.mode == NFL_MODE_CPU;
+    cfg.ncpu = ncpu;
+    /* The thread the agent pushes off a CPU at a tick shows as READY, not
+     * RUNNING. Measured on the QNX 8.0 guest without this: 0 CPU-mode samples
+     * in 20 s on one CPU (the agent is always the running thread there), and
+     * 1,537 of 9,980 ticks on two with the agent above the target. In wall
+     * mode it is applied only where the agent is sure to preempt. */
+    cfg.count_preempted = cfg.mode == NFL_MODE_CPU || ncpu == 1 || raised;
     cfg.readonly = readonly;
     cfg.tids = ntids > 0 ? tids : NULL;
     cfg.ntids = ntids;
