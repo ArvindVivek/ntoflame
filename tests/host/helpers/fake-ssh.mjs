@@ -41,6 +41,18 @@ if (command.startsWith("'sha256sum'")) {
     process.exit(0);
   }
 }
+// FAKE_SSH_NO_OPENSSL=1: no openssl either. FAKE_SSH_OPENSSL_SHA256=<hex>: openssl's
+// answer in its `dgst -r` form ("<hex> *<file>"), as on the default QNX 8.0 image.
+if (command.startsWith("'openssl'")) {
+  if (process.env.FAKE_SSH_NO_OPENSSL) {
+    process.stderr.write("sh: openssl: not found\n");
+    process.exit(127);
+  }
+  if (process.env.FAKE_SSH_OPENSSL_SHA256) {
+    process.stdout.write(`${process.env.FAKE_SSH_OPENSSL_SHA256} *file\n`);
+    process.exit(0);
+  }
+}
 
 const res = spawnSync("sh", ["-c", command], { stdio: "inherit" });
 process.exit(res.status ?? 1);

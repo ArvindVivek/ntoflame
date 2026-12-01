@@ -158,25 +158,35 @@ async function privateDir(r: Remote, base: string): Promise<string> {
 }
 
 // Checks the pushed agent against the local file before it runs. A different hash
-// throws AGENT_MISMATCH. Returns a note when the target has no sha256sum: the check
-// is skipped then, and the fresh push into a private directory is the only guard.
+// throws AGENT_MISMATCH. The default QNX 8.0 image from mkqnximage has no sha256sum
+// but does ship openssl (seen on the guest, 2026-11-30), so `openssl dgst -sha256 -r`
+// is tried second; both print the hex digest first. Returns a note when the target
+// has neither: the check is skipped then, and the fresh push into a private
+// directory is the only guard.
 async function verifyAgent(r: Remote, local: string, remote: string): Promise<string> {
   const want = createHash("sha256").update(await readFile(local)).digest("hex");
-  const res = await r.run(["sha256sum", remote]);
-  // 127 is the shell's "command not found".
-  if (res.code === 127) return "Note: the target has no sha256sum, so the copied agent was not verified.\n";
-  if (res.code !== 0) {
-    throw new RemoteError("SSH_FAILED", `Could not hash ${remote} on the target (exit ${res.code}).`, res.stderr);
+  const tools = [
+    ["sha256sum", remote],
+    ["openssl", "dgst", "-sha256", "-r", remote],
+  ];
+  for (const argv of tools) {
+    const res = await r.run(argv);
+    // 127 is the shell's "command not found": try the next tool.
+    if (res.code === 127) continue;
+    if (res.code !== 0) {
+      throw new RemoteError("SSH_FAILED", `Could not hash ${remote} on the target (exit ${res.code}).`, res.stderr);
+    }
+    const got = new TextDecoder().decode(res.stdout).trim().split(/\s+/)[0]?.toLowerCase() ?? "";
+    if (got !== want) {
+      throw new RemoteError(
+        "AGENT_MISMATCH",
+        `The agent on the target does not match ${local} (sha256 ${got || "missing"}, expected ${want}), so it was not run.`,
+        "",
+      );
+    }
+    return "";
   }
-  const got = new TextDecoder().decode(res.stdout).trim().split(/\s+/)[0]?.toLowerCase() ?? "";
-  if (got !== want) {
-    throw new RemoteError(
-      "AGENT_MISMATCH",
-      `The agent on the target does not match ${local} (sha256 ${got || "missing"}, expected ${want}), so it was not run.`,
-      "",
-    );
-  }
-  return "";
+  return "Note: the target has no sha256sum and no openssl, so the copied agent was not verified.\n";
 }
 
 // Returns what the agent printed to stderr (its one-line run summary).

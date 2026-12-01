@@ -1,6 +1,7 @@
 // Tests the ssh wrapper against a fake ssh that runs the remote command in a local shell.
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -241,21 +242,67 @@ test("record: a pushed agent whose sha256 differs from the local file is never r
   assert.deepEqual(readdirSync(base), []);
 });
 
-test("record: a target without sha256sum still records, with a note that the check was skipped", async () => {
+test("record: a target with neither sha256sum nor openssl still records, with a note that the check was skipped", async () => {
   const base = trickyDir("record-nosha");
   const localDir = trickyDir("record-nosha-local");
   const agentLocal = join(localDir, "ntoflame-agent");
   writeFileSync(agentLocal, FAKE_AGENT);
   const out = join(localDir, "o.nfl");
   process.env.FAKE_SSH_NO_SHA256 = "1";
+  process.env.FAKE_SSH_NO_OPENSSL = "1";
   let summary = "";
   try {
     summary = await record(remote(), { agentLocal, pid: 6, out, agentArgs: [], tmpBase: base });
   } finally {
     delete process.env.FAKE_SSH_NO_SHA256;
+    delete process.env.FAKE_SSH_NO_OPENSSL;
   }
-  assert.match(summary, /^Note: the target has no sha256sum, so the copied agent was not verified\.\n/);
+  assert.match(summary, /^Note: the target has no sha256sum and no openssl, so the copied agent was not verified\.\n/);
   assert.equal(readFileSync(out, "utf8"), "NFL-FAKE pid=6\n");
+});
+
+// The default QNX 8.0 mkqnximage image: no sha256sum, but openssl is there.
+test("record: without sha256sum the agent is verified with openssl, and no note is printed", async () => {
+  const base = trickyDir("record-openssl");
+  const localDir = trickyDir("record-openssl-local");
+  const agentLocal = join(localDir, "ntoflame-agent");
+  writeFileSync(agentLocal, FAKE_AGENT);
+  const out = join(localDir, "o.nfl");
+  process.env.FAKE_SSH_NO_SHA256 = "1";
+  process.env.FAKE_SSH_OPENSSL_SHA256 = createHash("sha256").update(FAKE_AGENT).digest("hex");
+  let summary = "";
+  try {
+    summary = await record(remote(), { agentLocal, pid: 7, out, agentArgs: [], tmpBase: base });
+  } finally {
+    delete process.env.FAKE_SSH_NO_SHA256;
+    delete process.env.FAKE_SSH_OPENSSL_SHA256;
+  }
+  assert.doesNotMatch(summary, /not verified/);
+  assert.equal(readFileSync(out, "utf8"), "NFL-FAKE pid=7\n");
+  const cmds = calls().map((c) => c.at(-1)!);
+  assert.ok(cmds.some((c) => /^'openssl' 'dgst' '-sha256' '-r' /.test(c)), "openssl was asked for the hash");
+});
+
+test("record: an openssl hash that differs from the local file stops the run", async () => {
+  const base = trickyDir("record-openssl-bad");
+  const localDir = trickyDir("record-openssl-bad-local");
+  const agentLocal = join(localDir, "ntoflame-agent");
+  writeFileSync(agentLocal, FAKE_AGENT);
+  const out = join(localDir, "o.nfl");
+  process.env.FAKE_SSH_NO_SHA256 = "1";
+  process.env.FAKE_SSH_OPENSSL_SHA256 = "1".repeat(64);
+  try {
+    await assert.rejects(
+      record(remote(), { agentLocal, pid: 8, out, agentArgs: [], tmpBase: base }),
+      (e: unknown) => e instanceof RemoteError && e.code === "AGENT_MISMATCH",
+    );
+  } finally {
+    delete process.env.FAKE_SSH_NO_SHA256;
+    delete process.env.FAKE_SSH_OPENSSL_SHA256;
+  }
+  const cmds = calls().map((c) => c.at(-1)!);
+  assert.ok(!cmds.some((c) => c.includes("'-p' '8'")), "the agent was not started");
+  assert.equal(existsSync(out), false);
 });
 
 test("record: an agent already on the target that differs is replaced before it runs", async () => {
