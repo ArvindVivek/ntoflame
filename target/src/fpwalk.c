@@ -40,12 +40,20 @@ static uint64_t view_u64(const nfl_stack_view *v, uint64_t addr) {
     return x;
 }
 
+/* True when the frame record at last (the last one accepted) is close enough
+ * to the top of the thread's stack to be the thread's entry frame. */
+static int at_root(const nfl_stack_view *v, uint64_t last) {
+    return v != NULL && v->top != 0 && last != 0 && last < v->top &&
+           v->top - last <= NFL_ROOT_SLACK;
+}
+
 unsigned nfl_fpwalk(const nfl_stack_view *stack, const nfl_exec_map *exec, uint64_t ip,
                     uint64_t sp, uint64_t fp, int bridge, uint64_t *frames, unsigned max,
                     uint8_t *flags) {
     unsigned n = 0;
     uint8_t f = 0;
     int dedup = 0; /* the next chain return address may repeat the bridged frame */
+    uint64_t last = 0; /* address of the last frame record accepted */
     if (frames == NULL || max == 0) return 0;
     frames[n++] = ip;
 
@@ -60,22 +68,27 @@ unsigned nfl_fpwalk(const nfl_stack_view *stack, const nfl_exec_map *exec, uint6
 
     while (fp != 0) {
         uint64_t ret, next;
-        if (n >= max || (fp & 7u) != 0 || fp < sp || !in_view(stack, fp, 16)) {
+        if (n >= max) {
             f |= NFL_SF_TRUNCATED;
+            break;
+        }
+        if ((fp & 7u) != 0 || fp < sp || !in_view(stack, fp, 16)) {
+            if (!at_root(stack, last)) f |= NFL_SF_TRUNCATED;
             break;
         }
         ret = view_u64(stack, fp + 8);
         next = view_u64(stack, fp);
         if (!nfl_exec_contains(exec, ret)) {
-            f |= NFL_SF_TRUNCATED;
+            if (!at_root(stack, last)) f |= NFL_SF_TRUNCATED;
             break;
         }
         /* Only the first chain frame can duplicate the bridge: deeper repeats
          * are real (recursion returns to the same call site many times). */
         if (!(dedup && ret == frames[1])) frames[n++] = ret;
         dedup = 0;
+        last = fp;
         if (next != 0 && next <= fp) {
-            f |= NFL_SF_TRUNCATED;
+            if (!at_root(stack, last)) f |= NFL_SF_TRUNCATED;
             break;
         }
         fp = next;

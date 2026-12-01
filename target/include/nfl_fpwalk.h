@@ -23,12 +23,21 @@ typedef struct nfl_exec_map {
     size_t n;
 } nfl_exec_map;
 
-/* Bytes [base, base + len) of the target's stack, copied from sp upward. */
+/* Bytes [base, base + len) of the target's stack, copied from sp upward.
+ * top is the address just past the thread's whole stack (stkbase + stksize),
+ * or 0 when it is not known. */
 typedef struct nfl_stack_view {
     const uint8_t *data;
     uint64_t base;
     size_t len;
+    uint64_t top;
 } nfl_stack_view;
+
+/* A chain that goes bad this close to the top of the stack has reached the
+ * thread's entry frame. Measured on QNX 8.0 (2026-11-30): the frame of a
+ * pthread start routine sits 1,952 bytes below the top, and the fp saved in it
+ * is not 0 because libc's thread entry is built without frame pointers. */
+#define NFL_ROOT_SLACK 4096u
 
 int nfl_exec_contains(const nfl_exec_map *x, uint64_t addr); /* binary search */
 
@@ -39,8 +48,10 @@ int nfl_exec_contains(const nfl_exec_map *x, uint64_t addr); /* binary search */
  * require fp 8-byte aligned, fp >= sp, [fp, fp + 16) inside the view, the
  * return address executable, and the next fp strictly greater than this fp.
  * Any failed check, or reaching max frames with a chain left, stops the walk
- * and sets NFL_SF_TRUNCATED. A return address equal to the bridged frame 1
- * is not written twice. Returns the frame count (>= 1, <= max) and ORs the
+ * and sets NFL_SF_TRUNCATED, with one exception: when the last frame accepted
+ * lies within NFL_ROOT_SLACK bytes of stack->top, a bad saved fp or return
+ * address after it is the end of the chain (the thread's entry frame), not a
+ * cut. A return address equal to the bridged frame 1 is not written twice. Returns the frame count (>= 1, <= max) and ORs the
  * NFL_SF_* bits into *flags. max must be >= 1. */
 unsigned nfl_fpwalk(const nfl_stack_view *stack, const nfl_exec_map *exec, uint64_t ip,
                     uint64_t sp, uint64_t fp, int bridge, uint64_t *frames, unsigned max,

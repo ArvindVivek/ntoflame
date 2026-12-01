@@ -212,6 +212,7 @@ static void stacks_walk_to_truth(void) {
                     v.data = stack;
                     v.base = regs.sp;
                     v.len = got > 0 ? (size_t)got : 0;
+                    v.top = ts.stkbase + ts.stksize;
                     n = nfl_fpwalk(&v, &ex, regs.ip, regs.sp, regs.fp, bridge, f, NFL_MAX_FRAMES, &fl);
                     CHECK_EQ(n, 1u + p->nret - skip);
                     CHECK_EQ(f[0], p->ip);

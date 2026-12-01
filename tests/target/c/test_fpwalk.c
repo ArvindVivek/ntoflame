@@ -25,6 +25,7 @@ static nfl_stack_view view(size_t len) {
     v.data = stk;
     v.base = BASE;
     v.len = len;
+    v.top = 0; /* stack top unknown: every bad chain end is a cut */
     return v;
 }
 
@@ -280,6 +281,36 @@ static void flags_are_ored(void) {
     CHECK_EQ(fl, NFL_SF_HELD | NFL_SF_BRIDGED | NFL_SF_TRUNCATED);
 }
 
+/* A pthread's entry frame on QNX: the fp saved in it is whatever libc's thread
+ * entry left in rbp. Near the top of the stack that ends the chain cleanly;
+ * the same bad fp deep in the stack is still a cut. */
+static void thread_entry_near_top(void) {
+    nfl_stack_view v = view(0x100);
+    uint64_t f[8];
+    uint8_t fl = 0;
+    reset();
+    rec(BASE + 0x40, BASE + 0x80, RA);
+    rec(BASE + 0x80, 0x1234567, RB); /* garbage fp, outside the view */
+    v.top = BASE + 0x100 + 0x700;    /* entry frame 0x780 below the top */
+    CHECK_EQ(nfl_fpwalk(&v, &exec, IP, BASE, BASE + 0x40, 1, f, 8, &fl), 3);
+    CHECK_EQ(f[2], RB);
+    CHECK_EQ(fl, 0);
+    rec(BASE + 0x80, BASE + 0x40, RB); /* garbage fp that points backwards */
+    CHECK_EQ(nfl_fpwalk(&v, &exec, IP, BASE, BASE + 0x40, 1, f, 8, &fl), 3);
+    CHECK_EQ(fl, 0);
+    rec(BASE + 0x80, BASE + 0xc0, RB); /* garbage fp to a frame with no return address */
+    rec(BASE + 0xc0, 0, NOEXEC);
+    CHECK_EQ(nfl_fpwalk(&v, &exec, IP, BASE, BASE + 0x40, 1, f, 8, &fl), 3);
+    CHECK_EQ(fl, 0);
+    v.top = BASE + 0x100 + 2u * NFL_ROOT_SLACK; /* same chain, far from the top */
+    CHECK_EQ(nfl_fpwalk(&v, &exec, IP, BASE, BASE + 0x40, 1, f, 8, &fl), 3);
+    CHECK_EQ(fl, NFL_SF_TRUNCATED);
+    fl = 0;
+    v.top = BASE + 0x100 + 0x700; /* near the top, but no frame was accepted */
+    CHECK_EQ(nfl_fpwalk(&v, &exec, IP, BASE, 0x1234567, 1, f, 8, &fl), 1);
+    CHECK_EQ(fl, NFL_SF_TRUNCATED);
+}
+
 const t_case t_fpwalk[] = {
     {"fpwalk: exec range lookup", exec_lookup},
     {"fpwalk: good chain", good_chain},
@@ -294,5 +325,6 @@ const t_case t_fpwalk[] = {
     {"fpwalk: bridged frame not written twice", bridge_no_duplicate},
     {"fpwalk: bridge rejected when not a return address", bridge_rejected},
     {"fpwalk: flags are ORed in", flags_are_ored},
+    {"fpwalk: a bad chain end near the stack top is the thread entry", thread_entry_near_top},
     {NULL, NULL},
 };

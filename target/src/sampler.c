@@ -244,6 +244,7 @@ static int read_and_walk(run *r, const nfl_thread_status *ts, uint64_t *frames, 
         v.data = r->stack;
         v.base = regs.sp;
         v.len = (size_t)got <= window ? (size_t)got : window;
+        v.top = (ts->stkbase != 0 && ts->stksize != 0) ? ts->stkbase + ts->stksize : 0;
         *n = (uint16_t)nfl_fpwalk(&v, &r->exec, regs.ip, regs.sp, regs.fp, r->cfg->bridge, frames,
                                   NFL_MAX_FRAMES, flags);
         *complete = 1;
