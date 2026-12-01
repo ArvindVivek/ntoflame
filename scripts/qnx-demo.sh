@@ -20,6 +20,8 @@
 # benchmark computes as well as reads; with SQLite's small default cache it
 # spends nearly all its time fetching pages from the disk driver).
 set -u
+# stop speedtest1 and wait until the kernel has let go of its file (copying over a running binary fails with Resource busy)
+KILL1='slay -f speedtest1 >/dev/null 2>&1; w=0; while pidin -F %N | grep -q speedtest1 && [ $w -lt 40 ]; do sleep 0.25; w=$((w+1)); done'
 
 out="${1:-evidence/demo}"; secs="${2:-20}"
 host="${NTOFLAME_HOST:-root@127.0.0.1}"
@@ -38,7 +40,7 @@ raw=evidence/raw/demo
 mkdir -p "$out" "$raw"
 
 "${SSH[@]}" "mkdir -p $rdir" || { echo "cannot reach $host on port $port" >&2; exit 1; }
-"${SSH[@]}" "slay -f speedtest1 >/dev/null 2>&1; cat > $rdir/speedtest1 && chmod 755 $rdir/speedtest1" < build/qnx/speedtest1 || exit 1
+"${SSH[@]}" "$KILL1; cat > $rdir/speedtest1 && chmod 755 $rdir/speedtest1" < build/qnx/speedtest1 || exit 1
 ncpu=$("${SSH[@]}" "pidin info" | grep -c '^Processor')
 {
   echo "guest: $("${SSH[@]}" uname -a)"
@@ -53,13 +55,13 @@ ncpu=$("${SSH[@]}" "pidin info" | grep -c '^Processor')
 # one MODE: a fresh speedtest1 run, recorded from 2 s after its start.
 one() {
   local mode="$1" name="st1-$1"
-  "${SSH[@]}" "slay -f speedtest1 >/dev/null 2>&1; cd $rdir && rm -f st1.db st1.db-journal && (./speedtest1 --size $size $args $rdir/st1.db > /dev/null 2>&1 &); sleep 2; pidin -F '%a %N' | grep speedtest1 | head -1" > "$raw/$name.pid"
+  "${SSH[@]}" "$KILL1; cd $rdir && rm -f st1.db st1.db-journal && (./speedtest1 --size $size $args $rdir/st1.db > /dev/null 2>&1 &); sleep 2; pidin -F '%a %N' | grep speedtest1 | head -1" > "$raw/$name.pid"
   local pid; pid=$(awk '{print $1}' "$raw/$name.pid")
   [ -n "$pid" ] || { echo "$name: speedtest1 did not start" >&2; return 1; }
   "${NF[@]}" record "$host" --port "$port" -i "$key" -p "$pid" -d "$secs" --mode "$mode" \
       -o "$raw/$name.nfl" 2> "$out/$name.agent.txt" || { cat "$out/$name.agent.txt" >&2; return 1; }
   grep -q "the target exited" "$out/$name.agent.txt" && echo "$name: speedtest1 ended before the recording did; raise ST1_SIZE" >&2
-  "${SSH[@]}" "slay -f speedtest1 >/dev/null 2>&1; rm -f $rdir/st1.db $rdir/st1.db-journal"
+  "${SSH[@]}" "$KILL1; rm -f $rdir/st1.db $rdir/st1.db-journal"
   "${NF[@]}" symbolize "$raw/$name.nfl" --bin build/qnx -o "$raw/$name.sym.json" 2>/dev/null
   "${NF[@]}" report "$raw/$name.sym.json" --top 15 > "$out/$name.report.txt"
   "${NF[@]}" report "$raw/$name.sym.json" --json > "$out/$name.report.json"

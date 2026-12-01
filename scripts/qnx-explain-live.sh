@@ -27,6 +27,8 @@
 # 100); EXPLAIN_SECS (default 20); ST1_BEFORE (options of the first run,
 # default none: SQLite's own defaults).
 set -u
+# stop speedtest1 and wait until the kernel has let go of its file (copying over a running binary fails with Resource busy)
+KILL1='slay -f speedtest1 >/dev/null 2>&1; w=0; while pidin -F %N | grep -q speedtest1 && [ $w -lt 40 ]; do sleep 0.25; w=$((w+1)); done'
 cmd="${1:-}"
 host="${NTOFLAME_HOST:-root@127.0.0.1}"; port="${NTOFLAME_PORT:-2301}"
 key="${NTOFLAME_KEY:-$HOME/.ssh/id_ed25519}"; rdir="${NTOFLAME_RDIR:-/data/nf}"
@@ -42,13 +44,13 @@ NF=(node --disable-warning=ExperimentalWarning host/bin/ntoflame.ts)
 rec() {
   local name="$1" args="$2" pid
   [ -x build/qnx/speedtest1 ] || { echo "run 'make qnx qnx-sqlite' first" >&2; return 1; }
-  "${SSH[@]}" "mkdir -p $rdir; slay -f speedtest1 >/dev/null 2>&1; cat > $rdir/speedtest1 && chmod 755 $rdir/speedtest1" < build/qnx/speedtest1 || return 1
+  "${SSH[@]}" "mkdir -p $rdir; $KILL1; cat > $rdir/speedtest1 && chmod 755 $rdir/speedtest1" < build/qnx/speedtest1 || return 1
   pid=$("${SSH[@]}" "cd $rdir && rm -f st1.db st1.db-journal && (./speedtest1 --size $size $args $rdir/st1.db > /dev/null 2>&1 &); sleep 2; pidin -F '%a %N' | grep speedtest1 | head -1" | awk '{print $1}')
   [ -n "$pid" ] || { echo "$name: speedtest1 did not start" >&2; return 1; }
   "${NF[@]}" record "$host" --port "$port" -i "$key" -p "$pid" -d "$secs" --mode wall \
     -o "$raw/$name.nfl" 2> "$out/$name.agent.txt" || { cat "$out/$name.agent.txt" >&2; return 1; }
   grep -q "the target exited" "$out/$name.agent.txt" && echo "$name: speedtest1 ended before the recording did; raise ST1_SIZE" >&2
-  "${SSH[@]}" "slay -f speedtest1 >/dev/null 2>&1; rm -f $rdir/st1.db $rdir/st1.db-journal"
+  "${SSH[@]}" "$KILL1; rm -f $rdir/st1.db $rdir/st1.db-journal"
   "${NF[@]}" symbolize "$raw/$name.nfl" --bin build/qnx -o "$out/$name.sym.json" 2>/dev/null || return 1
   "${NF[@]}" report "$out/$name.sym.json" --top 15 > "$out/$name.report.txt"
   echo "speedtest1 --size $size $args" > "$out/$name.command.txt"
