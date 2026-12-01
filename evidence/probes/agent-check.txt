@@ -1,0 +1,21 @@
+guest: QNX ntoflame 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+date: 2026-12-01T06:04:54Z
+command: node scripts/qnx-verify-check.ts
+
+local agent: build/qnx/ntoflame-agent, sha256 aac423f9a3e9a0074503200eced85c9bd073eb167260bad6702af57ce0c28abf
+target has sha256sum: no
+target has openssl: /system/bin/openssl
+target has cksum: /system/bin/cksum
+target has cat: /proc/boot/cat
+
+copy on the target as uploaded:
+  asked for sha256sum -> accepted, checked with readback
+  asked for openssl   -> accepted, checked with openssl
+  asked for readback  -> accepted, checked with readback
+
+copy on the target with one line added after the upload:
+  asked for sha256sum -> refused (AGENT_MISMATCH): The agent on the target does not match build/qnx/ntoflame-agent (sha256 c2aee22d4764..., expected aac423f9a3e9...), so it was not run.
+  asked for openssl   -> refused (AGENT_MISMATCH): The agent on the target does not match build/qnx/ntoflame-agent (sha256 c2aee22d4764..., expected aac423f9a3e9...), so it was not run.
+  asked for readback  -> refused (AGENT_MISMATCH): The agent on the target does not match build/qnx/ntoflame-agent (sha256 c2aee22d4764..., expected aac423f9a3e9...), so it was not run.
+
+RESULT PASS every unchanged copy accepted, every changed copy refused

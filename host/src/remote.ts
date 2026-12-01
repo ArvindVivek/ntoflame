@@ -167,16 +167,26 @@ async function privateDir(r: Remote, base: string): Promise<string> {
 // Checks the pushed agent against the local file before it runs. A different hash
 // throws AGENT_MISMATCH. The default QNX 8.0 image from mkqnximage has no sha256sum
 // but does ship openssl (seen on the guest, 2026-11-30), so `openssl dgst -sha256 -r`
-// is tried second; both print the hex digest first. Returns a note when the target
-// has neither: the check is skipped then, and the fresh push into a private
-// directory is the only guard.
-async function verifyAgent(r: Remote, local: string, remote: string): Promise<string> {
+// is tried second; both print the hex digest first. A target with neither is still
+// checked: the copy is read back with `cat` and hashed here. The check is never
+// skipped. Returns "" (kept as a string so a future note can ride along with the
+// agent's summary). NTOFLAME_VERIFY_WITH names the one method to use, for testing
+// each on a real target: sha256sum, openssl or readback.
+export type VerifyMethod = "sha256sum" | "openssl" | "readback";
+export async function verifyAgent(r: Remote, local: string, remote: string, only?: VerifyMethod): Promise<VerifyMethod> {
   const want = createHash("sha256").update(await readFile(local)).digest("hex");
-  const tools = [
-    ["sha256sum", remote],
-    ["openssl", "dgst", "-sha256", "-r", remote],
+  const mismatch = (got: string): RemoteError =>
+    new RemoteError(
+      "AGENT_MISMATCH",
+      `The agent on the target does not match ${local} (sha256 ${got || "missing"}, expected ${want}), so it was not run.`,
+      "",
+    );
+  const tools: [VerifyMethod, string[]][] = [
+    ["sha256sum", ["sha256sum", remote]],
+    ["openssl", ["openssl", "dgst", "-sha256", "-r", remote]],
   ];
-  for (const argv of tools) {
+  for (const [method, argv] of tools) {
+    if (only !== undefined && only !== method) continue;
     const res = await r.run(argv);
     // 127 is the shell's "command not found": try the next tool. QNX 8.0's sh
     // answers 126 instead, with "cannot execute - No such file or directory".
@@ -185,16 +195,17 @@ async function verifyAgent(r: Remote, local: string, remote: string): Promise<st
       throw new RemoteError("SSH_FAILED", `Could not hash ${remote} on the target (exit ${res.code}).`, res.stderr);
     }
     const got = new TextDecoder().decode(res.stdout).trim().split(/\s+/)[0]?.toLowerCase() ?? "";
-    if (got !== want) {
-      throw new RemoteError(
-        "AGENT_MISMATCH",
-        `The agent on the target does not match ${local} (sha256 ${got || "missing"}, expected ${want}), so it was not run.`,
-        "",
-      );
-    }
-    return "";
+    if (got !== want) throw mismatch(got);
+    return method;
   }
-  return "Note: the target has no sha256sum and no openssl, so the copied agent was not verified.\n";
+  // No hash tool on the target: read the copy back and hash it here.
+  const back = await r.run(["cat", remote]);
+  if (back.code !== 0) {
+    throw new RemoteError("SSH_FAILED", `Could not read ${remote} back from the target to check it (exit ${back.code}).`, back.stderr);
+  }
+  const got = createHash("sha256").update(back.stdout).digest("hex");
+  if (got !== want) throw mismatch(got);
+  return "readback";
 }
 
 // Returns what the agent printed to stderr (its one-line run summary).
@@ -206,7 +217,9 @@ export async function record(r: Remote, opts: RecordOptions): Promise<string> {
     // Always a fresh copy, even when one is already there: an agent left by an
     // older build, or swapped by another user of the target, is never run.
     await r.push(opts.agentLocal, agent, "700");
-    const note = await verifyAgent(r, opts.agentLocal, agent);
+    const only = process.env.NTOFLAME_VERIFY_WITH as VerifyMethod | undefined;
+    const how = await verifyAgent(r, opts.agentLocal, agent, only);
+    const note = process.env.NTOFLAME_VERIFY_SHOW ? `Agent verified on the target with ${how}.\n` : "";
     const res = await r.run([agent, "-p", String(opts.pid), "-o", remoteOut, ...opts.agentArgs]);
     if (res.code !== 0) {
       throw new RemoteError("SSH_FAILED", `The agent on the target failed (exit ${res.code}).`, res.stderr);

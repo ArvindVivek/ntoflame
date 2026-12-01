@@ -59,5 +59,13 @@ if (command.startsWith("'openssl'")) {
   }
 }
 
+// FAKE_SSH_CAT_EXTRA=<text>: the copy read back from the target has this text added,
+// standing in for a copy changed after the upload.
+if (command.startsWith("'cat' ") && !command.includes(">") && process.env.FAKE_SSH_CAT_EXTRA) {
+  const r0 = spawnSync("sh", ["-c", command], { stdio: ["inherit", "pipe", "inherit"] });
+  process.stdout.write(Buffer.concat([r0.stdout, Buffer.from(process.env.FAKE_SSH_CAT_EXTRA)]));
+  process.exit(r0.status ?? 1);
+}
+
 const res = spawnSync("sh", ["-c", command], { stdio: "inherit" });
 process.exit(res.status ?? 1);

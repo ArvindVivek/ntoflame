@@ -252,7 +252,7 @@ test("record: a pushed agent whose sha256 differs from the local file is never r
   assert.deepEqual(readdirSync(base), []);
 });
 
-test("record: a target with neither sha256sum nor openssl still records, with a note that the check was skipped", async () => {
+test("record: a target with neither sha256sum nor openssl is checked by reading the copy back", async () => {
   const base = trickyDir("record-nosha");
   const localDir = trickyDir("record-nosha-local");
   const agentLocal = join(localDir, "ntoflame-agent");
@@ -260,15 +260,42 @@ test("record: a target with neither sha256sum nor openssl still records, with a 
   const out = join(localDir, "o.nfl");
   process.env.FAKE_SSH_NO_SHA256 = "1";
   process.env.FAKE_SSH_NO_OPENSSL = "1";
+  process.env.NTOFLAME_VERIFY_SHOW = "1";
   let summary = "";
   try {
     summary = await record(remote(), { agentLocal, pid: 6, out, agentArgs: [], tmpBase: base });
   } finally {
     delete process.env.FAKE_SSH_NO_SHA256;
     delete process.env.FAKE_SSH_NO_OPENSSL;
+    delete process.env.NTOFLAME_VERIFY_SHOW;
   }
-  assert.match(summary, /^Note: the target has no sha256sum and no openssl, so the copied agent was not verified\.\n/);
+  assert.match(summary, /^Agent verified on the target with readback\.\n/);
+  assert.doesNotMatch(summary, /not verified/);
   assert.equal(readFileSync(out, "utf8"), "NFL-FAKE pid=6\n");
+  const cmds = calls().map((c) => c.at(-1)!);
+  assert.ok(cmds.some((c) => /^'cat' '.*ntoflame-agent'$/.test(c)), "the copy was read back");
+});
+
+test("record: a copy that reads back different from the local file stops the run", async () => {
+  const base = trickyDir("record-readback-bad");
+  const localDir = trickyDir("record-readback-bad-local");
+  const agentLocal = join(localDir, "ntoflame-agent");
+  writeFileSync(agentLocal, FAKE_AGENT);
+  const out = join(localDir, "o.nfl");
+  process.env.FAKE_SSH_NO_SHA256 = "qnx";
+  process.env.FAKE_SSH_NO_OPENSSL = "1";
+  process.env.FAKE_SSH_CAT_EXTRA = "# changed on the target\n";
+  try {
+    await assert.rejects(
+      record(remote(), { agentLocal, pid: 9, out, agentArgs: [], tmpBase: base }),
+      (e: unknown) => e instanceof RemoteError && e.code === "AGENT_MISMATCH" && /so it was not run/.test(e.message),
+    );
+  } finally {
+    delete process.env.FAKE_SSH_NO_SHA256;
+    delete process.env.FAKE_SSH_NO_OPENSSL;
+    delete process.env.FAKE_SSH_CAT_EXTRA;
+  }
+  assert.equal(existsSync(out), false, "the agent never ran");
 });
 
 // The default QNX 8.0 mkqnximage image: no sha256sum, but openssl is there.
