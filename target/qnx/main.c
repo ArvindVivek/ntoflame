@@ -374,9 +374,12 @@ int main(int argc, char **argv)
     }
 
     /* By default only where it is needed. With a second CPU the agent finds
-     * one that is free, and running above the target there makes wall mode
-     * show the target as preempted (READY) by the agent itself: on the
-     * two-CPU guest SQLite's READY share went from 21% to 38%. */
+     * one that is free. Raising the priority there did not help and made the
+     * split between threads worse (two never-blocking workers sharing a CPU:
+     * 57.6% and 42.5% RUNNING against the 48.3% and 45.8% their own CPU
+     * clocks gave; without it 49.7% and 49.2% against 49.7% and 48.5%), and
+     * it moved what wall mode reports for SQLite (RUNNING 39.3% against
+     * 59.7% in one pair of runs). See evidence/probes/priority-2cpu.txt. */
     uint32_t ncpu = _syspage_ptr->num_cpu; /* inferred: member not listed on the _syspage_ptr page */
     if (prio == PRIO_AUTO && ncpu > 1) {
         prio = 0;
@@ -407,9 +410,9 @@ int main(int argc, char **argv)
     cfg.ncpu = ncpu;
     /* The thread the agent pushes off a CPU at a tick shows as READY, not
      * RUNNING. Measured on the QNX 8.0 guest without this: 0 CPU-mode samples
-     * in 20 s on one CPU (the agent is always the running thread there), and
-     * 1,537 of 9,980 ticks on two with the agent above the target. In wall
-     * mode it is applied only where the agent is sure to preempt. */
+     * in 20 s on one CPU, because the agent is always the running thread
+     * there (evidence/probes/priority-1cpu.txt). In wall mode it is applied
+     * only where the agent is sure to preempt. */
     cfg.count_preempted = cfg.mode == NFL_MODE_CPU || ncpu == 1 || raised;
     /* On one CPU a thread below the agent's priority cannot run while the
      * agent does, so its stack cannot change under the read and it needs no

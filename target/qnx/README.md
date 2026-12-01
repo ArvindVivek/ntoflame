@@ -58,12 +58,19 @@ One line of run stats goes to stderr at the end.
 - On a one-CPU system the agent raises itself one priority level above the target's highest
   thread, so a target that never blocks cannot keep it off the CPU. With more CPUs it
   leaves its priority alone and runs on a free one. `--priority N` picks a level.
-- The thread the agent pushes off a CPU at a tick shows as READY. A READY thread that used
-  CPU time since the last sample, and last ran on the CPU the agent is on, is recorded as
-  RUNNING: always in `--mode cpu`, and in wall mode on one CPU or when the priority was
-  raised. On one CPU that is the only way a target thread is ever seen running. The limit:
-  a thread that ran in the last tick and was already waiting for the CPU when the agent
-  woke is counted as running too.
+- The thread the agent pushes off a CPU at a tick shows as READY, and /proc shows the
+  same state for it as for a thread that was only waiting (probe P12). The agent tells
+  them apart by CPU time: among the READY threads that used CPU since the last tick and
+  last ran on the agent's CPU it records at most one as RUNNING (the highest priority,
+  then the one not picked at the tick before). This applies always in `--mode cpu`, and
+  in wall mode on one CPU or when the priority was raised. On one CPU that is the only way
+  a target thread is ever seen running; measured with two threads sharing the CPU, 50.0%
+  against 49.1% from their own CPU clocks. With three threads at equal priority sharing the CPU: 33.3% against 32.8% on one
+  vCPU (`evidence/accuracy/1cpu/summary.md`, rule contend3); more than three have not
+  been run.
+- The states of all threads are read before any is paused, because pausing a thread
+  hands its CPU to the next one. On one CPU, threads below the agent's priority are not
+  paused at all.
 
 - Run as root or as the target's user. Holding threads needs the `PROCMGR_AID_XPROCESS_DEBUG`
   ability; reading the target's memory needs `PROCMGR_AID_XPROCESS_MEM_READ`.

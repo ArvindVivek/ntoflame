@@ -41,12 +41,15 @@ That is a virtual machine, so these are shares of samples with 95% ranges, not t
 
 | Question | Answer | File |
 |---|---|---|
-| A program that spends exactly 70% of its time in `spin_a`: what does ntoflame say? | 69.8% (68.9 to 70.7) on 2 vCPUs; 69.9% (69.0 to 70.8) on 1 vCPU | `evidence/accuracy/2cpu/summary.md`, `1cpu/summary.md` |
-| A thread waiting on a reply from a server thread: is it labeled? | 9,968 of 9,982 samples (99.9%) say `[REPLY: waiting on nftarget]` | `evidence/accuracy/2cpu/summary.md` |
-| A thread in `fsync()`: does the label name the filesystem server? | 9,954 of 9,973 samples (99.8%) say `[REPLY: waiting on devb-eide]` | same |
-| Do stacks out of libc's mutex code reach the thread's entry function? | 19,950 of 19,950, none cut short | same |
-| SQLite's `speedtest1`: where does the time go? | RUNNING 47.7%, REPLY 27.6%, READY 24.3%; 17.4% of all samples wait on `devb-eide` and 10.2% on the process manager | `evidence/demo/st1-wall.report.txt`, `st1-wall.folded.txt` |
-| Is a running thread's instruction pointer fresh when read from another CPU? | No: agreement with a live reference was 0.753 with no pause, 0.816 with a pause, 0.999 with a pause plus a wait until the thread has stopped. The agent does the last. | `evidence/probes/p5-*-2cpu.log` |
+| A program that spends exactly 70% of its time in `spin_a`: what does ntoflame say? | 69.6% (68.7 to 70.5; 6,888 of 9,899 samples) on 2 vCPUs; 69.9% (69.0 to 70.8; 6,964 of 9,966) on 1 vCPU | `evidence/accuracy/2cpu/summary.md`, `1cpu/summary.md` |
+| A thread waiting on a reply from a server thread: is it labeled? | 9,982 of 9,989 samples (99.9%) say `[REPLY: waiting on nftarget]` | `evidence/accuracy/2cpu/summary.md` |
+| A thread in `fsync()`: does the label name the filesystem server? | 9,944 of 9,978 samples (99.7%) say `[REPLY: waiting on devb-eide]` | same |
+| Do stacks out of libc's mutex code reach the thread's entry function? | 19,960 of 19,960, none cut short | same |
+| Two threads that never block share one CPU: how much of the time does each show as running? | 50.0% on 1 vCPU against 49.1% from the threads' own CPU clocks (per thread 50.1% and 49.9% against 49.1% and 49.1%); 49.6% against 49.1% on 2 vCPUs | `evidence/accuracy/1cpu/summary.md`, `2cpu/summary.md` |
+| SQLite's `speedtest1`: where does the time go? | RUNNING 40.0%, REPLY 33.7%, READY 25.3%; 22.0% of all samples wait on `devb-eide` and 11.8% on the process manager | `evidence/demo/st1-wall.report.txt`, `st1-wall.folded.txt` |
+| Does `ntoflame explain` find something worth fixing, and does applying it help? | One live call on SQLite's whole-run profile: suggestion 1 was a larger page cache. Applied as `--cachesize 100000`: 52,734 samples before and 16,076 after for the same work; samples waiting on `devb-eide` 33,389 before, 4,860 after; `getPageNormal` on the stack in 70.5% of samples before, 0.6% after (change -69.9 points, range -70.3 to -69.5). A second pair: 53,308 and 16,956 samples | `evidence/explain/`, `evidence/explain-repeat/` |
+| Is a running thread's instruction pointer fresh when read from another CPU? | No: agreement with a live reference was 0.793 with no pause, 0.819 with a pause, 1.000 with a pause plus a wait until the thread has stopped. The agent does the last. | `evidence/probes/p5-*-2cpu.log` |
+| Can the stack walker unwind code built without frame pointers? | No: 0 of 300 stacks reach the thread's entry function (average depth 2), against 300 of 300 with frame pointers. Build with `-fno-omit-frame-pointer`. | `evidence/probes/unwind-check-2cpu.txt` |
 
 What the QNX guest corrected in the design, with before and after numbers, is in
 `evidence/probes/NOTES.md`.
@@ -60,9 +63,20 @@ What the QNX guest corrected in the design, with before and after numbers, is in
   (`PROCMGR_AID_XPROCESS_DEBUG`, `PROCMGR_AID_XPROCESS_MEM_READ`).
 - Each thread is paused for the few microseconds its stack is read. `--hold never` turns
   that off, at the cost of stale and cut-short stacks.
-- Limits we know of: on a one-CPU target ntoflame cannot tell a thread it preempted from
-  one that ran in the last 2 ms and was already waiting for the CPU, so both count as
-  running. Only x86_64 has been run. Code built without frame pointers gives short stacks.
+- Build the program you profile with `-fno-omit-frame-pointer`. The agent walks frame
+  pointers itself because QNX's two unwinding libraries, libunwind-nto and libbacktrace,
+  both work on QNX 8.0 (300 of 300 stacks each) but need the one write open of
+  `/proc/<pid>/as` that the agent already holds to pause threads, and neither is on the
+  default image. The cost: for code built without frame pointers the walker gets no
+  further than the function that was running (0 of 300 stacks reach the entry function;
+  `evidence/probes/unwind-check-2cpu.txt`). QNX's own libc is built with frame pointers.
+- On a one-CPU target `/proc` shows a thread the agent pushed off the CPU exactly like one
+  that was only waiting for it (probe P12), so the agent picks the running one by CPU
+  time, at most one thread per tick. With two threads sharing the CPU that measured 50.0%
+  against 49.1% from their own CPU clocks. With three threads of equal priority sharing the CPU the running share measured 33.3%
+  against 32.8% from their own clocks on one vCPU (33.1% against 32.7% on two; there one of
+  the three threads was 3.0 points off its own clock's share). More than three threads have
+  not been run. Only x86_64 has been run.
 
 ## Usage on QNX
 
@@ -114,7 +128,13 @@ graph or a single-file HTML report. Details: `docs/design.md`.
 
 `ntoflame explain` sends the text report (never binaries or source) to Claude and prints
 suggestions. Each suggestion must name a function in the profile with its real share;
-the rest are listed as left out, with the reason.
+the rest are listed as left out, with the reason. It plays back a recorded reply unless
+you pass `--live` and an API key; the live reply for the SQLite profile is committed, so
+`scripts/qnx-explain-live.sh replay` reproduces the suggestions with no key.
+
+The same profile can drive a tuning loop (`docs/tune.md`): an agent proposes a change to
+a small program, and a harness keeps it only if it is clearly faster, prints the same
+output, and touches nothing it may not.
 
 ## Where to look
 
@@ -122,6 +142,8 @@ the rest are listed as left out, with the reason.
 |---|---|
 | The picture | `evidence/demo/` (SQLite's own benchmark on QNX 8.0) |
 | Proof it is accurate | `evidence/accuracy/` (planted workloads with known answers, 1 and 2 CPUs) |
+| `explain`, applied and measured | `evidence/explain/` (the live reply, the change, the before and after diff) |
+| The tune loop | `docs/tune.md`, `evidence/tune/` |
 | Proof the approach works on QNX | `evidence/probes/` and `docs/qnx-probes.md` |
 | Design and every QNX API used | `docs/design.md` |
 | Build and test | `make test` (Mac or Linux, no QNX SDK); `make qnx` with SDP 8.0 |

@@ -18,7 +18,7 @@ it says so.
   `<check>-<n>cpu.log`. The logs here are the last of several runs, taken with the agent
   at commit 0b49f08. The P5 agreement figures moved between runs (no hold: 0.75 to 0.81;
   hold only: 0.80 to 0.86; hold then wait: 0.999 or 1.000) and the verdicts did not. In
-  the committed logs they are 0.791, 0.858 and 1.000.
+  the committed logs they are 0.793, 0.819 and 1.000.
 
 ## Results
 
@@ -28,14 +28,14 @@ it says so.
 | P2 registers | PASS | PASS | `p1-4-*.log` |
 | P3 stack read and saved frames | PASS | PASS | `p1-4-*.log` |
 | P4 mappings and load base | PASS, and `addr2line` on the host names `spin_a` | PASS | `p1-4-*.log`, `p4-addr2line-*.txt` |
-| P5-A other CPU, no hold | **FAIL**, `phase_agree` 0.791 | cannot run | `p5-nohold-2cpu.log`, `.csv` |
-| P5-B other CPU, hold only | **FAIL**, `phase_agree` 0.858 | cannot run | `p5-hold-2cpu.log`, `.csv` |
+| P5-A other CPU, no hold | **FAIL**, `phase_agree` 0.793 | cannot run | `p5-nohold-2cpu.log`, `.csv` |
+| P5-B other CPU, hold only | **FAIL**, `phase_agree` 0.819 | cannot run | `p5-hold-2cpu.log`, `.csv` |
 | P5-B other CPU, hold then wait until stopped | PASS, `phase_agree` 1.000, `greg_agree` 1.000 | cannot run | `p5-hold-2cpu.log` |
 | P5-C same CPU, probe at higher priority | PASS, 1.000 | PASS, 1.000 | `p5-samecpu-*.log`, `.csv` |
 | P6 frame-pointer walk out of libc | PASS, `reach_root` 1.000 | PASS, `reach_root` 1.000 | `p6-*.log`, `.csv` |
 | P8 libunwind-nto | PASS, `reach_root` 1.000 (probe opened read-only) | PASS, 1.000 | `p8-unwind-*.log`, `unwind-check-2cpu.txt` |
 | P9 libbacktrace | PASS, `reach_root` 1.000 (probe opened read-only) | PASS, 1.000 | `p9-bt-*.log`, `unwind-check-2cpu.txt` |
-| P12 which thread did the probe push off the CPU | PASS, the rule picks the running thread in 0.999 of 3,000 ticks, the other in 0.000 | PASS, 1.000 and 0.000 | `p12-preempt-*.log`, `.csv` |
+| P12 which thread did the probe push off the CPU | PASS, the rule picks the running thread in 1.000 of 3,000 ticks, the other in 0.000 | PASS, 1.000 and 0.000 | `p12-preempt-*.log`, `.csv` |
 | P10 reply: server is our own process | PASS | PASS | `p10-reply-*.log` |
 | P10 fsync: server name | `/proc/boot/devb-eide` | `/proc/boot/devb-eide` | `p10-fsync-*.log` |
 | P11 as `qnxuser` | own process PASS; root's processes refused | same | `p11-*.log` |
@@ -51,7 +51,7 @@ is in disagrees with the address read). A hold alone is not enough either: the h
 returns before the thread has left its CPU, so the registers read straight after it are
 still stale about as often. Holding and then polling the thread's status until it is no
 longer RUNNING gives agreement of 0.999 to 1.000 over 2,000 samples, after 2 to 3 polls on
-average (2.54 in the committed run, with 0 of the 2,000 waits hitting the 200 microsecond cap). The agent
+average (2.35 in the committed run, with 0 of the 2,000 waits hitting the 200 microsecond cap). The agent
 does exactly that (`target/qnx/procfs.c`). On one CPU the question does not arise: the
 probe cannot run while the target does.
 
@@ -110,8 +110,10 @@ thread in every tick but also marks the other one in half of them (0.497), becau
 ran during the interval. The rule the agent uses picks at most one: among the READY
 threads whose CPU time moved, the highest priority, then the one that was not picked at the
 tick before. On one vCPU it picked the running thread in 1.000 of 3,000 ticks and the
-other in 0.000; on two, 0.999 and 0.000. Not measured: three or more equal-priority
-threads that all ran within one tick; there the choice among the newcomers is a guess.
+other in 0.000; on two, also 1.000 and 0.000. With three equal-priority threads (`nftarget contend3`) the rule gave 33.3% RUNNING against
+32.8% from the threads' own CPU clocks on one vCPU, per thread 33.3% each against 32.8%,
+32.8% and 32.9%; on two vCPUs 33.1% against 32.7%, per thread 50.7%, 44.7% and 3.9% against
+49.3%, 41.7% and 7.2%. More than three threads have not been run.
 
 **P10: the server name works.** A thread blocked in `fsync()` is in state REPLY with
 `blocked.pid` naming the disk driver, and `/proc/<pid>/exefile` gives
@@ -170,8 +172,8 @@ Each of these was a bug or a wrong guess found on the guest, with the commit tha
    all threads before any is paused, RUNNING threads are read first, the timer is
    precise, and at most one thread is picked per tick (P12). On one vCPU, with the
    contend workload (two threads sharing the CPU), the agent measures 50.0% RUNNING
-   against 49.1% from the threads' own CPU clocks (`accuracy/1cpu/summary.md`; 49.9%
-   against 49.2% on two). Threads below the agent's priority are no longer paused at all
+   against 49.1% from the threads' own CPU clocks (`accuracy/1cpu/summary.md`; 49.6%
+   against 49.1% on two). Threads below the agent's priority are no longer paused at all
    on one CPU: they cannot run while the agent does.
 9. **Raising the agent's priority on two CPUs does not help and skews the result**, so
    it is not the default there. Measured with the final sampler

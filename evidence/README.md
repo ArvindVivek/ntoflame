@@ -6,9 +6,10 @@ produced it.
 **Where the numbers come from.** A QNX 8.0.0 x86_64 guest built with `mkqnximage
 --type=qemu`, running under QEMU 10.2.1 with KVM, inside WSL2 (Ubuntu) on a Windows 11 PC.
 KVM in WSL2 is nested under Hyper-V. There is no QNX hardware and no VMware in this
-project. The runs committed on 2026-11-30 were taken while four other QNX guests were
-building and testing on the same PC, so they are development numbers; the command for a
-run on a quiet machine is in `docs/windows-runbook.md` section 7. Each result folder has a
+project. The runs committed on 2026-11-30 and 2026-12-01 were taken while other QNX guests
+were building and testing on the same PC, so they are development numbers; the command for
+a run on a quiet machine, `scripts/qnx-rerun-all.sh`, is in `docs/windows-runbook.md`
+section 7. Each result folder has a
 `setup.txt` or a header naming the guest, the CPU count, the QEMU version, the date and
 the commit.
 
@@ -19,12 +20,19 @@ recordings.
 
 | Folder | Contents | Produced by |
 |---|---|---|
-| `probes/` | Logs and CSVs of the checks P1 to P11 at 2 vCPUs and 1 vCPU, the image options, and `NOTES.md`: the results table, what each result decided, and what QNX did differently from what the code first assumed | `scripts/qnx-probes.sh` |
+| `probes/` | Logs and CSVs of the checks P1 to P12 at 2 vCPUs and 1 vCPU, the image options, and `NOTES.md`: the results table, what each result decided, and what QNX did differently from what the code first assumed | `scripts/qnx-probes.sh` |
 | `probes/hold-modes-2cpu.txt` | Stacks cut short with no holds, RUNNING-only holds and all holds, on SQLite | `ntoflame record --hold <mode>`, as the file says |
 | `probes/sink-buffer-2cpu.txt` | Ticks skipped before and after the agent buffered its output in memory | `scripts/qnx-accuracy.sh` |
 | `probes/priority-1cpu.txt` | Ticks skipped on one CPU before and after the agent raised its priority | `scripts/qnx-accuracy.sh` |
+| `probes/priority-2cpu.txt` | On 2 CPUs, the agent's priority left alone against raised: spin, SQLite and two threads sharing a CPU against their own CPU clocks | `scripts/qnx-priority-check.sh` |
+| `probes/unwind-check-2cpu.txt` | libunwind-nto, libbacktrace and the agent's frame-pointer walker on a target with and without frame pointers (why P8 and P9 first showed 0 stacks) | `scripts/qnx-unwind-check.sh` |
+| `probes/agent-check.txt` | The agent's integrity check by `sha256sum`, `openssl` and read-back, each accepting an unchanged copy and refusing a changed one | `node scripts/qnx-verify-check.ts` |
+| `probes/target-exit-before.txt`, `target-exit-2cpu.txt` | A target that exits while recorded: the hang that was found and the check that it is fixed (one thread, two threads, speedtest1) | `scripts/qnx-exit-check.sh` |
 | `accuracy/2cpu/`, `accuracy/1cpu/` | Planted workloads with known answers, recorded by the real agent: `summary.md` (the graded table), and per workload the report, folded stacks, flame graph, the agent's summary line and the target's own truth line | `scripts/qnx-accuracy.sh evidence/accuracy/<n>cpu 20` |
 | `demo/` | SQLite's `speedtest1` on QNX in wall mode and CPU mode: report, folded stacks, SVG, HTML and speedscope files | `scripts/qnx-demo.sh` |
+| `explain/` | The live `ntoflame explain` flow on SQLite: the profile the model was shown, the saved reply (replayable with no key), the suggestions, the one that was applied, and the before and after diff of two whole runs. `first-attempt-20s/` is the first try, kept with the reason it was redone | `scripts/qnx-explain-live.sh` |
+| `explain-repeat/` | The same before and after recorded a second time, for repeatability | `EXPLAIN_OUT=evidence/explain-repeat scripts/qnx-explain-live.sh before`, then `after` |
+| `tune/` | The tune loop on the guest: two recorded sessions (replay, seeded), and `ablation/`, the reduced live comparison of an agent with and without the profile | `scripts/qnx-tune.sh`, `scripts/qnx-tune-ablation.sh`; `docs/tune.md` |
 | `host-tests/` | Host test counts per platform, and the record made from native Windows over `ssh.exe` | `make test` in WSL; the commands in each file |
 
 Related, outside this folder: `media/` holds copies of the flame graphs for the

@@ -38,8 +38,9 @@ flags ensure it).
 | P5 | `stale -i spin.info -n 2000` | Is the `ip` of a thread running on another CPU live or stale? Are GETGREG's `rip` and `rbp` live too? Does holding the thread fix it? | per variant, from at least 1000 samples: phase agreement at least 0.95 for both the TIDSTATUS `ip` and the GETGREG `rip`; the return address at `[rbp+8]` inside `worker_main` at least 0.95; `share_a` within 0.67 to 0.73 |
 | P6 | `walk -i libc.info -n 1000` | Do frame-pointer walks from inside libc (`write`, mutex wait) reach `worker_main`, with and without the `[sp]` bridge? | at least 95% of stacks reach `worker_main` (either way; bridged result reported separately) |
 | P7 | `cost -i spin.info` | What does each procfs operation cost? | INFO only. Internal, never published |
-| P8 | `nfprobe-unwind walk -i libc.info` | Does libunwind-nto exist in the SDP, link, and walk through libc? | INFO: availability, reach rate, cost |
-| P9 | `nfprobe-bt walk -i libc.info` | Is libbacktrace still shipped in 8.0? | INFO only; we do not depend on it |
+| P8 | `nfprobe-unwind walk -i libc.info` (use `-w 0`: the library needs the one write open of `as` for itself) | Does libunwind-nto exist in the SDP, link, and walk through libc? | INFO: availability, reach rate, cost. **Result:** 300 of 300 stacks reach `worker_main`, also for code built without frame pointers (`scripts/qnx-unwind-check.sh`) |
+| P9 | `nfprobe-bt walk -i libc.info` (use `-w 0`) | Is libbacktrace still shipped in 8.0? | INFO only; we do not depend on it. **Result:** present, 300 of 300 stacks |
+| P12 | `preempt` (two never-blocking threads and the probe on one CPU) | Can /proc tell the thread the probe pushed off the CPU from one that was waiting for it? | Which rule picks the running thread: only the one whose CPU time moved and that was not picked at the tick before. **Result:** /proc shows the same state for both (3,000 of 3,000 ticks); the rule picks the right one in 1.000 of ticks |
 | P10 | `server -i reply.info` and `server -i fsync.info` | Does a REPLY/SEND-blocked thread name its server pid, and can we read the server's `exefile`? | reply mode: at least 90% of client samples are SEND or REPLY, all on our own pid; fsync mode: server name printed |
 | P11 | `basic -p <pid>` as `qnxuser` | What can a non-root user read? | own process: P1 to P4 all pass; root's process: fails with a clear error (expected), message recorded |
 
@@ -70,7 +71,7 @@ that applies).
 | P5-A and B fail, P5-C passes | Agent warns on multi-CPU and recommends `on -C`; README says so; 1-vCPU accuracy run is the headline. |
 | P6 passes without bridge | Bridge stays on as a fallback but is rarely used. **This is what happened** for libc's C code; the kernel-call stubs (`MsgSend` and the like) have no frame and do use the bridge. |
 | P6 passes only with bridge | Bridge on by default; samples marked BRIDGED; report shows the share. |
-| P6 fails, P8 passes | `--unwind dwarf` (libunwind-nto with our accessors, task M5.3) becomes the default for stacks that enter libc. |
+| P6 fails, P8 passes | `--unwind dwarf` (libunwind-nto with our accessors, task M5.3) becomes the default for stacks that enter libc. (Not needed: P6 passed. P8 did pass once the probe stopped holding the write open itself; see NOTES.md.) |
 | P10 passes | Wait leaves name servers. This is the demo's key picture. **Passed**: `[REPLY: waiting on devb-eide]`. |
 | P11 | README documents the exact user and ability requirements found. **Found**: your own processes work as an ordinary user; another user's process is refused with exit status 3. |
 

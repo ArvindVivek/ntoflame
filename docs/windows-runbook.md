@@ -109,8 +109,11 @@ above. At 1 vCPU the cross-CPU P5 variants are skipped. What each result decided
 `scripts/qnx-unwind-check.sh` (after `make qnx-unwind qnx-nofp`) runs the two library
 unwinders and the frame-pointer walker side by side, on a target with frame pointers and
 on one without, and writes `evidence/probes/unwind-check-<n>cpu.txt`.
-`scripts/qnx-priority-check.sh` (2 vCPUs) records the same workloads with the agent's
-priority left alone and raised, and writes `evidence/probes/priority-2cpu.txt`.
+`scripts/qnx-priority-check.sh` (2 vCPUs) records spin, SQLite and two threads sharing a
+CPU with the agent's priority left alone and raised, and writes
+`evidence/probes/priority-2cpu.txt`. `scripts/qnx-exit-check.sh` records three targets
+that exit while recorded and checks that each recording ends and each target finishes
+(`evidence/probes/target-exit-<n>cpu.txt`).
 
 The P7 cost lines are internal: the script moves them to `evidence/raw/` (gitignored) and
 removes the `cost_us` fields from the copied logs.
@@ -135,11 +138,8 @@ It runs `scripts/fetch-sources.sh` (the pinned SQLite sources), `scripts/qnx-fix
 (builds `nftarget` with qcc, records `nftarget spin` on the guest for 10 s, and puts both
 in `tests/fixtures/local/`), then `NTOFLAME_REQUIRE_QNX_FIXTURES=1 make test`.
 
-Expect: `C tests: 64 passed, 0 failed`, then `tests 237`, `pass 237`, `fail 0`,
-`skipped 0`. Checked from a fresh clone on 2026-12-01 at commit `7e7d821`, when the suite
-had 227 host tests: plain `make test` gave 224 passed and 3 skipped, and `make
-test-qnx-fixtures` gave 227 passed and 0 skipped. The 10 tune tests added after that have
-run only in the working clone (237 passed, 0 skipped).
+Expect: `C tests: 64 passed, 0 failed`, then `tests 239`, `pass 239`, `fail 0`,
+`skipped 0`. FRESHCLONE
 
 ## 5. Record a process (W6)
 
@@ -185,7 +185,10 @@ $ scripts/qnx-demo.sh
 ```
 
 `scripts/qnx-tune.sh` runs the tune loop's two recorded sessions on the guest and writes
-`evidence/tune/` (`docs/tune.md`).
+`evidence/tune/` (`docs/tune.md`). `scripts/qnx-explain-live.sh` measures the `explain`
+suggestion (`before`, `after "--cachesize 100000"`; the one paid call, `ask`, was made once
+per profile and its reply is committed, so `replay` needs no key; `docs/handoff-open-items.md`
+has the commands).
 
 Expect: `evidence/accuracy/2cpu/summary.md` with a PASS on every row, and
 `evidence/demo/st1-wall.svg` with `[REPLY: waiting on devb-eide]` leaves, one of them
@@ -194,28 +197,22 @@ under `unixSync;fsync`. At 1 vCPU the output folder is `evidence/accuracy/1cpu`.
 
 ## 7. The final measurement run, on a quiet machine
 
-Every number committed on 2026-11-30 was taken while four other QNX guests were building
-and testing on the same PC, so each is labeled a development number. Before quoting
-numbers in the submission, run this once with nothing else running: no other guests
-(`qnx-guest.sh status` shows only ntoflame), no builds, browser closed, on mains power.
+Every number committed on 2026-11-30 and 2026-12-01 was taken while other QNX guests were
+building and testing on the same PC, so each is labeled a development number. Before
+quoting numbers in the submission, run this once with nothing else running: no other
+guests (`qnx-guest.sh status` shows only ntoflame), no builds, browser closed, on mains
+power. One command does all of it:
 
 ```
-$ source ~/qnx800/qnxsdp-env.sh && cd ~/qnx/ntoflame && git pull && make test && make qnx qnx-unwind qnx-nofp qnx-sqlite
-
-$ ~/bin/qnx-guest.sh stop ntoflame; ~/bin/qnx-guest.sh build ntoflame --data-size=400 --cpu=2 && ~/bin/qnx-guest.sh start ntoflame 2301
-$ ssh-keygen -R '[127.0.0.1]:2301'; ssh-keyscan -p 2301 127.0.0.1 >> ~/.ssh/known_hosts
-$ scripts/qnx-probes.sh && scripts/qnx-accuracy.sh evidence/accuracy/2cpu 20 && scripts/qnx-demo.sh
-$ scripts/qnx-unwind-check.sh && scripts/qnx-priority-check.sh && scripts/qnx-tune.sh
-
-$ ~/bin/qnx-guest.sh stop ntoflame; ~/bin/qnx-guest.sh build ntoflame --data-size=400 --cpu=1 && ~/bin/qnx-guest.sh start ntoflame 2301
-$ ssh-keygen -R '[127.0.0.1]:2301'; ssh-keyscan -p 2301 127.0.0.1 >> ~/.ssh/known_hosts
-$ scripts/qnx-probes.sh && scripts/qnx-accuracy.sh evidence/accuracy/1cpu 20
-
-$ ~/bin/qnx-guest.sh stop ntoflame
-$ git status --short evidence
+$ cd ~/qnx/ntoflame && git pull && scripts/qnx-rerun-all.sh
 ```
 
-It takes about twenty minutes. Then:
+It runs the host gate, builds for QNX, rebuilds the guest with 2 vCPUs and runs the
+probes, the accuracy run, the demo, the unwinder, priority, integrity and exit checks, the
+tune loop's recorded sessions and the `explain` suggestion again (into
+`evidence/explain-rerun/`, leaving the committed live reply alone), then rebuilds the guest
+with 1 vCPU for the probes and the accuracy run, and stops it. It makes no API call and
+ends with `git status --short evidence`. About 40 minutes. Then:
 
 - Read both `summary.md` files. Every row should say PASS. Each file records the commit
   and the date it was produced from.
@@ -248,3 +245,5 @@ staged: each command runs against the guest while it is recorded. The script nee
 | An `ssh host 'cmd &'` never returns | The background process still holds the session's output. Use `ssh -n host '(cmd >/dev/null 2>&1 &)'`. |
 | Windows `ssh.exe`: "Corrupted MAC on input" | Pass `-o MACs=hmac-sha2-256-etm@openssh.com` (section 5). |
 | "No space left" under `/tmp` on the guest | `/tmp` lives on `/data`. Build the image with `--data-size=400`. |
+| `cannot create /data/nf/speedtest1: Resource busy` | A `speedtest1` killed with `slay` was still being torn down when the next copy overwrote its file. The scripts now wait until `pidin` no longer lists it. |
+| The target hangs when it ends while being recorded (thread STOPPED, process flag `_NTO_PF_TERMING`) | QNX debug-stops a terminating process that another process has open until it lets go. Fixed in the agent (it reports the target gone and closes its descriptors); `scripts/qnx-exit-check.sh` checks it. Older agents: kill the agent. |

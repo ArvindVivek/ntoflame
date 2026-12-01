@@ -14,13 +14,13 @@ Gate after every task: `make -C <repo> test` passes with real counts, C is clean
 Totals: **32 [MAC]** tasks (28 core, 4 optional in M5) and **12 [WIN]** tasks (11 core,
 1 stretch). The profiler is complete after W9; M5 and W11 (the tune loop) are optional.
 
-Status on 2026-11-29: M0 to M3.5 done (26 tasks) and M5.4 done. Open [MAC] work: M3.6 (needs
-the QNX-built files from Day 0), W12 (submit), M5.1 to M5.3 (optional). All [WIN] tasks
-(W1 to W11, W13) are open. Nothing has been compiled with qcc or run on QNX yet. Security
+Status on 2026-11-29 (history): M0 to M3.5 done and M5.4 done; nothing had been compiled with
+qcc or run on QNX yet. The section below, "Status on 2026-11-30, end of day", and the one
+after it for 2026-12-01 are current. Security
 fixes after review are in: escaped control characters in text output, labeled AI lines in
 explain, no shell for speedscope on Windows, a fresh agent in a private directory per record.
 
-### Status on 2026-11-30, end of day: the QNX phase is done
+### Status on 2026-12-01: the QNX phase is done
 
 **Read this section first; the older sections below are history.** Everything here was
 run, on a QNX 8.0.0 x86_64 guest under QEMU 10.2.1 with KVM inside WSL2 on Windows 11
@@ -34,15 +34,15 @@ run, on a QNX 8.0.0 x86_64 guest under QEMU 10.2.1 with KVM inside WSL2 on Windo
 | W3 probes P1 to P11, 2 vCPUs and 1 vCPU | done | `evidence/probes/`, `scripts/qnx-probes.sh` |
 | W4 probe decisions applied | done | hold every fresh read; frame pointers plus bridge; no unwinder. NOTES.md |
 | W5 agent on the guest | done | `ntoflame-agent --help` runs; every `record` below used it |
-| W6 host gate and `record` over ssh | done | WSL: C 63 of 63, Node 226 of 226, 0 skipped, `tsc` clean. `record` works from WSL and from native Windows (`evidence/host-tests/2026-11-30-windows-native-record.md`) |
-| W7 accuracy, 2 vCPUs | done, every rule PASS | `evidence/accuracy/2cpu/summary.md` |
-| W8 accuracy, 1 vCPU | done, every rule PASS | `evidence/accuracy/1cpu/summary.md` |
+| W6 host gate and `record` over ssh | done | WSL: C 64 of 64, Node 239 of 239, 0 skipped (`make test-qnx-fixtures` for the two QNX-built files), `tsc` clean. `record` works from WSL and from native Windows (`evidence/host-tests/2026-11-30-windows-native-record.md`). speedscope files validate against speedscope's published schema (`evidence/host-tests/2026-12-01-speedscope-schema.md`) |
+| W7 accuracy, 2 vCPUs | done, every rule PASS (7 rules) | `evidence/accuracy/2cpu/summary.md` |
+| W8 accuracy, 1 vCPU | done, every rule PASS (7 rules) | `evidence/accuracy/1cpu/summary.md` |
 | W9 SQLite demo | done | `evidence/demo/`, copies in `media/` |
-| W10 footage | clips done; the cut is not | `video/clips/` (six `.cast` files with transcripts), `docs/voiceover-script.md` |
-| W11 tune loop (stretch) | cut | optional from the start; M5.1 and M5.2 were never built |
+| W10 footage | clips done (six, recorded with the final agent); the cut is the coordinator's | `video/clips/`, `docs/voiceover-script.md`, `docs/video-script.md` |
+| W11 tune loop (stretch) | done: harness, two recorded sessions on QNX, and a reduced live comparison (4 sessions, 19 live calls instead of 12 sessions and 96) | `docs/tune.md`, `evidence/tune/` |
 | W12 submit | open, Arvind | `docs/submission-form.md` is filled in |
-| W13 apply an `explain --live` suggestion | cut | needs an API key and paid calls, which this phase was not allowed to make. `explain` ships in replay mode. The before-and-after `diff` it was meant to show is in `video/clips/05-diff-one-change.txt`, with a change chosen by hand (SQLite's page cache size) |
-| M3.6 host tests on a real QNX ELF | done | `tests/fixtures/local/` (gitignored) holds the QNX-built `nftarget` and a `spin.nfl`; with them the suite has 0 skipped |
+| W13 apply an `explain --live` suggestion | done | `evidence/explain/` (one live call on the whole-run profile; suggestion applied; before and after diff; reply replays with no key), `evidence/explain-repeat/` (a second pair), `evidence/explain/first-attempt-20s/` (a first try that was redone, with the reason) |
+| M3.6 host tests on a real QNX ELF | done | `make test-qnx-fixtures` builds the two QNX files from source and runs the gate with none skipped (`docs/windows-runbook.md` 4.3) |
 
 What changed in the code because of what QNX did, each with its evidence file:
 
@@ -55,12 +55,22 @@ What changed in the code because of what QNX did, each with its evidence file:
 - Smaller fixes (thread entry frame, boot-image libraries, `openssl` for the hash check,
   exit status 126) are listed in NOTES.md.
 
-**Still to do, in order:**
+Added after the first QNX pass (2026-12-01), each with its evidence file: the one-CPU
+sampler fixes (`evidence/probes/NOTES.md` item 8, probe P12, `accuracy/*/summary.md` rules
+contend and contend3); P8 and P9 explained (the probe held the one write open; both
+libraries walk 300 of 300 stacks read-only; the frame-pointer walker reaches the entry
+function in 0 of 300 stacks without frame pointers, `probes/unwind-check-2cpu.txt`); the
+agent's integrity check on a target without `sha256sum` (`probes/agent-check.txt`); a
+target that exits while recorded no longer hangs (`probes/target-exit-*.txt`); the live
+`explain` flow and the tune loop above.
 
-1. Run the quiet-machine measurement (`docs/windows-runbook.md` section 7). Every number
-   committed so far was taken with four other guests busy on the same PC and is labeled a
-   development number. Update the numbers quoted in README, the submission form and the
-   voiceover script from the new files.
+**Still to do:**
+
+1. The quiet-machine measurement: `scripts/qnx-rerun-all.sh` (one command, about 40
+   minutes, no API call), then update the numbers quoted in README, the submission form and
+   the voiceover script from the new files (`docs/handoff-open-items.md`, "Numbers the
+   video must update", lists where each is). Every number committed so far is a
+   development number, taken with other guests busy on the same PC.
 2. Cut the video from `video/clips/` and `docs/voiceover-script.md` (under 3 minutes).
 3. Make the repo public and fill in the two URLs in `docs/submission-form.md` (Arvind).
 4. W12: submit by Dec 14.
@@ -129,7 +139,7 @@ section above. The W6 decision was option 1: the host gate runs in WSL.
 | M2.2 | [MAC] done | `host/src/elf.ts`: ELF64 symtab, dynsym, build-id, PT_LOAD | Fixtures built with `clang -target x86_64-unknown-linux-gnu -c` (and `-fPIC -shared` if a linker is available); symbol names and addresses match `nm` style expectations stored in the test |
 | M2.3 | [MAC] done | `host/src/symbolize.ts`: load-bias math, `a - 1` for return addresses, build-id check | Unit tests for PIE and non-PIE mappings; mismatch refuses without `--force` |
 | M2.4 | [MAC] done | `host/src/fold.ts`: folded stacks plus wait-state leaves | Golden test on a fixture stream: exact folded text; REPLY leaf names the server |
-| M2.5 | [MAC] done | `host/src/speedscope.ts` | Output passes a structural check against the spec fields; frame indices valid. Loading it in speedscope by hand is still to do (W6) |
+| M2.5 | [MAC] done | `host/src/speedscope.ts` | Output passes a structural check against the spec fields; frame indices valid. Validated against speedscope's published schema (`evidence/host-tests/2026-12-01-speedscope-schema.md`) |
 | M2.6 | [MAC] done | `host/src/svg.ts`: own flame graph SVG | Well-formed XML; widths sum to the total; golden file; rendered and reviewed on the Mac (Quick Look) |
 | M2.7 | [MAC] done | `host/src/stats.ts`: Wilson interval, seeded bootstrap, median ratio | Wilson matches published values to 4 decimals; bootstrap is deterministic per seed |
 | M2.8 | [MAC] done | `host/src/report.ts` + `host/src/diff.ts` | Golden text output; diff flags only changes whose interval excludes zero |
@@ -163,17 +173,17 @@ results can change Mac code.
 | W7 | [WIN] done | Accuracy runs at 2 vCPUs: spin, reply, libc, fsync | Each meets its pass rule in design.md section 6.1; outputs in `evidence/accuracy/2cpu/` |
 | W8 | [WIN] done | Same at 1 vCPU (image rebuilt with `--cpu=1`) | Same pass rules; `evidence/accuracy/1cpu/` |
 | W9 | [WIN] done | SQLite speedtest1 for QNX; wall and CPU profiles; svg and speedscope | Flame graphs in `evidence/demo/` with the filesystem wait leaf visible; shares only, no timings |
-| W10 | [WIN] clips done | Record video footage per `docs/video-script.md` (editing happens on the Mac) | Raw clips plus final cut under 3 minutes |
-| W11 | [WIN] cut | (Stretch) tune loop: `demo/tally` on the guest, 12 half-size ablation sessions | Gate log with bootstrap intervals in `evidence/tune/` |
+| W10 | [WIN] done | Record video footage per `docs/video-script.md` (editing happens on the Mac) | Raw clips plus final cut under 3 minutes |
+| W11 | [WIN] done (reduced live run) | (Stretch) tune loop: `demo/tally` on the guest, 12 half-size ablation sessions | Gate log with bootstrap intervals in `evidence/tune/` |
 | W12 | [MAC] | Submit on Devpost per `docs/submission-form.md` (browser only) | Submission page live before 2026-12-15 2:00 pm ET |
-| W13 | [WIN] cut | Apply one `ntoflame explain --live` suggestion on the SQLite demo, record again, `ntoflame diff` | The suggested function's share changes with a diff interval that excludes zero; explain output and diff saved in `evidence/demo/`; the reply saved with `--save-reply` so it replays |
+| W13 | [WIN] done | Apply one `ntoflame explain --live` suggestion on the SQLite demo, record again, `ntoflame diff` | The suggested function's share changes with a diff interval that excludes zero; explain output and diff saved in `evidence/demo/`; the reply saved with `--save-reply` so it replays |
 
 ## M5. Optional extras (only if time remains)
 
 | # | Tag | Task | Acceptance check |
 |---|---|---|---|
-| M5.1 | [MAC] | `demo/tally/` with four seeded issues, frozen benchmark and input hash | Benchmark is deterministic; output hash fixed in the repo |
-| M5.2 | [MAC] | Tune harness: allowlist, 15 vs 15 alternating runs, seeded bootstrap gate, agent with recorded replies | A replay run accepts the planted fix and rejects a no-op patch |
+| M5.1 | [MAC] done | `demo/tally/` with four seeded issues, frozen benchmark and input hash | Benchmark is deterministic; output hash fixed in the repo |
+| M5.2 | [MAC] done | Tune harness: allowlist, 15 vs 15 alternating runs, seeded bootstrap gate, agent with recorded replies | A replay run accepts the planted fix and rejects a no-op patch |
 | M5.3 | [MAC] | `--unwind dwarf` via libunwind-nto with cached accessors (only if P6 shows libc truncation) | Written against `libunwind-nto.h`; compiled in W5 |
 | M5.4 | [MAC] done | VS Code: a task that runs `ntoflame view` on the newest `.nfl` | Task JSON documented in the README |
 

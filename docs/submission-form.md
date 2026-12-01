@@ -4,9 +4,10 @@ Answers for the qnx.devpost.com form, ready to paste. Category: **Developer Tool
 
 Two things are still open and only Arvind can close them: the two URLs under Links (the
 repo is private until he makes it public, and the video is not cut yet), and the list of
-his other entries. Every number below is from the development run of 2026-11-30, taken
-on a busy PC; after the quiet-machine run (`docs/windows-runbook.md` section 7), update
-the numbers here from the files named beside them.
+his other entries. Every number below is from the development runs of 2026-11-30 and
+2026-12-01, taken on a busy PC; after the quiet-machine run (`scripts/qnx-rerun-all.sh`,
+`docs/windows-runbook.md` section 7), update the numbers here from the files named beside
+them.
 
 ## Project name
 
@@ -56,7 +57,7 @@ thread per tick, using documented procfs devctls and a `pread` of `/proc/<pid>/a
 host side is
 TypeScript on Node: an ELF symbol reader, folded-stack and speedscope writers, an SVG
 flame graph writer, and the statistics. The portable core was written and tested first
-against a simulated target (63 C tests and 226 host tests, all passing). Then a probe
+against a simulated target (64 C tests and 239 host tests, all passing). Then a probe
 program checked every assumption on a real QNX 8.0 guest before the agent was trusted.
 
 ### What we measured
@@ -66,15 +67,17 @@ That is a virtual machine, so we publish shares within one recording and counts,
 timings. All of it is in `evidence/`.
 
 - A test program that spends exactly 70% of its time in one function: ntoflame measured
-  69.8% (95% range 68.9 to 70.7) on two virtual CPUs and 69.9% (69.0 to 70.8) on one.
-- A thread that waits on a reply from a server thread: 9,968 of 9,982 samples (99.9%)
+  69.6% (95% range 68.7 to 70.5) on two virtual CPUs and 69.9% (69.0 to 70.8) on one.
+- A thread that waits on a reply from a server thread: 9,982 of 9,989 samples (99.9%)
   carry the label `[REPLY: waiting on nftarget]` under the function that sent the message.
-- A thread calling `fsync()` in a loop: 9,954 of 9,973 samples (99.8%) say
+- A thread calling `fsync()` in a loop: 9,944 of 9,978 samples (99.7%) say
   `[REPLY: waiting on devb-eide]`, the disk driver.
-- Two threads fighting over a mutex inside libc: all 19,950 stacks reached the thread's
+- Two threads fighting over a mutex inside libc: all 19,960 stacks reached the thread's
   entry function, with none cut short.
-- SQLite's own benchmark, `speedtest1`: on the CPU in 47.7% of samples, blocked on a reply
-  in 27.6%, and in 17.4% the reply it was waiting for was the disk driver's.
+- Two threads that never block, sharing one CPU: they were running in 50.0% of samples on
+  one virtual CPU, against 49.1% by the threads' own CPU clocks.
+- SQLite's own benchmark, `speedtest1`: on the CPU in 40.0% of samples, blocked on a reply
+  in 33.7%, and in 22.0% the reply it was waiting for was the disk driver's.
 
 (Files: `evidence/accuracy/2cpu/summary.md`, `evidence/accuracy/1cpu/summary.md`,
 `evidence/demo/st1-wall.report.txt` and `st1-wall.folded.txt`.)
@@ -82,10 +85,10 @@ timings. All of it is in `evidence/`.
 ### Challenges
 
 - **A running thread on another CPU cannot simply be read.** With no pause, about one
-  register read in four was stale (agreement 0.753 with a live reference, 2,000 samples).
-  Pausing the thread and reading at once was no better (0.816), because the pause call
+  register read in five was stale (agreement 0.793 with a live reference, 2,000 samples).
+  Pausing the thread and reading at once was no better (0.819), because the pause call
   returns before the thread has left its CPU. Pausing and then waiting until the thread's
-  state says it has stopped gave 0.999. The agent does that for every read.
+  state says it has stopped gave 1.000. The agent does that for every read.
 - **Blocked threads do not stay blocked.** Recording SQLite, a thread waiting on the disk
   driver would get its reply and run on between our register read and our stack read:
   842 of 4,985 stacks came out cut short. Pausing every thread for the few microseconds
@@ -93,11 +96,23 @@ timings. All of it is in `evidence/`.
 - **One CPU changes the rules.** On a one-CPU guest the profiler itself is the running
   thread at every sample, so the target never shows as running, and at equal priority a
   busy target kept the agent off the CPU for 96% of its ticks. The agent now raises its
-  priority there and records the thread it preempted as running.
-- **QNX 8.0 dropped the old libbacktrace**, and neither it nor libunwind gave us stacks of
-  another process, so we wrote our own frame-pointer walker. It turned out to be enough:
-  QNX's libc is built with frame pointers on x86_64, except for the short kernel-call
-  stubs, which the walker handles separately.
+  priority there. QNX's `/proc` shows a thread the agent pushed off the CPU exactly like
+  one that was only waiting (3,000 of 3,000 ticks identical), so the agent tells them
+  apart by CPU time and picks at most one thread per tick. Pausing a thread also hands its
+  CPU to the next one, which had made two busy threads read 74% running where the truth
+  was 47%; the agent now reads every thread's state before it pauses any. Checked against
+  the threads' own CPU clocks: 50.0% against 49.1% for two threads on one CPU.
+- **A profiler can hang what it profiles.** When a target exited while it was being
+  recorded, the kernel stopped it at exit because the agent still had its `/proc` entry
+  open, and it stayed stopped until we killed the agent. The agent now sees that state and
+  lets go (`evidence/probes/target-exit-before.txt`).
+- **The two QNX unwinding libraries did not fail; our probe did.** libunwind-nto and
+  libbacktrace returned no stacks until we noticed that QNX allows one write open of a
+  process's `/proc/<pid>/as` and our probe held it. Read-only, both walk every stack
+  (300 of 300). We kept our own frame-pointer walker, because the agent needs that one
+  open to pause threads and neither library is on the default image. The price is that
+  code built without frame pointers is not unwound (0 of 300 stacks reach the entry
+  function), so the docs say to build with `-fno-omit-frame-pointer`.
 - **No QNX hardware.** VMware would not boot QNX on our PC with Hyper-V on, so the guest
   runs under QEMU with KVM inside WSL2.
 
@@ -113,9 +128,10 @@ already knows who every blocked thread is waiting for.
 
 ### What's next
 
-A VS Code command that records and opens the flame graph in one step; DWARF unwinding for
-libraries built without frame pointers; aarch64, so it can run on a Raspberry Pi 4 with
-QNX 8.0; and a rerun of every measurement on real hardware.
+A VS Code command that records and opens the flame graph in one step; unwinding for code
+built without frame pointers (both libraries work on QNX 8.0 if the agent gave up its write
+open of the process, see above); aarch64, so it can run on a Raspberry Pi 4 with QNX 8.0;
+and a rerun of every measurement on real hardware.
 
 ## Built with
 
@@ -148,8 +164,10 @@ categories. They share no code with ntoflame. [Arvind: list their names and link
 
 Claude helped write code and docs during development. The optional `explain` command calls
 Claude at run time only when the user sets an API key and passes `--live`; by default it
-uses recorded responses and makes no network calls. No live calls were made for this
-submission.
+uses recorded responses and makes no network calls. Live calls made during development: 21 (two
+`explain` calls whose replies are committed in `evidence/explain/`, and 19 in the tune
+loop's reduced comparison, `evidence/tune/ablation/`). Every reply is saved, so each can
+be replayed without a key.
 
 ## Rules checklist
 
@@ -157,5 +175,5 @@ submission.
 - [x] The words "trace" or "tracing" are not used to describe ntoflame.
 - [x] Never claims "QNX has no profiler".
 - [x] No QNX SDK files in the repository.
-- [ ] Video under 3 minutes (script: `docs/voiceover-script.md`, 417 words).
+- [ ] Video under 3 minutes (script: `docs/voiceover-script.md`, 416 words).
 - [ ] Numbers refreshed from the quiet-machine run.
