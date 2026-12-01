@@ -18,6 +18,11 @@ CSTRICT := -std=c11 -Wall -Wextra -Werror
 # Frame pointers on and functions kept in source order, so the probe can
 # grade sampled ips against nftarget's own function ranges.
 CPROBE  := -O1 -fno-omit-frame-pointer -fno-optimize-sibling-calls
+# gcc also needs these two to keep the functions in source order. clang keeps
+# the order without them and rejects them, so add them only if CC takes them.
+CORDER  := $(shell $(CC) -Werror -fno-toplevel-reorder -fno-reorder-functions \
+             -fsyntax-only -x c /dev/null 2>/dev/null && \
+             echo -fno-toplevel-reorder -fno-reorder-functions)
 BUILD   := build
 NPM     ?= npm
 
@@ -31,7 +36,7 @@ $(BUILD):
 # The portable target workload. Built with the host compiler for the smoke
 # tests; the same file is cross-built for QNX by `make qnx`.
 $(BUILD)/nftarget: probes/nftarget.c | $(BUILD)
-	$(CC) $(CSTRICT) $(CPROBE) -pthread -o $@ probes/nftarget.c
+	$(CC) $(CSTRICT) $(CPROBE) $(CORDER) -pthread -o $@ probes/nftarget.c
 
 # The portable sampler core, its unit tests and the simulated-target recorder.
 # -O1 -g keeps the tests fast and debuggable; -pedantic holds the core to C11.
