@@ -3,15 +3,14 @@ ntoflame report for patch-3.nfl
 
 What was recorded
 -----------------
-  Process       pid 20103190, CPU mode (counts only time spent running)
-  Length        8.0 seconds, 3,928 samples at about 499 per second
+  Process       pid 17408022, CPU mode (counts only time spent running)
+  Length        8.0 seconds, 3,980 samples at about 499 per second
   Run finished  yes, cleanly
-  Dropped       65 ticks (1.6% of all ticks; a tick is one planned sample)
-  Sampler cost  the sampler itself used 4.2% of one CPU
-  Stack note    2 samples had a stack cut short, so outer callers may be missing.
-  Stack note    2,025 samples had one caller guessed from the top of the stack (used for leaf
+  Dropped       1 ticks (0.0% of all ticks; a tick is one planned sample)
+  Sampler cost  the sampler itself used 1.4% of one CPU
+  Stack note    2,040 samples had one caller guessed from the top of the stack (used for leaf
                 functions).
-  Stack note    3,912 samples were taken while the thread was paused briefly, for an exact read.
+  Stack note    3,979 samples were taken while the thread was paused briefly, for an exact read.
 
 How to read the numbers
 -----------------------
@@ -23,34 +22,34 @@ Where time goes, counting everything a function calls
 -----------------------------------------------------
   Share of samples where the function was anywhere on the stack, including time in functions it
   called.
-   99.9% (99.7 to 99.9)  _start  (patch-3)
-   99.9% (99.7 to 99.9)  main  (patch-3)
-   99.9% (99.7 to 99.9)  tally_run  (patch-3)
-   90.2% (89.3 to 91.1)  add_record  (patch-3)
-   35.7% (34.3 to 37.3)  field  (patch-3)
-   29.4% (27.9 to 30.8)  pthread_mutex_unlock  (libc.so.6)
-   25.4% (24.0 to 26.7)  malloc  (libc.so.6)
-   24.6% (23.2 to 25.9)  free  (libc.so.6)
-   19.8% (18.5 to 21.0)  snprintf  (libc.so.6)
-   18.6% (17.4 to 19.8)  _Printf  (libc.so.6)
-    9.0% (8.2 to 9.9)    find_group  (patch-3)
-    5.9% (5.2 to 6.6)    memchr  (libc.so.6)
+  100.0% (99.9 to 100.0)  _start  (patch-3)
+  100.0% (99.9 to 100.0)  main  (patch-3)
+  100.0% (99.9 to 100.0)  tally_run  (patch-3)
+   93.0% (92.2 to 93.8)   add_record  (patch-3)
+   36.5% (35.0 to 38.0)   field  (patch-3)
+   33.4% (32.0 to 34.9)   pthread_mutex_unlock  (libc.so.6)
+   28.7% (27.4 to 30.2)   free  (libc.so.6)
+   25.8% (24.4 to 27.1)   malloc  (libc.so.6)
+   18.8% (17.7 to 20.1)   snprintf  (libc.so.6)
+   17.9% (16.7 to 19.1)   _Printf  (libc.so.6)
+    8.1% (7.3 to 9.0)     find_group  (patch-3)
+    6.1% (5.4 to 6.9)     pthread_mutex_lock  (libc.so.6)
 
 Where time goes, inside the function itself
 -------------------------------------------
   Share of samples where the function was the one running or waiting, not something it called.
-   29.4% (27.9 to 30.8)  pthread_mutex_unlock  (libc.so.6)
-    9.1% (8.2 to 10.0)   field  (patch-3)
-    5.9% (5.2 to 6.6)    memchr  (libc.so.6)
-    5.8% (5.1 to 6.6)    find_group  (patch-3)
+   33.4% (32.0 to 34.9)  pthread_mutex_unlock  (libc.so.6)
+    9.7% (8.9 to 10.7)   field  (patch-3)
+    6.1% (5.4 to 6.9)    find_group  (patch-3)
+    6.1% (5.4 to 6.9)    pthread_mutex_lock  (libc.so.6)
     5.7% (5.0 to 6.5)    pthread_mutex_trylock  (libc.so.6)
-    5.7% (5.0 to 6.4)    _Printf  (libc.so.6)
-    5.4% (4.8 to 6.2)    pthread_mutex_lock  (libc.so.6)
-    3.6% (3.0 to 4.2)    strcmp  (libc.so.6)
-    2.4% (2.0 to 2.9)    _Puttxt  (libc.so.6)
-    2.3% (1.9 to 2.8)    mspace_free  (libc.so.6)
-    2.0% (1.6 to 2.5)    mspace_malloc  (libc.so.6)
-    1.9% (1.5 to 2.4)    _Mbtowc  (libc.so.6)
+    4.6% (4.0 to 5.3)    _Printf  (libc.so.6)
+    3.8% (3.3 to 4.5)    memchr  (libc.so.6)
+    2.6% (2.2 to 3.2)    mspace_free  (libc.so.6)
+    2.5% (2.1 to 3.0)    _Puttxt  (libc.so.6)
+    2.4% (1.9 to 2.9)    strcmp  (libc.so.6)
+    2.0% (1.6 to 2.5)    malloc  (libc.so.6)
+    2.0% (1.6 to 2.5)    strlen  (libc.so.6)
 
 Time spent waiting
 ------------------
@@ -64,10 +63,8 @@ What the threads were doing
 Threads
 -------
   Samples taken from each thread.
-  1  3,928 samples  100.0%  
+  1  3,980 samples  100.0%  
 
 Things to know
 --------------
-  - 65 of 3,998 sampling ticks (1.6%) were dropped, so the numbers below rest on fewer samples than
-    planned.
   - This run counts only time on the CPU, so time spent blocked or waiting is not shown.

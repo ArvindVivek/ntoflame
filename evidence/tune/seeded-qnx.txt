@@ -4,16 +4,16 @@ agent: recorded replies from tests/fixtures/tune/seeded; sees: source and ntofla
 rule: keep a patch only if the 95% lower bound of median(baseline time) / median(patched time) is above 1.05
       (15 alternating runs per side, 10,000 bootstrap resamples, seed 1), and every run prints
       input hash b39e15a8378622bf and output hash d562d534c0c73849
-repo: 7e7d821; date: 2026-12-01T06:14:08Z
+repo: c9b500a; date: 2026-12-01T12:00:09Z
 
  1. ACCEPTED at the gate step: linear search in find_group
-    faster: ratio 8.204, 95% interval 7.145 to 8.878, lower bound above 1.05
+    faster: ratio 7.821, 95% interval 7.708 to 7.953, lower bound above 1.05
  2. ACCEPTED at the gate step: bubble sort in sort_groups
-    faster: ratio 1.574, 95% interval 1.258 to 1.761, lower bound above 1.05
+    faster: ratio 1.453, 95% interval 1.428 to 1.472, lower bound above 1.05
  3. ACCEPTED at the gate step: sscanf to read a number
-    faster: ratio 1.458, 95% interval 1.257 to 1.673, lower bound above 1.05
+    faster: ratio 1.399, 95% interval 1.387 to 1.423, lower bound above 1.05
  4. ACCEPTED at the gate step: field() rescans the line and copies every column
-    faster: ratio 6.911, 95% interval 6.704 to 8.098, lower bound above 1.05
+    faster: ratio 6.714, 95% interval 6.628 to 6.856, lower bound above 1.05
 
 frozen files, sha256 at the start: bench.c a200d5c4e5d3bb1e, tally.h e7c20d4410faad77, frozen.json a5e8ae54a2d5d740
 RESULT 4 experiments, 4 accepted, 0 refused

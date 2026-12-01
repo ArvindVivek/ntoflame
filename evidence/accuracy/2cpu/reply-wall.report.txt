@@ -3,15 +3,15 @@ ntoflame report for reply-wall.nfl
 
 What was recorded
 -----------------
-  Process       pid 51310614, wall-clock mode (counts time spent waiting as well as time spent running)
-  Length        20.0 seconds, 29,967 samples at about 499 per second
+  Process       pid 2813974, wall-clock mode (counts time spent waiting as well as time spent running)
+  Length        20.0 seconds, 29,913 samples at about 499 per second
   Run finished  yes, cleanly
-  Dropped       1 ticks (0.0% of all ticks; a tick is one planned sample)
-  Sampler cost  the sampler itself used 1.3% of one CPU
-  Stack note    29,967 samples had one caller guessed from the top of the stack (used for leaf
+  Dropped       0 ticks (0.0% of all ticks; a tick is one planned sample)
+  Sampler cost  the sampler itself used 1.1% of one CPU
+  Stack note    29,913 samples had one caller guessed from the top of the stack (used for leaf
                 functions).
-  Stack note    3,904 samples were taken while the thread was paused briefly, for an exact read.
-  Stack note    26,063 samples reused the previous stack because the thread was still blocked in the
+  Stack note    3,851 samples were taken while the thread was paused briefly, for an exact read.
+  Stack note    26,062 samples reused the previous stack because the thread was still blocked in the
                 same place.
 
 How to read the numbers
@@ -25,52 +25,51 @@ Where time goes, counting everything a function calls
   Share of samples where the function was anywhere on the stack, including time in functions it
   called.
    66.7% (66.1 to 67.2)  __thread_entry  (libc.so.6)
-   66.6% (66.0 to 67.1)  TimerTimeout  (libc.so.6)
-   66.6% (66.0 to 67.1)  timer_timeout  (libc.so.6)
+   66.6% (66.1 to 67.1)  TimerTimeout  (libc.so.6)
+   66.6% (66.1 to 67.1)  timer_timeout  (libc.so.6)
    33.3% (32.8 to 33.9)  MsgSend  (libc.so.6)
    33.3% (32.8 to 33.9)  _start  (nftarget)
    33.3% (32.8 to 33.9)  client_call  (nftarget)
    33.3% (32.8 to 33.9)  main  (nftarget)
    33.3% (32.8 to 33.9)  server_main  (nftarget)
    33.3% (32.8 to 33.9)  worker_main  (nftarget)
-    0.1% (0.0 to 0.1)    MsgReceive  (libc.so.6)
+    0.0% (0.0 to 0.1)    MsgReceive  (libc.so.6)
     0.0% (0.0 to 0.1)    MsgReply  (libc.so.6)
 
 Where time goes, inside the function itself
 -------------------------------------------
   Share of samples where the function was the one running or waiting, not something it called.
-   66.6% (66.0 to 67.1)  TimerTimeout  (libc.so.6)
+   66.6% (66.1 to 67.1)  TimerTimeout  (libc.so.6)
    33.3% (32.8 to 33.9)  MsgSend  (libc.so.6)
-    0.1% (0.0 to 0.1)    MsgReceive  (libc.so.6)
+    0.0% (0.0 to 0.1)    MsgReceive  (libc.so.6)
     0.0% (0.0 to 0.1)    MsgReply  (libc.so.6)
 
 Time spent waiting
 ------------------
   Share of samples where a thread was blocked, and the function that was waiting.
-   66.1% (65.6 to 66.6)  [SLEEP]  in TimerTimeout
+   66.3% (65.7 to 66.8)  [SLEEP]  in TimerTimeout
    33.3% (32.8 to 33.8)  [REPLY: waiting on nftarget]  in MsgSend
-    0.2% (0.1 to 0.2)    [READY: preempted]  in TimerTimeout
-    0.0% (0.0 to 0.1)    [READY: preempted]  in MsgReceive
-    0.0% (0.0 to 0.1)    [RECEIVE: idle, waiting for a message]  in TimerTimeout
-    0.0% (0.0 to 0.0)    [READY: preempted]  in MsgReply
+    0.1% (0.1 to 0.2)    [READY: preempted]  in TimerTimeout
+    0.0% (0.0 to 0.0)    [READY: preempted]  in MsgSend
     0.0% (0.0 to 0.0)    [RECEIVE: idle, waiting for a message]  in MsgReceive
-    0.0% (0.0 to 0.0)    [MUTEX: waiting for a lock]  in TimerTimeout
+    0.0% (0.0 to 0.0)    [RECEIVE: idle, waiting for a message]  in TimerTimeout
+    0.0% (0.0 to 0.0)    [READY: preempted]  in MsgReceive
+    0.0% (0.0 to 0.0)    [READY: preempted]  in MsgReply
     0.0% (0.0 to 0.0)    [SEND: waiting for nftarget to receive]  in MsgSend
 
 What the threads were doing
 ---------------------------
   Share of samples spent in each thread state; RUNNING means on the CPU.
-  SLEEP     66.1% (65.6 to 66.6)
+  SLEEP     66.3% (65.7 to 66.8)
   REPLY     33.3% (32.8 to 33.8)
-  RUNNING    0.3% (0.3 to 0.4)
-  READY      0.2% (0.2 to 0.3)
+  RUNNING    0.2% (0.2 to 0.3)
+  READY      0.2% (0.1 to 0.2)
   RECEIVE    0.0% (0.0 to 0.1)
-  MUTEX      0.0% (0.0 to 0.0)
   SEND       0.0% (0.0 to 0.0)
 
 Threads
 -------
   Samples taken from each thread.
-  1  9,989 samples   33.3%  
-  2  9,989 samples   33.3%  
-  3  9,989 samples   33.3%  
+  1  9,971 samples   33.3%  
+  2  9,971 samples   33.3%  
+  3  9,971 samples   33.3%  

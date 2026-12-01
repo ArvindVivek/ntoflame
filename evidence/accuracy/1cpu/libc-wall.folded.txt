@@ -1,30 +1,28 @@
-tid 1;_start;main;timer_timeout;TimerTimeout;[SLEEP] 9061
-tid 3;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r;[MUTEX: waiting for a lock] 4960
-tid 2;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r;[MUTEX: waiting for a lock] 4952
-tid 2;__thread_entry;worker_main;libc_work;write;MsgSendv 2873
-tid 3;__thread_entry;worker_main;libc_work;write;MsgSendv 2857
-tid 3;__thread_entry;worker_main;libc_work;write;MsgSendv;[REPLY: waiting on procnto-smp-instr] 1975
-tid 2;__thread_entry;worker_main;libc_work;write;MsgSendv;[REPLY: waiting on procnto-smp-instr] 1949
-tid 1;_start;main;timer_timeout;TimerTimeout;[READY: preempted] 910
-tid 2;__thread_entry;worker_main;libc_work;write 75
-tid 2;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r 60
-tid 3;__thread_entry;worker_main;libc_work;write 60
-tid 3;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r 36
-tid 3;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r;[READY: preempted] 34
-tid 2;__thread_entry;worker_main;libc_work 23
-tid 3;__thread_entry;worker_main;libc_work 20
-tid 3;__thread_entry;worker_main;libc_work;SyncMutexUnlock_r 16
-tid 2;__thread_entry;worker_main;libc_work;SyncMutexUnlock_r 15
-tid 2;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r;[READY: preempted] 10
+tid 1;_start;main;timer_timeout;TimerTimeout;[SLEEP] 9059
+tid 2;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r;[MUTEX: waiting for a lock] 4982
+tid 3;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r;[MUTEX: waiting for a lock] 4940
+tid 3;__thread_entry;worker_main;libc_work;write;MsgSendv 2832
+tid 2;__thread_entry;worker_main;libc_work;write;MsgSendv 2819
+tid 3;__thread_entry;worker_main;libc_work;write;MsgSendv;[REPLY: waiting on procnto-smp-instr] 2013
+tid 2;__thread_entry;worker_main;libc_work;write;MsgSendv;[REPLY: waiting on procnto-smp-instr] 2004
+tid 1;_start;main;timer_timeout;TimerTimeout;[READY: preempted] 916
+tid 3;__thread_entry;worker_main;libc_work;write 72
+tid 2;__thread_entry;worker_main;libc_work;write 50
+tid 2;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r 46
+tid 3;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r 41
+tid 2;__thread_entry;worker_main;libc_work 28
+tid 3;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r;[READY: preempted] 24
+tid 3;__thread_entry;worker_main;libc_work 23
+tid 2;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r;[READY: preempted] 20
+tid 2;__thread_entry;worker_main;libc_work;SyncMutexUnlock_r 16
+tid 3;__thread_entry;worker_main;libc_work;SyncMutexUnlock_r 13
 tid 3;__thread_entry;worker_main;libc_work;SyncMutexUnlock_r;[READY: preempted] 7
-tid 2;__thread_entry;worker_main;libc_work;SyncMutexUnlock_r;[READY: preempted] 5
-tid 3;__thread_entry;worker_main;write 3
-tid 2;__thread_entry;fsync_work;worker_main;[READY: preempted] 2
-tid 2;__thread_entry;worker_main;libc_work;write;libc.so.6+0x25b30 2
-tid 2;__thread_entry;worker_main;write 2
-tid 2;__thread_entry;worker_main;libc_work;nftarget+0xdc0 1
-tid 2;__thread_entry;worker_main;libc_work;pthread_mutex_lock 1
-tid 2;__thread_entry;worker_main;libc_work;pthread_mutex_unlock 1
-tid 3;__thread_entry;worker_main;libc_work;[READY: preempted] 1
-tid 3;__thread_entry;worker_main;libc_work;nftarget+0xdc0 1
-tid 3;__thread_entry;worker_main;libc_work;write;libc.so.6+0x25b30 1
+tid 3;__thread_entry;worker_main;libc_work;pthread_mutex_unlock 4
+tid 2;__thread_entry;worker_main;libc_work;pthread_mutex_unlock 3
+tid 3;__thread_entry;worker_main;libc_work;nftarget+0xdc0 3
+tid 2;__thread_entry;fsync_work;worker_main 2
+tid 2;__thread_entry;worker_main;libc_work;SyncMutexUnlock_r;[READY: preempted] 2
+tid 2;__thread_entry;worker_main;libc_work;nftarget+0xdc0 2
+tid 3;__thread_entry;worker_main;libc_work;pthread_mutex_lock 2
+tid 2;__thread_entry;worker_main;libc_work;write;MsgSendv;[READY: preempted] 1
+tid 3;__thread_entry;worker_main;libc_work;nftarget+0xe50 1

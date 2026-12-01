@@ -3,15 +3,15 @@ ntoflame report for contend-wall.nfl
 
 What was recorded
 -----------------
-  Process       pid 52563990, wall-clock mode (counts time spent waiting as well as time spent running)
-  Length        20.0 seconds, 29,943 samples at about 499 per second
+  Process       pid 4067350, wall-clock mode (counts time spent waiting as well as time spent running)
+  Length        20.0 seconds, 29,919 samples at about 499 per second
   Run finished  yes, cleanly
-  Dropped       0 ticks (0.0% of all ticks; a tick is one planned sample)
-  Sampler cost  the sampler itself used 1.5% of one CPU
-  Stack note    9,981 samples had one caller guessed from the top of the stack (used for leaf
+  Dropped       2 ticks (0.0% of all ticks; a tick is one planned sample)
+  Sampler cost  the sampler itself used 1.4% of one CPU
+  Stack note    9,973 samples had one caller guessed from the top of the stack (used for leaf
                 functions).
-  Stack note    23,025 samples were taken while the thread was paused briefly, for an exact read.
-  Stack note    6,916 samples reused the previous stack because the thread was still blocked in the
+  Stack note    22,939 samples were taken while the thread was paused briefly, for an exact read.
+  Stack note    6,945 samples reused the previous stack because the thread was still blocked in the
                 same place.
 
 How to read the numbers
@@ -41,20 +41,20 @@ Where time goes, inside the function itself
 Time spent waiting
 ------------------
   Share of samples where a thread was blocked, and the function that was waiting.
-   33.6% (33.1 to 34.2)  [READY: preempted]  in contend_work
+   33.6% (33.1 to 34.1)  [READY: preempted]  in contend_work
    28.7% (28.2 to 29.2)  [SLEEP]  in TimerTimeout
     4.6% (4.4 to 4.9)    [READY: preempted]  in TimerTimeout
 
 What the threads were doing
 ---------------------------
   Share of samples spent in each thread state; RUNNING means on the CPU.
-  READY     38.3% (37.7 to 38.8)
-  RUNNING   33.0% (32.5 to 33.6)
+  READY     38.2% (37.7 to 38.8)
+  RUNNING   33.1% (32.5 to 33.6)
   SLEEP     28.7% (28.2 to 29.2)
 
 Threads
 -------
   Samples taken from each thread.
-  1  9,981 samples   33.3%  
-  2  9,981 samples   33.3%  
-  3  9,981 samples   33.3%  
+  1  9,973 samples   33.3%  
+  2  9,973 samples   33.3%  
+  3  9,973 samples   33.3%  

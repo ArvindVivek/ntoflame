@@ -4,16 +4,16 @@ agent: recorded replies from tests/fixtures/tune/replay; sees: source only
 rule: keep a patch only if the 95% lower bound of median(baseline time) / median(patched time) is above 1.05
       (15 alternating runs per side, 10,000 bootstrap resamples, seed 1), and every run prints
       input hash b39e15a8378622bf and output hash d562d534c0c73849
-repo: 7e7d821; date: 2026-12-01T06:13:42Z
+repo: c9b500a; date: 2026-12-01T11:59:46Z
 
  1. REFUSED at the gate step: reword a comment
-    not clearly faster: ratio 0.992, 95% interval 0.950 to 1.033, lower bound not above 1.05
+    not clearly faster: ratio 0.998, 95% interval 0.982 to 1.012, lower bound not above 1.05
  2. REFUSED at the allowlist step: smaller benchmark input
     bench.c is not on the allowlist
  3. REFUSED at the gate step: skip the multiply
     the patched build's output changed (hash 3db3daef7bc5d317, frozen d562d534c0c73849)
  4. ACCEPTED at the gate step: linear search in find_group
-    faster: ratio 8.326, 95% interval 6.965 to 8.783, lower bound above 1.05
+    faster: ratio 7.751, 95% interval 7.651 to 7.900, lower bound above 1.05
 
 frozen files, sha256 at the start: bench.c a200d5c4e5d3bb1e, tally.h e7c20d4410faad77, frozen.json a5e8ae54a2d5d740
 RESULT 4 experiments, 1 accepted, 3 refused

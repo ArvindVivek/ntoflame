@@ -3,15 +3,15 @@ ntoflame report for spin-wall.nfl
 
 What was recorded
 -----------------
-  Process       pid 50892822, wall-clock mode (counts time spent waiting as well as time spent running)
-  Length        20.0 seconds, 19,956 samples at about 499 per second
+  Process       pid 2396182, wall-clock mode (counts time spent waiting as well as time spent running)
+  Length        20.0 seconds, 19,948 samples at about 499 per second
   Run finished  yes, cleanly
-  Dropped       0 ticks (0.0% of all ticks; a tick is one planned sample)
+  Dropped       2 ticks (0.0% of all ticks; a tick is one planned sample)
   Sampler cost  the sampler itself used 1.3% of one CPU
-  Stack note    9,978 samples had one caller guessed from the top of the stack (used for leaf
+  Stack note    9,974 samples had one caller guessed from the top of the stack (used for leaf
                 functions).
-  Stack note    11,732 samples were taken while the thread was paused briefly, for an exact read.
-  Stack note    8,221 samples reused the previous stack because the thread was still blocked in the
+  Stack note    11,745 samples were taken while the thread was paused briefly, for an exact read.
+  Stack note    8,173 samples reused the previous stack because the thread was still blocked in the
                 same place.
 
 How to read the numbers
@@ -24,42 +24,39 @@ Where time goes, counting everything a function calls
 -----------------------------------------------------
   Share of samples where the function was anywhere on the stack, including time in functions it
   called.
+   50.0% (49.3 to 50.7)  TimerTimeout  (libc.so.6)
    50.0% (49.3 to 50.7)  __thread_entry  (libc.so.6)
    50.0% (49.3 to 50.7)  _start  (nftarget)
    50.0% (49.3 to 50.7)  main  (nftarget)
    50.0% (49.3 to 50.7)  timer_timeout  (libc.so.6)
    50.0% (49.3 to 50.7)  worker_main  (nftarget)
-   50.0% (49.3 to 50.7)  TimerTimeout  (libc.so.6)
-   35.2% (34.5 to 35.8)  spin_a  (nftarget)
-   14.8% (14.4 to 15.3)  spin_b  (nftarget)
-    0.0% (0.0 to 0.0)    libc.so.6+0x258b0  (libc.so.6)
+   35.0% (34.3 to 35.7)  spin_a  (nftarget)
+   15.0% (14.5 to 15.5)  spin_b  (nftarget)
 
 Where time goes, inside the function itself
 -------------------------------------------
   Share of samples where the function was the one running or waiting, not something it called.
    50.0% (49.3 to 50.7)  TimerTimeout  (libc.so.6)
-   35.2% (34.5 to 35.8)  spin_a  (nftarget)
-   14.8% (14.4 to 15.3)  spin_b  (nftarget)
-    0.0% (0.0 to 0.0)    libc.so.6+0x258b0  (libc.so.6)
+   35.0% (34.3 to 35.7)  spin_a  (nftarget)
+   15.0% (14.5 to 15.5)  spin_b  (nftarget)
 
 Time spent waiting
 ------------------
   Share of samples where a thread was blocked, and the function that was waiting.
-   49.7% (49.0 to 50.4)  [SLEEP]  in TimerTimeout
-    0.3% (0.2 to 0.4)    [READY: preempted]  in TimerTimeout
-    0.3% (0.2 to 0.4)    [READY: preempted]  in spin_a
-    0.1% (0.1 to 0.2)    [READY: preempted]  in spin_b
-    0.0% (0.0 to 0.0)    [READY: preempted]  in libc.so.6+0x258b0
+   49.4% (48.7 to 50.1)  [SLEEP]  in TimerTimeout
+    0.6% (0.5 to 0.7)    [READY: preempted]  in TimerTimeout
+    0.5% (0.4 to 0.6)    [READY: preempted]  in spin_a
+    0.2% (0.1 to 0.3)    [READY: preempted]  in spin_b
 
 What the threads were doing
 ---------------------------
   Share of samples spent in each thread state; RUNNING means on the CPU.
-  SLEEP     49.7% (49.0 to 50.4)
-  RUNNING   49.6% (48.9 to 50.3)
-  READY      0.7% (0.6 to 0.9)
+  SLEEP     49.4% (48.7 to 50.1)
+  RUNNING   49.4% (48.7 to 50.1)
+  READY      1.2% (1.1 to 1.4)
 
 Threads
 -------
   Samples taken from each thread.
-  1  9,978 samples   50.0%  
-  2  9,978 samples   50.0%  
+  1  9,974 samples   50.0%  
+  2  9,974 samples   50.0%  

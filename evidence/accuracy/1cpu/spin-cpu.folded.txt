@@ -1,4 +1,3 @@
-tid 2;__thread_entry;worker_main;spin_a 6964
-tid 2;__thread_entry;worker_main;spin_b 2999
-tid 1;_start;main;timer_timeout;TimerTimeout 2
-tid 2;__thread_entry;fsync_work;worker_main 1
+tid 2;__thread_entry;worker_main;spin_a 7045
+tid 2;__thread_entry;worker_main;spin_b 2930
+tid 1;_start;main;timer_timeout;TimerTimeout 1

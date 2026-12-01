@@ -1,8 +1,6 @@
-tid 1;_start;main;timer_timeout;TimerTimeout;[SLEEP] 9916
-tid 2;__thread_entry;worker_main;spin_a 6962
-tid 2;__thread_entry;worker_main;spin_b 2932
-tid 1;_start;main;timer_timeout;TimerTimeout;[READY: preempted] 60
-tid 2;__thread_entry;worker_main;spin_a;[READY: preempted] 55
-tid 2;__thread_entry;worker_main;spin_b;[READY: preempted] 29
-tid 1;_start;main;timer_timeout;TimerTimeout 1
-tid 1;_start;main;timer_timeout;libc.so.6+0x258b0;[READY: preempted] 1
+tid 1;_start;main;timer_timeout;TimerTimeout;[SLEEP] 9856
+tid 2;__thread_entry;worker_main;spin_a 6893
+tid 2;__thread_entry;worker_main;spin_b 2954
+tid 1;_start;main;timer_timeout;TimerTimeout;[READY: preempted] 118
+tid 2;__thread_entry;worker_main;spin_a;[READY: preempted] 90
+tid 2;__thread_entry;worker_main;spin_b;[READY: preempted] 37

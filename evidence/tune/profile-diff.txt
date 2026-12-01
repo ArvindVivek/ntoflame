@@ -1,8 +1,8 @@
 ntoflame diff: tally-before.nfl -> tally-after.nfl
 ==================================================
 
-Before: tally-before.nfl, 4,972 samples.
-After:  tally-after.nfl, 4,982 samples.
+Before: tally-before.nfl, 4,968 samples.
+After:  tally-after.nfl, 4,949 samples.
 
 Each percentage is the share of samples where the function was anywhere on the stack, including time
 in functions it called. Change is after minus before, in percentage points, with a 95% range in
@@ -10,45 +10,43 @@ brackets. A function is marked "changed" only when that range stays clear of zer
 difference could be chance, and it is marked "no clear change". Ranges come from 2,000 resamples
 with seed 1, so the same two files always give the same answer.
 
-39 of 39 functions changed clearly.
+37 of 37 functions changed clearly.
 
 Verdict        Before   After  Change                            Function
 changed, up      0.0%  100.0%  +100.0 points (+100.0 to +100.0)  _start  (tally-after)
-changed, down  100.0%    0.0%  -100.0 points (-100.0 to -100.0)  _start  (tally-before)
 changed, up      0.0%  100.0%  +100.0 points (+100.0 to +100.0)  main  (tally-after)
-changed, down  100.0%    0.0%  -100.0 points (-100.0 to -100.0)  main  (tally-before)
 changed, up      0.0%  100.0%  +100.0 points (+100.0 to +100.0)  tally_run  (tally-after)
-changed, down  100.0%    0.0%  -100.0 points (-100.0 to -100.0)  tally_run  (tally-before)
-changed, down   95.7%    0.0%  -95.7 points (-96.2 to -95.1)     add_record  (tally-before)
-changed, down   86.3%    0.0%  -86.3 points (-87.2 to -85.3)     find_group  (tally-before)
-changed, up      0.0%   67.5%  +67.5 points (+66.2 to +68.8)     add_record  (tally-after)
-changed, down   78.7%   25.9%  -52.9 points (-54.5 to -51.1)     strcmp  (libc.so.6)
-changed, up      0.0%   29.9%  +29.9 points (+28.6 to +31.2)     sort_groups  (tally-after)
-changed, up      0.0%   19.7%  +19.7 points (+18.6 to +20.8)     number  (tally-after)
-changed, up      0.0%   18.4%  +18.4 points (+17.4 to +19.5)     field  (tally-after)
-changed, up      3.5%   19.2%  +15.6 points (+14.5 to +16.8)     sscanf  (libc.so.6)
-changed, up      3.5%   18.7%  +15.2 points (+14.0 to +16.4)     _Scanf  (libc.so.6)
-changed, up      2.6%   16.0%  +13.4 points (+12.3 to +14.5)     pthread_mutex_unlock  (libc.so.6)
-changed, up      1.7%   12.7%  +10.9 points (+10.0 to +11.9)     malloc  (libc.so.6)
-changed, up      2.0%   12.8%  +10.9 points (+9.9 to +11.9)      free  (libc.so.6)
-changed, up      1.2%   10.4%  +9.2 points (+8.3 to +10.1)       snprintf  (libc.so.6)
-changed, up      1.2%    9.9%  +8.7 points (+7.8 to +9.7)        _Printf  (libc.so.6)
-changed, up      1.7%    9.8%  +8.0 points (+7.1 to +8.9)        _Getint  (libc.so.6)
-changed, down    5.3%    0.0%  -5.3 points (-6.0 to -4.7)        tally-before+0x9c0  (tally-before)
-changed, up      0.0%    5.1%  +5.1 points (+4.5 to +5.7)        find_group  (tally-after)
-changed, up      0.8%    4.8%  +4.0 points (+3.4 to +4.7)        memchr  (libc.so.6)
-changed, down    3.7%    0.0%  -3.7 points (-4.3 to -3.2)        sort_groups  (tally-before)
-changed, down    3.7%    0.0%  -3.7 points (-4.2 to -3.2)        number  (tally-before)
-changed, up      0.4%    3.1%  +2.7 points (+2.2 to +3.3)        pthread_mutex_lock  (libc.so.6)
-changed, down    2.5%    0.0%  -2.5 points (-2.9 to -2.0)        field  (tally-before)
-changed, up      0.3%    2.6%  +2.3 points (+1.8 to +2.8)        _Putfld  (libc.so.6)
-changed, up      0.3%    2.4%  +2.1 points (+1.7 to +2.6)        _Stoint  (libc.so.6)
+changed, down  100.0%    0.0%  -100.0 points (-100.0 to -99.9)   _start  (tally-before)
+changed, down  100.0%    0.0%  -100.0 points (-100.0 to -99.9)   main  (tally-before)
+changed, down  100.0%    0.0%  -100.0 points (-100.0 to -99.9)   tally_run  (tally-before)
+changed, down   95.5%    0.0%  -95.5 points (-96.1 to -94.9)     add_record  (tally-before)
+changed, down   86.2%    0.0%  -86.2 points (-87.2 to -85.2)     find_group  (tally-before)
+changed, up      0.0%   66.2%  +66.2 points (+64.8 to +67.5)     add_record  (tally-after)
+changed, down   78.9%   26.1%  -52.8 points (-54.4 to -51.1)     strcmp  (libc.so.6)
+changed, up      0.0%   31.0%  +31.0 points (+29.7 to +32.3)     sort_groups  (tally-after)
+changed, up      0.0%   19.2%  +19.2 points (+18.1 to +20.3)     number  (tally-after)
+changed, up      0.0%   18.0%  +18.0 points (+16.9 to +19.1)     field  (tally-after)
+changed, up      3.2%   18.6%  +15.4 points (+14.3 to +16.6)     sscanf  (libc.so.6)
+changed, up      3.2%   18.1%  +15.0 points (+13.8 to +16.2)     _Scanf  (libc.so.6)
+changed, up      2.1%   16.2%  +14.2 points (+13.1 to +15.3)     pthread_mutex_unlock  (libc.so.6)
+changed, up      1.7%   13.3%  +11.5 points (+10.5 to +12.5)     free  (libc.so.6)
+changed, up      1.9%   13.1%  +11.2 points (+10.2 to +12.2)     malloc  (libc.so.6)
+changed, up      1.2%   10.1%  +8.9 points (+8.1 to +9.8)        snprintf  (libc.so.6)
+changed, up      1.0%    9.4%  +8.4 points (+7.5 to +9.2)        _Printf  (libc.so.6)
+changed, up      1.5%    9.0%  +7.5 points (+6.6 to +8.3)        _Getint  (libc.so.6)
+changed, down    6.0%    0.0%  -6.0 points (-6.7 to -5.3)        tally-before+0x9c0  (tally-before)
+changed, up      0.0%    4.6%  +4.6 points (+4.0 to +5.2)        find_group  (tally-after)
+changed, down    4.1%    0.0%  -4.1 points (-4.7 to -3.6)        sort_groups  (tally-before)
+changed, up      0.8%    4.7%  +3.9 points (+3.3 to +4.5)        memchr  (libc.so.6)
+changed, down    3.4%    0.0%  -3.4 points (-3.9 to -2.9)        number  (tally-before)
+changed, up      0.4%    3.4%  +3.0 points (+2.5 to +3.6)        pthread_mutex_lock  (libc.so.6)
+changed, down    2.7%    0.0%  -2.7 points (-3.2 to -2.3)        field  (tally-before)
+changed, up      0.4%    2.7%  +2.3 points (+1.8 to +2.8)        pthread_mutex_trylock  (libc.so.6)
 changed, up      0.0%    2.0%  +2.0 points (+1.6 to +2.4)        tally-after+0xa00  (tally-after)
-changed, up      0.3%    2.3%  +2.0 points (+1.6 to +2.4)        pthread_mutex_trylock  (libc.so.6)
-changed, up      0.2%    1.9%  +1.7 points (+1.3 to +2.1)        _Puttxt  (libc.so.6)
-changed, up      0.2%    1.9%  +1.7 points (+1.3 to +2.1)        _Mbtowcx  (libc.so.6)
-changed, up      0.4%    1.7%  +1.3 points (+1.0 to +1.8)        _Wctob  (libc.so.6)
-changed, up      0.2%    1.4%  +1.2 points (+0.8 to +1.5)        _Mbtowc  (libc.so.6)
-changed, up      0.1%    1.2%  +1.1 points (+0.8 to +1.4)        mspace_free  (libc.so.6)
-changed, up      0.1%    1.2%  +1.1 points (+0.8 to +1.4)        strlen  (libc.so.6)
-changed, up      0.5%    1.3%  +0.8 points (+0.4 to +1.2)        scin  (libc.so.6)
+changed, up      0.1%    2.0%  +1.9 points (+1.5 to +2.3)        _Putfld  (libc.so.6)
+changed, up      0.2%    2.0%  +1.8 points (+1.4 to +2.2)        _Mbtowcx  (libc.so.6)
+changed, up      0.4%    2.2%  +1.8 points (+1.3 to +2.3)        _Stoint  (libc.so.6)
+changed, up      0.1%    1.8%  +1.6 points (+1.3 to +2.0)        _Wctob  (libc.so.6)
+changed, up      0.2%    1.6%  +1.4 points (+1.0 to +1.8)        _Puttxt  (libc.so.6)
+changed, up      0.3%    1.3%  +1.0 points (+0.7 to +1.4)        scin  (libc.so.6)
+changed, up      0.2%    1.2%  +1.0 points (+0.7 to +1.3)        _Mbtowc  (libc.so.6)

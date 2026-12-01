@@ -1,30 +1,30 @@
 uid=1000(qnxuser) gid=1000(qnxuser) groups=1000(qnxuser)
 -- own process
-nfprobe: pid 55271451 cmd basic ctl_writable=1 cycles_per_sec=3188327942 ncpu=2
-  thread tid=1 state=NANOSLEEP prio=10 last_cpu=1 ip=0x34d379a98a sp=0x1121f1b9a8 stkbase=0x1121e9b000 stksize=528384 flags=0x10000 blocked.pid=-1
-  thread tid=2 state=RUNNING prio=10 last_cpu=1 ip=0x598b5240b5 sp=0x1121f5d9d0 stkbase=0x1121f1d000 stksize=266240 flags=0x10000 blocked.pid=-1
+nfprobe: pid 1572891 cmd basic ctl_writable=1 cycles_per_sec=3187339440 ncpu=2
+  thread tid=1 state=NANOSLEEP prio=10 last_cpu=1 ip=0x3daef4698a sp=0x42ba3379f8 stkbase=0x42ba2b7000 stksize=528384 flags=0x10000 blocked.pid=-1
+  thread tid=2 state=RUNNING prio=10 last_cpu=0 ip=0x19eb4230b5 sp=0x42ba379bc0 stkbase=0x42ba339000 stksize=266240 flags=0x10000 blocked.pid=-1
 RESULT P1 PASS threads=2 info_threads_found=1/1 ipinval=0
-  tid=1 rip=0x34d379a98a rsp=0x1121f1b9a8 rbp=0x1121f1b9f0 (state NANOSLEEP)
-  tid=2 rip=0x598b5240b5 rsp=0x1121f5d9d0 rbp=0x1121f5d9d0 (state RUNNING)
+  tid=1 rip=0x3daef4698a rsp=0x42ba3379f8 rbp=0x42ba337a40 (state NANOSLEEP)
+  tid=2 rip=0x19eb4230b5 rsp=0x42ba379bc0 rbp=0x42ba379bc0 (state RUNNING)
 RESULT P2 PASS getgreg_ok=2/2 rip_eq_tidstatus=2 rsp_eq_tidstatus=2 (running threads may differ)
-  tid=1 [rbp]=0x1121f1bba0 [rbp+8]=0x598b524a7b (return address in text)
-  tid=2 [rbp]=0x1121f5da00 [rbp+8]=0x598b5242ab (return address in text)
+  tid=1 [rbp]=0x42ba337bf0 [rbp+8]=0x19eb423a7b (return address in text)
+  tid=2 [rbp]=0x42ba379bf0 [rbp+8]=0x19eb4232ab (return address in text)
 RESULT P3 PASS valid_saved_frames=2/2
-  map vaddr=0x34d370e000 size=0x38000 off=0x362000 flags=0x10531 /proc/boot/ldqnx-64.so.2
-  map vaddr=0x34d374a000 size=0xa7000 off=0x2b5000 flags=0x10531 /proc/boot/libc.so.6
-  map vaddr=0x34d37fd000 size=0x1c000 off=0x39d000 flags=0x10531 /proc/boot/libgcc_s.so.1
-  map vaddr=0x598b523000 size=0x3000 off=0x0 flags=0x1000531 /data/home/qnxuser/nf/nftarget
+  map vaddr=0x19eb422000 size=0x3000 off=0x0 flags=0x1000531 /data/home/qnxuser/nf/nftarget
   CHECK on host: ntox86_64-addr2line -f -e nftarget 0x1073   (expect: spin_a)
-  MAPDEBUG_BASE vaddr=0x598b523000 path=./nftarget
+  map vaddr=0x3daeeba000 size=0x38000 off=0x362000 flags=0x10531 /proc/boot/ldqnx-64.so.2
+  map vaddr=0x3daeef6000 size=0xa7000 off=0x2b5000 flags=0x10531 /proc/boot/libc.so.6
+  map vaddr=0x3daefa9000 size=0x1c000 off=0x39d000 flags=0x10531 /proc/boot/libgcc_s.so.1
+  MAPDEBUG_BASE vaddr=0x19eb422000 path=./nftarget
 RESULT P4 PASS exec_maps=4 with_path=4 target_text_located=1 base_ok=1
 -- root's pid 1
 nfprobe: open /proc/1/as: Operation not permitted
 -- root's nftarget
-nfprobe: open /proc/55201814/as: Operation not permitted
+nfprobe: open /proc/1503254/as: Operation not permitted
 -- agent on root's nftarget
 ntoflame-agent: cannot hold threads (holding needs the PROCMGR_AID_XPROCESS_DEBUG ability); sampling without holds.
-ntoflame-agent: not allowed to open /proc/55201814/as. Run as the target's user, or grant the PROCMGR_AID_XPROCESS_MEM_READ ability.
+ntoflame-agent: not allowed to open /proc/1503254/as. Run as the target's user, or grant the PROCMGR_AID_XPROCESS_MEM_READ ability.
 agent exit status: 3
 -- agent on own process
-ntoflame-agent: recorded 1994 samples of process 55271451 over 2.0 s at 499 per second (997 ticks, 0 skipped because the agent fell behind, 0.0%); 1178 threads paused for their sample, 1 pauses failed, 815 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 1.5% of one CPU; it ended because the time limit was reached; output: /data/home/qnxuser/nf/own.nfl
+ntoflame-agent: recorded 1996 samples of process 1572891 over 2.0 s at 499 per second (998 ticks, 1 skipped because the agent fell behind, 0.1%); 1182 threads paused for their sample, 0 pauses failed, 814 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 1.5% of one CPU; it ended because the time limit was reached; output: /data/home/qnxuser/nf/own.nfl
 agent exit status: 0

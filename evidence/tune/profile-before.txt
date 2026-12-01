@@ -3,14 +3,15 @@ ntoflame report for tally-before.nfl
 
 What was recorded
 -----------------
-  Process       pid 22229014, CPU mode (counts only time spent running)
-  Length        10.0 seconds, 4,972 samples at about 499 per second
+  Process       pid 19451926, CPU mode (counts only time spent running)
+  Length        10.0 seconds, 4,968 samples at about 499 per second
   Run finished  yes, cleanly
-  Dropped       16 ticks (0.3% of all ticks; a tick is one planned sample)
-  Sampler cost  the sampler itself used 2.1% of one CPU
-  Stack note    4,443 samples had one caller guessed from the top of the stack (used for leaf
+  Dropped       6 ticks (0.1% of all ticks; a tick is one planned sample)
+  Sampler cost  the sampler itself used 1.4% of one CPU
+  Stack note    1 samples had a stack cut short, so outer callers may be missing.
+  Stack note    4,437 samples had one caller guessed from the top of the stack (used for leaf
                 functions).
-  Stack note    4,970 samples were taken while the thread was paused briefly, for an exact read.
+  Stack note    4,961 samples were taken while the thread was paused briefly, for an exact read.
 
 How to read the numbers
 -----------------------
@@ -25,23 +26,23 @@ Where time goes, counting everything a function calls
   100.0% (99.9 to 100.0)  _start  (tally-before)
   100.0% (99.9 to 100.0)  main  (tally-before)
   100.0% (99.9 to 100.0)  tally_run  (tally-before)
-   95.7% (95.1 to 96.2)   add_record  (tally-before)
-   86.3% (85.3 to 87.2)   find_group  (tally-before)
-   78.7% (77.6 to 79.8)   strcmp  (libc.so.6)
-    5.3% (4.8 to 6.0)     tally-before+0x9c0  (tally-before)
-    3.7% (3.2 to 4.3)     sort_groups  (tally-before)
+   95.5% (94.9 to 96.0)   add_record  (tally-before)
+   86.2% (85.2 to 87.2)   find_group  (tally-before)
+   78.9% (77.7 to 80.0)   strcmp  (libc.so.6)
+    6.0% (5.4 to 6.7)     tally-before+0x9c0  (tally-before)
+    4.1% (3.6 to 4.7)     sort_groups  (tally-before)
 
 Where time goes, inside the function itself
 -------------------------------------------
   Share of samples where the function was the one running or waiting, not something it called.
-   78.7% (77.6 to 79.8)  strcmp  (libc.so.6)
-    5.4% (4.8 to 6.1)    find_group  (tally-before)
-    5.3% (4.8 to 6.0)    tally-before+0x9c0  (tally-before)
-    2.6% (2.2 to 3.1)    pthread_mutex_unlock  (libc.so.6)
+   78.9% (77.7 to 80.0)  strcmp  (libc.so.6)
+    6.0% (5.4 to 6.7)    tally-before+0x9c0  (tally-before)
+    5.0% (4.4 to 5.7)    find_group  (tally-before)
+    2.1% (1.7 to 2.5)    pthread_mutex_unlock  (libc.so.6)
+    1.0% (0.7 to 1.3)    _Scanf  (libc.so.6)
     0.8% (0.6 to 1.1)    memchr  (libc.so.6)
-    0.8% (0.6 to 1.1)    _Scanf  (libc.so.6)
-    0.6% (0.4 to 0.9)    field  (tally-before)
-    0.6% (0.4 to 0.9)    _Getint  (libc.so.6)
+    0.6% (0.4 to 0.8)    field  (tally-before)
+    0.5% (0.3 to 0.7)    sort_groups  (tally-before)
 
 Time spent waiting
 ------------------
@@ -55,7 +56,7 @@ What the threads were doing
 Threads
 -------
   Samples taken from each thread.
-  1  4,972 samples  100.0%  
+  1  4,968 samples  100.0%  
 
 Things to know
 --------------

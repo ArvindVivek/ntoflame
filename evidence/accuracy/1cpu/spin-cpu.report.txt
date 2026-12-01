@@ -3,12 +3,12 @@ ntoflame report for spin-cpu.nfl
 
 What was recorded
 -----------------
-  Process       pid 1892374, CPU mode (counts only time spent running)
-  Length        20.0 seconds, 9,966 samples at about 499 per second
+  Process       pid 1884182, CPU mode (counts only time spent running)
+  Length        20.0 seconds, 9,976 samples at about 499 per second
   Run finished  yes, cleanly
-  Dropped       22 ticks (0.2% of all ticks; a tick is one planned sample)
-  Sampler cost  the sampler itself used 1.4% of one CPU
-  Stack note    3 samples had one caller guessed from the top of the stack (used for leaf
+  Dropped       0 ticks (0.0% of all ticks; a tick is one planned sample)
+  Sampler cost  the sampler itself used 0.8% of one CPU
+  Stack note    1 samples had one caller guessed from the top of the stack (used for leaf
                 functions).
 
 How to read the numbers
@@ -23,21 +23,19 @@ Where time goes, counting everything a function calls
   called.
   100.0% (99.9 to 100.0)  __thread_entry  (libc.so.6)
   100.0% (99.9 to 100.0)  worker_main  (nftarget)
-   69.9% (69.0 to 70.8)   spin_a  (nftarget)
-   30.1% (29.2 to 31.0)   spin_b  (nftarget)
+   70.6% (69.7 to 71.5)   spin_a  (nftarget)
+   29.4% (28.5 to 30.3)   spin_b  (nftarget)
     0.0% (0.0 to 0.1)     TimerTimeout  (libc.so.6)
     0.0% (0.0 to 0.1)     _start  (nftarget)
     0.0% (0.0 to 0.1)     main  (nftarget)
     0.0% (0.0 to 0.1)     timer_timeout  (libc.so.6)
-    0.0% (0.0 to 0.1)     fsync_work  (nftarget)
 
 Where time goes, inside the function itself
 -------------------------------------------
   Share of samples where the function was the one running or waiting, not something it called.
-   69.9% (69.0 to 70.8)  spin_a  (nftarget)
-   30.1% (29.2 to 31.0)  spin_b  (nftarget)
+   70.6% (69.7 to 71.5)  spin_a  (nftarget)
+   29.4% (28.5 to 30.3)  spin_b  (nftarget)
     0.0% (0.0 to 0.1)    TimerTimeout  (libc.so.6)
-    0.0% (0.0 to 0.1)    worker_main  (nftarget)
 
 Time spent waiting
 ------------------
@@ -51,8 +49,8 @@ What the threads were doing
 Threads
 -------
   Samples taken from each thread.
-  2  9,964 samples  100.0%  
-  1      2 samples    0.0%  
+  2  9,975 samples  100.0%  
+  1      1 samples    0.0%  
 
 Things to know
 --------------

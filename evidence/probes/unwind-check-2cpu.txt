@@ -1,5 +1,5 @@
 Library unwinders against the frame-pointer walker (2026-12-01, 2 vCPU(s))
-Script: scripts/qnx-unwind-check.sh at commit 0b49f08. Workload: nftarget libc
+Script: scripts/qnx-unwind-check.sh at commit c9b500a. Workload: nftarget libc
 (two threads in pthread_mutex_lock and write; a stack passes when it reaches worker_main).
 300 stacks per run. cost_us is an internal figure and is not published.
 
