@@ -37,6 +37,7 @@ static int w_thread_next(void *ctx, uint32_t tid, nfl_thread_status *out) {
         out->stkbase = 0;
         out->stksize = 0;
     }
+    if (rc == NFL_B_OK && w->running_as_ready && out->state == NFL_ST_RUNNING) out->state = NFL_ST_READY;
     return rc;
 }
 

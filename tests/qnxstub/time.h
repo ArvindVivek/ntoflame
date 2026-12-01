@@ -13,6 +13,9 @@
 #define TIMER_ABSTIME 0x80000000 /* value not in docs; stub only */
 #endif
 
+#ifndef TIMER_PRECISE
+#define TIMER_PRECISE 0x20000000 /* <time.h> on QNX 8.0: a timer not rounded to the clock tick */
+#endif
 int clock_nanosleep(clockid_t clock_id, int flags, const struct timespec *rqtp,
                     struct timespec *rmtp);
 

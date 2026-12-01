@@ -115,6 +115,8 @@ typedef struct t_wrap {
     nfl_backend_ops ops;
     int zero_stack_bounds; /* report stkbase/stksize 0 (unknown) */
     int hold_fails;        /* hold returns NFL_B_ERR */
+    int running_as_ready;  /* thread_next reports RUNNING threads as READY, which is what a
+                            * sampler sees on the one CPU it shares with them */
     int read_faults;       /* read_mem always NFL_B_FAULT */
     uint64_t rename_at_ns; /* thread_name answers rename_to from this time; 0 = never */
     const char *rename_to;

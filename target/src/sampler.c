@@ -31,6 +31,7 @@ typedef struct thr {
     int have_prev;      /* frames below are from a complete stack read */
     uint8_t state;
     uint64_t ip, sp, sutime_ns;
+    uint64_t held_tick; /* the tick (counted from 1) at which it was last paused */
     int seen;           /* seen_sutime_ns is from the previous look at this thread */
     uint64_t seen_sutime_ns;
     uint8_t walk_flags; /* NFL_SF_BRIDGED / NFL_SF_TRUNCATED of that walk */
@@ -56,6 +57,10 @@ typedef struct run {
     int nthreads;
     int32_t servers[MAX_SERVERS];
     int nservers;
+    uint32_t last_picked; /* count_preempted: the tid chosen at the previous tick, or 0 */
+    int nsnap;            /* this tick's snapshot: tids in order and their states */
+    uint32_t snap_tid[NFL_MAX_THREADS];
+    uint8_t snap_state[NFL_MAX_THREADS];
     char name[NFL_PATH_MAX];
 } run;
 
@@ -208,7 +213,8 @@ static int read_and_walk(run *r, const nfl_thread_status *ts, uint64_t *frames, 
      * threads were held, and none when all were. A thread that stays blocked
      * in one place is not read again (see the reuse in sample_thread), so it
      * is held once, not once per tick. */
-    if (r->hold == NFL_HOLD_ALWAYS || r->hold == NFL_HOLD_AUTO) {
+    if ((r->hold == NFL_HOLD_ALWAYS || r->hold == NFL_HOLD_AUTO) &&
+        !(r->cfg->skip_hold_below != 0 && ts->priority < r->cfg->skip_hold_below)) {
         rc = ops->hold(ctx, ts->tid);
         if (rc == NFL_B_OK) {
             held = 1;
@@ -309,6 +315,7 @@ static int sample_thread(run *r, const nfl_thread_status *ts, uint64_t t_rel) {
         uint8_t f = 0;
         if (read_and_walk(r, ts, frames, &s.nframes, &f, &complete) == S_GONE) return S_GONE;
         s.flags = f;
+        if (t != NULL && (f & NFL_SF_HELD)) t->held_tick = r->st.ticks;
         if (t != NULL) {
             t->have_prev = complete;
             if (complete) {
@@ -331,43 +338,149 @@ static int sample_thread(run *r, const nfl_thread_status *ts, uint64_t t_rel) {
     return S_OK;
 }
 
-/* One tick: every thread in tid order (QNX next-higher rule). Returns an
- * NFL_EXIT_* when the run must end, else -1. */
+/* The first pass of a tick: the state of every thread, taken before any
+ * thread is paused. Pausing a thread to read its stack hands its CPU to the
+ * next thread in line, which then shows as RUNNING when its turn to be read
+ * comes; on QNX 8.0, with two busy threads sharing one CPU, that put 74% of
+ * their samples in RUNNING where the truth was 47% (evidence/probes/NOTES.md).
+ * So RUNNING or READY is decided here, for all threads at once, and the second
+ * pass only reads stacks.
+ *
+ * With count_preempted this pass also answers: which thread did this sampler
+ * push off its CPU? It shows as READY, its CPU time has moved since the last
+ * tick, and it last ran on the CPU the sampler is on. A thread that woke on
+ * the same clock tick as the sampler is READY too, but its CPU time has not
+ * moved. Several threads can pass that test in one tick: one ran, was
+ * switched out, and another took over. /proc reports the same thing for both
+ * (measured on QNX 8.0: evidence/probes/p12-preempt-*.log), but a CPU runs one
+ * thread at a time, so at most one is chosen: the highest priority, and among
+ * equals the one that was not chosen at the tick before, because the earlier
+ * one was resumed first and the newcomer took over from it. With three or
+ * more equal candidates in one tick the choice among the newcomers is a guess.
+ *
+ * Returns an NFL_EXIT_* or -1. */
+static int snapshot(run *r) {
+    const nfl_backend_ops *ops = r->be->ops;
+    int cpu = (r->cfg->count_preempted && ops->self_cpu) ? ops->self_cpu(r->be->ctx) : -1;
+    int best_prio = -1, best_new = 0, best = -1;
+    uint32_t next = 1;
+    r->nsnap = 0;
+    for (;;) {
+        nfl_thread_status ts;
+        int rc = ops->thread_next(r->be->ctx, next, &ts);
+        if (rc == NFL_B_END) break;
+        if (rc == NFL_B_GONE) return NFL_EXIT_GONE;
+        if (rc != NFL_B_OK) return NFL_EXIT_ERROR;
+        if (r->nsnap < NFL_MAX_THREADS) {
+            r->snap_tid[r->nsnap] = ts.tid;
+            r->snap_state[r->nsnap] = ts.state;
+            if (r->cfg->count_preempted) {
+                thr *th = thread_slot(r, ts.tid);
+                if (th != NULL) {
+                    int ran = th->seen && th->seen_sutime_ns != ts.sutime_ns;
+                    th->seen = 1;
+                    th->seen_sutime_ns = ts.sutime_ns;
+                    if (ran && ts.state == NFL_ST_READY && (cpu < 0 || (int)ts.last_cpu == cpu)) {
+                        int is_new = ts.tid != r->last_picked;
+                        if ((int)ts.priority > best_prio ||
+                            ((int)ts.priority == best_prio && is_new && !best_new)) {
+                            best_prio = (int)ts.priority;
+                            best_new = is_new;
+                            best = r->nsnap;
+                        }
+                    }
+                }
+            }
+            r->nsnap++;
+        }
+        if (ts.tid == UINT32_MAX || ts.tid < next) break;
+        next = ts.tid + 1u;
+    }
+    r->last_picked = 0;
+    if (best >= 0) {
+        r->snap_state[best] = NFL_ST_RUNNING;
+        r->last_picked = r->snap_tid[best];
+    }
+    return -1;
+}
+
+static int on_cpu_or_waiting(uint8_t state) {
+    return state == NFL_ST_RUNNING || state == NFL_ST_READY;
+}
+
+/* Second pass, one thread whose status was just read: keep the snapshot's
+ * RUNNING or READY (i is its snapshot index, or -1), sample it if the mode
+ * wants it. Returns an NFL_EXIT_* or -1. */
+static int tick_thread(run *r, nfl_thread_status *ts, int i, uint64_t t) {
+    int rc;
+    if (i >= 0 && on_cpu_or_waiting(ts->state) && on_cpu_or_waiting(r->snap_state[i]))
+        ts->state = r->snap_state[i];
+    if (wanted(r, ts)) {
+        rc = sample_thread(r, ts, t - r->start);
+        if (rc == S_GONE) return NFL_EXIT_GONE;
+        if (rc == S_SINK) return NFL_EXIT_ERROR;
+    }
+    return -1;
+}
+
+/* One tick: the snapshot, then the stacks. Returns an NFL_EXIT_* when the run
+ * must end, else -1.
+ *
+ * Pausing the thread that is on a CPU hands that CPU to the next thread
+ * waiting for it, and the paused thread goes to the back of the line when it
+ * is let go. Left alone, that makes the sampler decide who runs after every
+ * tick. So the threads that were RUNNING are read first and the READY ones
+ * after them: each READY thread is paused in turn, which sends it to the back
+ * as well, and the thread that was running ends up in front again. A READY
+ * thread that was not paused for its sample (its stack was reused, or the
+ * mode does not sample it) gets a pause and release for that purpose alone. */
 static int one_tick(run *r) {
     const nfl_backend_ops *ops = r->be->ops;
     uint32_t next = 1; /* QNX tids start at 1 */
-    for (;;) {
-        nfl_thread_status ts;
+    uint64_t held_before = r->st.held;
+    nfl_thread_status ts;
+    int i, rc = snapshot(r);
+    if (rc >= 0) return rc;
+    for (i = 0; i < r->nsnap; i++) {
         uint64_t t = ops->now_ns(r->be->ctx);
-        int rc = ops->thread_next(r->be->ctx, next, &ts);
-        if (rc == NFL_B_END) return -1;
+        if (r->snap_state[i] != NFL_ST_RUNNING) continue;
+        rc = ops->thread_next(r->be->ctx, r->snap_tid[i], &ts);
+        if (rc == NFL_B_END) break;
         if (rc == NFL_B_GONE) return NFL_EXIT_GONE;
         if (rc != NFL_B_OK) return NFL_EXIT_ERROR;
-        if (r->cfg->count_preempted) {
-            /* The thread this sampler pushed off its CPU shows as READY, its
-             * CPU time has moved since the last tick, and it last ran on the
-             * CPU the sampler is on. It was running: record it so. A thread
-             * that woke on the same clock tick as the sampler is READY too,
-             * but its CPU time has not moved. */
-            thr *th = thread_slot(r, ts.tid);
-            if (th != NULL) {
-                int ran = th->seen && th->seen_sutime_ns != ts.sutime_ns;
-                th->seen = 1;
-                th->seen_sutime_ns = ts.sutime_ns;
-                if (ran && ts.state == NFL_ST_READY) {
-                    int cpu = ops->self_cpu ? ops->self_cpu(r->be->ctx) : -1;
-                    if (cpu < 0 || (int)ts.last_cpu == cpu) ts.state = NFL_ST_RUNNING;
-                }
-            }
+        if (ts.tid != r->snap_tid[i]) continue; /* it ended; a later thread answered */
+        rc = tick_thread(r, &ts, i, t);
+        if (rc >= 0) return rc;
+    }
+    i = 0;
+    for (;;) {
+        uint64_t t = ops->now_ns(r->be->ctx);
+        rc = ops->thread_next(r->be->ctx, next, &ts);
+        if (rc == NFL_B_END) break;
+        if (rc == NFL_B_GONE) return NFL_EXIT_GONE;
+        if (rc != NFL_B_OK) return NFL_EXIT_ERROR;
+        while (i < r->nsnap && r->snap_tid[i] < ts.tid) i++;
+        if (i < r->nsnap && r->snap_tid[i] == ts.tid) {
+            /* RUNNING in the snapshot: done in the first loop. */
+            rc = r->snap_state[i] == NFL_ST_RUNNING ? -1 : tick_thread(r, &ts, i, t);
+        } else {
+            rc = tick_thread(r, &ts, -1, t); /* new since the snapshot */
         }
-        if (wanted(r, &ts)) {
-            rc = sample_thread(r, &ts, t - r->start);
-            if (rc == S_GONE) return NFL_EXIT_GONE;
-            if (rc == S_SINK) return NFL_EXIT_ERROR;
-        }
-        if (ts.tid == UINT32_MAX || ts.tid < next) return -1;
+        if (rc >= 0) return rc;
+        if (ts.tid == UINT32_MAX || ts.tid < next) break;
         next = ts.tid + 1u;
     }
+    if (r->st.held != held_before && ops->hold != NULL && ops->release != NULL) {
+        for (i = 0; i < r->nsnap; i++) {
+            thr *th;
+            if (r->snap_state[i] != NFL_ST_READY) continue;
+            th = thread_slot(r, r->snap_tid[i]);
+            if (th != NULL && th->held_tick == r->st.ticks) continue;
+            if (ops->hold(r->be->ctx, r->snap_tid[i]) == NFL_B_OK)
+                (void)ops->release(r->be->ctx, r->snap_tid[i]);
+        }
+    }
+    return -1;
 }
 
 /* ---------------------------------------------------------------- run */

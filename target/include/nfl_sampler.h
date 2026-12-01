@@ -42,10 +42,14 @@ typedef struct nfl_sampler_cfg {
     int include_ready;      /* cpu mode: also sample READY threads */
     int count_preempted;    /* a READY thread that used CPU time since the previous
                              * tick, on the CPU the sampler is on now, was running until the
-                             * sampler preempted it, and is recorded as RUNNING. Needed when
+                             * sampler preempted it, and is recorded as RUNNING: at most one
+                             * thread per tick (see pick_preempted in sampler.c). Needed when
                              * the sampler runs above the target's priority; on one CPU no
                              * target thread is ever RUNNING while the sampler looks. */
     int hold;               /* NFL_HOLD_* */
+    uint8_t skip_hold_below; /* not 0: threads below this priority are read without a pause.
+                             * For a one-CPU target, set to the sampler's own priority: a
+                             * thread below it cannot run while the sampler does. */
     int readonly;           /* backend cannot hold: forces NFL_HOLD_NEVER, sets NFL_HF_READONLY */
     int bridge;             /* take [sp] as frame 1 for frameless leaves */
     uint64_t duration_ns;   /* 0 = until stopped or the target exits */

@@ -411,6 +411,18 @@ int main(int argc, char **argv)
      * 1,537 of 9,980 ticks on two with the agent above the target. In wall
      * mode it is applied only where the agent is sure to preempt. */
     cfg.count_preempted = cfg.mode == NFL_MODE_CPU || ncpu == 1 || raised;
+    /* On one CPU a thread below the agent's priority cannot run while the
+     * agent does, so its stack cannot change under the read and it needs no
+     * pause (probe P5, same-CPU case). Not pausing also leaves the order of
+     * the threads waiting for the CPU as it was. */
+    if (ncpu == 1) {
+        struct sched_param me;
+        int pol;
+        if (pthread_getschedparam(pthread_self(), &pol, &me) == 0 && me.sched_priority > 0 &&
+            me.sched_priority <= PRIO_MAX) {
+            cfg.skip_hold_below = (uint8_t)me.sched_priority;
+        }
+    }
     cfg.readonly = readonly;
     cfg.tids = ntids > 0 ? tids : NULL;
     cfg.ntids = ntids;

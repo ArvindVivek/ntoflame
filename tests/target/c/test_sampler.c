@@ -184,8 +184,11 @@ static void mixed_acceptance(void) {
     for (i = 0; i + 1 < rd.nsamples; i += 2) {
         const rd_sample *a = &rd.samples[i], *b = &rd.samples[i + 1];
         uint64_t d = nfl_tick_next(&tk);
-        if (a->tid != 1 || b->tid != 2) order_bad++;
-        /* main is read at the deadline; worker after main's read cost, if any */
+        /* Both threads at every tick; a RUNNING one is read first, so the
+         * order within a tick varies. */
+        if (!((a->tid == 1 && b->tid == 2) || (a->tid == 2 && b->tid == 1))) order_bad++;
+        if (a->tid != 1 && a->state != NFL_ST_RUNNING) order_bad++;
+        /* the first is read at the deadline; the second after the first's read cost, if any */
         if (a->t_ns != d) timing_bad++;
         if (b->t_ns != d + ((a->flags & NFL_SF_REUSED) ? 0 : cost)) timing_bad++;
     }
@@ -206,8 +209,17 @@ static void mixed_acceptance(void) {
             reused++;
             if (x->state == NFL_ST_RUNNING) reuse_bad++;
             /* reuse needs an unchanged earlier sample of the same thread */
-            if (i < 2 || rd.samples[i - 2].tid != x->tid || rd.samples[i - 2].state != x->state)
-                reuse_bad++;
+            /* (the one before, two or three back: the order within a tick varies) */
+            {
+                size_t k = i, back;
+                for (back = 1; back <= 3 && back <= i; back++) {
+                    if (rd.samples[i - back].tid == x->tid) {
+                        k = i - back;
+                        break;
+                    }
+                }
+                if (k == i || rd.samples[k].state != x->state) reuse_bad++;
+            }
         }
         if (x->blocked_pid != (x->state == NFL_ST_REPLY ? NFL_SIM_FS_PID : -1)) reuse_bad++;
         if (x->last_cpu != x->tid - 1u || x->priority != 10) reuse_bad++;
@@ -364,6 +376,64 @@ static void cpu_mode_preempted(void) {
     CHECK_EQ(bad_on, 0);       /* thread 2 never appears, and no sample says READY */
     CHECK(off > 50 && off < 150); /* about half the ticks find thread 1 RUNNING */
     CHECK(on >= 199);          /* every tick but the first, which has nothing to compare with */
+}
+
+/* Two threads share one CPU with the sampler: each runs 3 ms while the other
+ * waits, and the sampler, being on that CPU, sees both as READY at every
+ * tick. In the ticks that contain a switch both have used CPU time. Exactly
+ * one thread per tick may be recorded as RUNNING, and it must be the one that
+ * was running then. */
+static const nfl_sim_phase ph_turn_a[] = {
+    {3000000, NFL_ST_RUNNING, NFL_SIM_FN_SPIN_A + 4u, 2, {NFL_SIM_FN_MAIN + 8u, NFL_SIM_FN__START + 8u}, -1, 0, 0},
+    {3000000, NFL_ST_READY, NFL_SIM_FN_SPIN_A + 4u, 2, {NFL_SIM_FN_MAIN + 8u, NFL_SIM_FN__START + 8u}, -1, 0, 0},
+};
+static const nfl_sim_phase ph_turn_b[] = {
+    {3000000, NFL_ST_READY, NFL_SIM_FN_SPIN_B + 4u, 2, {NFL_SIM_FN_MAIN + 8u, NFL_SIM_FN__START + 8u}, -1, 0, 0},
+    {3000000, NFL_ST_RUNNING, NFL_SIM_FN_SPIN_B + 4u, 2, {NFL_SIM_FN_MAIN + 8u, NFL_SIM_FN__START + 8u}, -1, 0, 0},
+};
+static const nfl_sim_thread th_turns[] = {
+    {1, "turn-a", 10, ph_turn_a, 2},
+    {2, "turn-b", 10, ph_turn_b, 2},
+};
+
+static void one_cpu_two_threads(void) {
+    nfl_sim_script sc = *nfl_sim_scenario("spin");
+    nfl_sim *sim;
+    t_wrap w;
+    nfl_backend be;
+    nfl_sampler_cfg c;
+    nfl_sampler_stats st;
+    t_sink sk;
+    rd_stream rd;
+    size_t i, running = 0, wrong = 0, ready = 0;
+    sc.threads = th_turns;
+    sc.nthreads = 2;
+    sim = nfl_sim_new(&sc);
+    be = t_wrap_init(&w, nfl_sim_backend(sim));
+    w.running_as_ready = 1;
+    memset(&sk, 0, sizeof sk);
+    base_cfg(&c, 600);
+    c.mode = NFL_MODE_WALL;
+    c.count_preempted = 1;
+    CHECK_EQ(record(&be, &c, &sk, &st, &rd), 0);
+    CHECK_EQ(rd.nsamples, 1200); /* wall mode: both threads at every tick */
+    for (i = 0; i < rd.nsamples; i++) {
+        /* Who was really running at this time: thread 1 in the first 3 ms of
+         * every 6 ms, thread 2 in the rest. */
+        uint32_t truth = (rd.samples[i].t_ns % 6000000u) < 3000000u ? 1u : 2u;
+        if (rd.samples[i].state == NFL_ST_RUNNING) {
+            running++;
+            wrong += rd.samples[i].tid != truth;
+        } else {
+            ready += rd.samples[i].state == NFL_ST_READY;
+        }
+    }
+    CHECK(running >= 599 && running <= 600); /* one per tick; the first tick has nothing to compare */
+    CHECK_EQ(running + ready, 1200);
+    CHECK(wrong <= 6); /* a tick that lands within the jitter of a switch may name the old thread */
+    rd_free(&rd);
+    t_sink_free(&sk);
+    nfl_sim_free(sim);
 }
 
 static void tid_filter(void) {
@@ -727,10 +797,13 @@ static void thread_renamed(void) {
     CHECK_EQ(record(&be, &c, &sk, &st, &rd), 0);
     CHECK_EQ(rd.nthreads, 4);
     if (rd.nthreads == 4) {
-        CHECK(rd.threads[0].id == 1 && strcmp(rd.threads[0].name, "main") == 0);
-        CHECK(rd.threads[1].id == 2 && strcmp(rd.threads[1].name, "worker") == 0);
-        CHECK(rd.threads[2].id == 1 && strcmp(rd.threads[2].name, "renamed") == 0);
-        CHECK(rd.threads[3].id == 2 && strcmp(rd.threads[3].name, "renamed") == 0);
+        /* Threads are named in the order they are read, and a RUNNING
+         * thread is read first: accept either order within each pair. */
+        int m = rd.threads[0].id == 1 ? 0 : 1, m2 = rd.threads[2].id == 1 ? 2 : 3;
+        CHECK(rd.threads[m].id == 1 && strcmp(rd.threads[m].name, "main") == 0);
+        CHECK(rd.threads[1 - m].id == 2 && strcmp(rd.threads[1 - m].name, "worker") == 0);
+        CHECK(rd.threads[m2].id == 1 && strcmp(rd.threads[m2].name, "renamed") == 0);
+        CHECK(rd.threads[5 - m2].id == 2 && strcmp(rd.threads[5 - m2].name, "renamed") == 0);
         CHECK(rd.threads[2].idx > rd.first_sample_rec);
     }
     rd_free(&rd);
@@ -785,6 +858,7 @@ const t_case t_sampler[] = {
     {"sampler: cpu mode samples RUNNING only", cpu_mode},
     {"sampler: cpu mode with READY", cpu_mode_ready},
     {"sampler: cpu mode on one CPU records a thread the sampler preempted as RUNNING", cpu_mode_preempted},
+    {"sampler: two threads sharing the sampler's CPU give one RUNNING sample per tick, the right one", one_cpu_two_threads},
     {"sampler: tid filter", tid_filter},
     {"sampler: hold always, never, readonly and no hold op", hold_policies},
     {"sampler: failed hold samples unheld", hold_failure},

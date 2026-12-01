@@ -458,7 +458,22 @@ static int pf_sleep_until(void *vc, uint64_t deadline_ns)
     struct timespec ts;
     ts.tv_sec = (time_t)(deadline_ns / 1000000000u);
     ts.tv_nsec = (long)(deadline_ns % 1000000000u);
-    int err = clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &ts, NULL);
+    /* TIMER_PRECISE: wake at the deadline itself, not at the next clock
+     * tick. The scheduler switches time-sliced threads on clock ticks, so a
+     * sampler that only ever wakes on a tick looks at the instants just
+     * after a switch and nowhere else. If the system refuses a precise
+     * timer, the ordinary one is used from then on. */
+    static int precise = 1;
+    int err = EINVAL;
+    if (precise) {
+        err = clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME | TIMER_PRECISE, &ts, NULL);
+        if (err != EOK && err != EINTR) {
+            precise = 0;
+        }
+    }
+    if (!precise) {
+        err = clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &ts, NULL);
+    }
     /* EINTR: a signal arrived; return so the sampler sees the stop flag. */
     return (err == EOK || err == EINTR) ? NFL_B_OK : NFL_B_ERR;
 }
