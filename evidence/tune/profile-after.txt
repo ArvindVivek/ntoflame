@@ -1,0 +1,62 @@
+ntoflame report for tally-after.nfl
+===================================
+
+What was recorded
+-----------------
+  Process       pid 22642710, CPU mode (counts only time spent running)
+  Length        10.0 seconds, 4,982 samples at about 499 per second
+  Run finished  yes, cleanly
+  Dropped       2 ticks (0.0% of all ticks; a tick is one planned sample)
+  Sampler cost  the sampler itself used 2.0% of one CPU
+  Stack note    2,940 samples had one caller guessed from the top of the stack (used for leaf
+                functions).
+  Stack note    4,982 samples were taken while the thread was paused briefly, for an exact read.
+
+How to read the numbers
+-----------------------
+  Every percentage is a share of all samples. The two numbers in brackets are the 95% range: if the
+  program were recorded again, the true share would fall inside this range about 19 times out of 20.
+  A wide range means too few samples to be sure.
+
+Where time goes, counting everything a function calls
+-----------------------------------------------------
+  Share of samples where the function was anywhere on the stack, including time in functions it
+  called.
+  100.0% (99.9 to 100.0)  _start  (tally-after)
+  100.0% (99.9 to 100.0)  main  (tally-after)
+  100.0% (99.9 to 100.0)  tally_run  (tally-after)
+   67.5% (66.1 to 68.7)   add_record  (tally-after)
+   29.9% (28.6 to 31.2)   sort_groups  (tally-after)
+   25.9% (24.7 to 27.1)   strcmp  (libc.so.6)
+   19.7% (18.6 to 20.8)   number  (tally-after)
+   19.2% (18.1 to 20.3)   sscanf  (libc.so.6)
+
+Where time goes, inside the function itself
+-------------------------------------------
+  Share of samples where the function was the one running or waiting, not something it called.
+   25.9% (24.7 to 27.1)  strcmp  (libc.so.6)
+   16.0% (15.0 to 17.0)  pthread_mutex_unlock  (libc.so.6)
+    5.1% (4.5 to 5.7)    field  (tally-after)
+    4.8% (4.3 to 5.4)    memchr  (libc.so.6)
+    4.1% (3.6 to 4.7)    _Scanf  (libc.so.6)
+    3.5% (3.0 to 4.1)    sort_groups  (tally-after)
+    3.5% (3.0 to 4.0)    find_group  (tally-after)
+    3.1% (2.7 to 3.7)    pthread_mutex_lock  (libc.so.6)
+
+Time spent waiting
+------------------
+  Not recorded in CPU mode.
+
+What the threads were doing
+---------------------------
+  Share of samples spent in each thread state; RUNNING means on the CPU.
+  RUNNING  100.0% (99.9 to 100.0)
+
+Threads
+-------
+  Samples taken from each thread.
+  1  4,982 samples  100.0%  
+
+Things to know
+--------------
+  - This run counts only time on the CPU, so time spent blocked or waiting is not shown.

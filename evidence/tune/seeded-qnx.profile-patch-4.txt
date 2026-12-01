@@ -1,0 +1,73 @@
+ntoflame report for patch-4.nfl
+===============================
+
+What was recorded
+-----------------
+  Process       pid 21741590, CPU mode (counts only time spent running)
+  Length        8.0 seconds, 3,139 samples at about 499 per second
+  Run finished  yes, cleanly
+  Dropped       843 ticks (21.1% of all ticks; a tick is one planned sample)
+  Sampler cost  the sampler itself used 7.6% of one CPU
+  Stack note    30 samples had a stack cut short, so outer callers may be missing.
+  Stack note    1,523 samples had one caller guessed from the top of the stack (used for leaf
+                functions).
+  Stack note    2,945 samples were taken while the thread was paused briefly, for an exact read.
+
+How to read the numbers
+-----------------------
+  Every percentage is a share of all samples. The two numbers in brackets are the 95% range: if the
+  program were recorded again, the true share would fall inside this range about 19 times out of 20.
+  A wide range means too few samples to be sure.
+
+Where time goes, counting everything a function calls
+-----------------------------------------------------
+  Share of samples where the function was anywhere on the stack, including time in functions it
+  called.
+   98.6% (98.2 to 99.0)  tally_run  (patch-4)
+   98.4% (97.9 to 98.8)  _start  (patch-4)
+   98.4% (97.9 to 98.8)  main  (patch-4)
+   67.4% (65.7 to 69.0)  add_record  (patch-4)
+   43.4% (41.6 to 45.1)  find_group  (patch-4)
+   17.9% (16.6 to 19.3)  strcmp  (libc.so.6)
+   15.6% (14.4 to 17.0)  memchr  (libc.so.6)
+   12.9% (11.8 to 14.1)  intro_sort  (libc.so.6)
+    8.6% (7.7 to 9.7)    snprintf  (libc.so.6)
+    8.6% (7.6 to 9.6)    _Printf  (libc.so.6)
+    4.5% (3.8 to 5.2)    number  (patch-4)
+    3.8% (3.2 to 4.5)    _Putfld  (libc.so.6)
+
+Where time goes, inside the function itself
+-------------------------------------------
+  Share of samples where the function was the one running or waiting, not something it called.
+   30.6% (29.0 to 32.2)  find_group  (patch-4)
+   17.9% (16.6 to 19.3)  strcmp  (libc.so.6)
+   15.6% (14.4 to 17.0)  memchr  (libc.so.6)
+    6.8% (6.0 to 7.7)    add_record  (patch-4)
+    4.5% (3.8 to 5.2)    number  (patch-4)
+    3.2% (2.6 to 3.8)    _Litob  (libc.so.6)
+    3.0% (2.5 to 3.7)    memcpy  (libc.so.6)
+    2.5% (2.0 to 3.1)    patch-4+0x9a0  (patch-4)
+    1.9% (1.5 to 2.5)    tally_run  (patch-4)
+    1.8% (1.3 to 2.3)    rot3  (libc.so.6)
+    1.7% (1.3 to 2.2)    swap  (libc.so.6)
+    1.6% (1.2 to 2.1)    intro_sort  (libc.so.6)
+
+Time spent waiting
+------------------
+  Not recorded in CPU mode.
+
+What the threads were doing
+---------------------------
+  Share of samples spent in each thread state; RUNNING means on the CPU.
+  RUNNING  100.0% (99.9 to 100.0)
+
+Threads
+-------
+  Samples taken from each thread.
+  1  3,139 samples  100.0%  
+
+Things to know
+--------------
+  - 843 of 3,993 sampling ticks (21.1%) were dropped, so the numbers below rest on fewer samples
+    than planned.
+  - This run counts only time on the CPU, so time spent blocked or waiting is not shown.

@@ -1,0 +1,72 @@
+ntoflame report for patch-2.nfl
+===============================
+
+What was recorded
+-----------------
+  Process       pid 18546710, CPU mode (counts only time spent running)
+  Length        8.0 seconds, 3,930 samples at about 499 per second
+  Run finished  yes, cleanly
+  Dropped       63 ticks (1.6% of all ticks; a tick is one planned sample)
+  Sampler cost  the sampler itself used 3.1% of one CPU
+  Stack note    1,847 samples had one caller guessed from the top of the stack (used for leaf
+                functions).
+  Stack note    3,904 samples were taken while the thread was paused briefly, for an exact read.
+
+How to read the numbers
+-----------------------
+  Every percentage is a share of all samples. The two numbers in brackets are the 95% range: if the
+  program were recorded again, the true share would fall inside this range about 19 times out of 20.
+  A wide range means too few samples to be sure.
+
+Where time goes, counting everything a function calls
+-----------------------------------------------------
+  Share of samples where the function was anywhere on the stack, including time in functions it
+  called.
+   99.8% (99.6 to 99.9)  _start  (patch-2)
+   99.8% (99.6 to 99.9)  main  (patch-2)
+   99.8% (99.6 to 99.9)  tally_run  (patch-2)
+   94.1% (93.3 to 94.8)  add_record  (patch-2)
+   27.7% (26.3 to 29.1)  number  (patch-2)
+   26.7% (25.4 to 28.1)  sscanf  (libc.so.6)
+   26.2% (24.8 to 27.6)  _Scanf  (libc.so.6)
+   25.5% (24.1 to 26.9)  field  (patch-2)
+   22.2% (20.9 to 23.5)  pthread_mutex_unlock  (libc.so.6)
+   18.3% (17.1 to 19.6)  malloc  (libc.so.6)
+   18.3% (17.1 to 19.5)  free  (libc.so.6)
+   15.1% (14.0 to 16.2)  snprintf  (libc.so.6)
+
+Where time goes, inside the function itself
+-------------------------------------------
+  Share of samples where the function was the one running or waiting, not something it called.
+   22.2% (20.9 to 23.5)  pthread_mutex_unlock  (libc.so.6)
+    7.4% (6.6 to 8.3)    memchr  (libc.so.6)
+    6.0% (5.3 to 6.8)    field  (patch-2)
+    5.6% (5.0 to 6.4)    _Scanf  (libc.so.6)
+    4.5% (3.9 to 5.2)    find_group  (patch-2)
+    4.1% (3.6 to 4.8)    _Getint  (libc.so.6)
+    3.8% (3.3 to 4.5)    pthread_mutex_trylock  (libc.so.6)
+    3.8% (3.2 to 4.4)    pthread_mutex_lock  (libc.so.6)
+    3.5% (3.0 to 4.2)    _Stoint  (libc.so.6)
+    3.5% (3.0 to 4.1)    _Printf  (libc.so.6)
+    3.0% (2.5 to 3.6)    _Mbtowcx  (libc.so.6)
+    2.3% (1.9 to 2.8)    strcmp  (libc.so.6)
+
+Time spent waiting
+------------------
+  Not recorded in CPU mode.
+
+What the threads were doing
+---------------------------
+  Share of samples spent in each thread state; RUNNING means on the CPU.
+  RUNNING  100.0% (99.9 to 100.0)
+
+Threads
+-------
+  Samples taken from each thread.
+  1  3,930 samples  100.0%  
+
+Things to know
+--------------
+  - 63 of 3,995 sampling ticks (1.6%) were dropped, so the numbers below rest on fewer samples than
+    planned.
+  - This run counts only time on the CPU, so time spent blocked or waiting is not shown.
