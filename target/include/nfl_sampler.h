@@ -40,6 +40,10 @@ typedef struct nfl_sampler_cfg {
     uint32_t seed;          /* jitter seed, recorded in the header */
     uint32_t mode;          /* NFL_MODE_WALL or NFL_MODE_CPU */
     int include_ready;      /* cpu mode: also sample READY threads */
+    int ready_ran;          /* with include_ready: only READY threads that used CPU time since
+                             * the previous tick. For one-CPU systems, where the sampler is the
+                             * running thread at every tick and the thread it preempted shows
+                             * as READY, next to threads that only just woke up. */
     int hold;               /* NFL_HOLD_* */
     int readonly;           /* backend cannot hold: forces NFL_HOLD_NEVER, sets NFL_HF_READONLY */
     int bridge;             /* take [sp] as frame 1 for frameless leaves */

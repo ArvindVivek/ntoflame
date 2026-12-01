@@ -315,6 +315,31 @@ static void cpu_mode_ready(void) {
     nfl_sim_free(sim);
 }
 
+/* One-CPU rule: a READY thread counts only if it used CPU time since the
+ * previous tick. Thread 2 of this script is READY forever and never runs. */
+static void cpu_mode_ready_ran(void) {
+    nfl_sim_script sc = three_script();
+    nfl_sim *sim = nfl_sim_new(&sc);
+    nfl_backend be = nfl_sim_backend(sim);
+    nfl_sampler_cfg c;
+    nfl_sampler_stats st;
+    t_sink sk;
+    rd_stream rd;
+    size_t i, ready = 0;
+    memset(&sk, 0, sizeof sk);
+    base_cfg(&c, 50);
+    c.mode = NFL_MODE_CPU;
+    c.include_ready = 1;
+    c.ready_ran = 1;
+    CHECK_EQ(record(&be, &c, &sk, &st, &rd), 0);
+    for (i = 0; i < rd.nsamples; i++) ready += rd.samples[i].state == NFL_ST_READY;
+    CHECK_EQ(ready, 1); /* the first tick has nothing to compare with */
+    CHECK_EQ(rd.nsamples, 51);
+    rd_free(&rd);
+    t_sink_free(&sk);
+    nfl_sim_free(sim);
+}
+
 static void tid_filter(void) {
     const nfl_sim_script *s = nfl_sim_scenario("mixed");
     nfl_sim *sim = nfl_sim_new(s);
@@ -733,6 +758,7 @@ const t_case t_sampler[] = {
     {"sampler: mixed 1000 ticks match the ground truth", mixed_acceptance},
     {"sampler: cpu mode samples RUNNING only", cpu_mode},
     {"sampler: cpu mode with READY", cpu_mode_ready},
+    {"sampler: cpu mode on one CPU counts READY threads only if they ran", cpu_mode_ready_ran},
     {"sampler: tid filter", tid_filter},
     {"sampler: hold always, never, readonly and no hold op", hold_policies},
     {"sampler: failed hold samples unheld", hold_failure},

@@ -18,16 +18,18 @@ It proves the code parses and type-checks; it does not prove the stub types matc
 Run it the same way on `target/qnx/main.c` and `probes/nfprobe.c`. Each source includes
 `<sys/types.h>` before `<pthread.h>` or `<signal.h>`, so the stub `pthread_t` wins.
 
-## Build on the Windows host (QNX SDP 8.0)
+## Build with QNX SDP 8.0
 
-From the repo root, in a shell where the SDP environment script has run, `make qnx` builds
-`build/qnx/ntoflame-agent` (with `nftarget` and `nfprobe`). `ntoflame record` copies the
-agent to the guest the first time; `--agent` and `--remote-agent` override the paths.
+From the repo root, in a shell where the SDP environment script has run (on this project's
+PC that is WSL: `source ~/qnx800/qnxsdp-env.sh`), `make qnx` builds
+`build/qnx/ntoflame-agent` (with `nftarget` and `nfprobe`). `ntoflame record` copies a
+fresh agent to the guest on every run; `--agent` and `--remote-agent` override the paths.
 
-## Not yet confirmed on QNX
+## Assumptions, now checked on QNX 8.0
 
-This code has not been compiled with qcc. These points come from reading the QNX docs, not
-from real headers, so W1 and the probes check each one. Fix the code if a probe disagrees.
+These points came from reading the QNX docs, not from real headers. All of them held when
+the code was built with qcc and the probes ran on the guest (2026-11-30,
+`evidence/probes/NOTES.md`); the things that did not hold are listed in that file.
 
 | Assumption | Where it matters | Checked by |
 |---|---|---|
@@ -47,11 +49,17 @@ read counts as a fault, because the stack window can end at an unmapped page.
 ## Run on the guest
 
     ntoflame-agent -p PID [-r HZ] [-d SECS] [-o FILE] [--mode wall|cpu] [--ready]
-                   [--hold auto|always|never] [--tid TID ...] [--seed N]
+                   [--hold auto|always|never] [--tid TID ...] [--seed N] [--priority N]
 
 Defaults: 499 samples per second for 10 s, written to `/tmp/ntoflame.nfl`, wall mode,
 `--hold auto`. `-d 0` records until Ctrl-C or the target exits; `-o -` writes to a pipe.
 One line of run stats goes to stderr at the end.
+
+- The agent raises itself one priority level above the target's highest thread, so a target
+  that never blocks cannot keep it off the CPU. `--priority N` picks the level; `--priority
+  0` leaves it alone.
+- On a one-CPU system the agent is the running thread whenever it samples, so `--mode cpu`
+  counts the threads it finds READY that used CPU time since the last sample.
 
 - Run as root or as the target's user. Holding threads needs the `PROCMGR_AID_XPROCESS_DEBUG`
   ability; reading the target's memory needs `PROCMGR_AID_XPROCESS_MEM_READ`.

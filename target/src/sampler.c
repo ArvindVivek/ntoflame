@@ -31,6 +31,8 @@ typedef struct thr {
     int have_prev;      /* frames below are from a complete stack read */
     uint8_t state;
     uint64_t ip, sp, sutime_ns;
+    int seen;           /* seen_sutime_ns is from the previous look at this thread */
+    uint64_t seen_sutime_ns;
     uint8_t walk_flags; /* NFL_SF_BRIDGED / NFL_SF_TRUNCATED of that walk */
     uint16_t nframes;
     uint64_t frames[NFL_MAX_FRAMES];
@@ -341,7 +343,21 @@ static int one_tick(run *r) {
         if (rc == NFL_B_END) return -1;
         if (rc == NFL_B_GONE) return NFL_EXIT_GONE;
         if (rc != NFL_B_OK) return NFL_EXIT_ERROR;
-        if (wanted(r, &ts)) {
+        int want = wanted(r, &ts);
+        if (r->cfg->ready_ran && r->cfg->mode == NFL_MODE_CPU) {
+            /* One CPU: the thread this sampler preempted is READY and its CPU
+             * time has moved since the last tick. A thread that woke on the
+             * same clock tick as the sampler is READY too, but has not run. */
+            thr *th = thread_slot(r, ts.tid);
+            if (th != NULL) {
+                if (want && ts.state == NFL_ST_READY && th->seen &&
+                    th->seen_sutime_ns == ts.sutime_ns)
+                    want = 0;
+                th->seen = 1;
+                th->seen_sutime_ns = ts.sutime_ns;
+            }
+        }
+        if (want) {
             rc = sample_thread(r, &ts, t - r->start);
             if (rc == S_GONE) return NFL_EXIT_GONE;
             if (rc == S_SINK) return NFL_EXIT_ERROR;

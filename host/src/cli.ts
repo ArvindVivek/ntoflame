@@ -44,6 +44,7 @@ Record on the target (over ssh):
       Copies the agent to the target if it is not there, records, and copies
       the recording back. Agent options are passed through unchanged:
       -r HZ, -d SECONDS, --mode wall|cpu, --ready, --hold auto|always|never,
+      --priority N,
       --tid TID ..., --seed N.
 
 Read a recording (FILE is a .nfl recording or a .sym.json profile):

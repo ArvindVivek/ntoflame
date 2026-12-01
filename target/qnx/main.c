@@ -31,6 +31,8 @@
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
+#include <pthread.h>
+#include <sched.h>
 #include <sys/syspage.h>
 
 #include "nfl_backend.h"
@@ -140,7 +142,10 @@ static void usage(FILE *fp)
             "                (default; a thread still blocked in the same place is not\n"
             "                read again); always: the same; never: no pauses\n"
             "  --tid TID ... sample only these threads\n"
-            "  --seed N      seed for the tick jitter, to replay a run's tick timing\n");
+            "  --seed N      seed for the tick jitter, to replay a run's tick timing\n"
+            "  --priority N  run the agent at this priority; by default one above the\n"
+            "                target's highest thread, so a busy target cannot keep the\n"
+            "                agent off the CPU; 0 leaves the priority alone\n");
 }
 
 static int parse_u32(const char *s, uint32_t lo, uint32_t hi, uint32_t *out)
@@ -179,11 +184,56 @@ static const char *end_reason(int why, double secs, char *buf, size_t len)
     }
 }
 
+/* Run above the target. At equal priority a target that never blocks keeps the
+ * agent off its CPU until the time slice ends: on the one-CPU QNX 8.0 guest
+ * the agent got 37 of 996 ticks against a spinning thread, and those ticks
+ * fall on slice boundaries, not at random. want < 0 means one above the
+ * target's highest thread; the priority is only ever raised. */
+#define PRIO_AUTO (-1)
+#define PRIO_MAX 255
+
+static void raise_priority(const nfl_backend *be, int want)
+{
+    struct sched_param sp;
+    int policy = SCHED_RR;
+    if (want == 0 || pthread_getschedparam(pthread_self(), &policy, &sp) != 0) {
+        return;
+    }
+    if (want < 0) {
+        nfl_thread_status ts;
+        uint32_t tid = 1;
+        int top = 0;
+        while (be->ops->thread_next(be->ctx, tid, &ts) == NFL_B_OK) {
+            if (ts.priority > top) {
+                top = ts.priority;
+            }
+            if (ts.tid == UINT32_MAX) {
+                break;
+            }
+            tid = ts.tid + 1;
+        }
+        want = top < PRIO_MAX ? top + 1 : PRIO_MAX;
+    }
+    if (want <= sp.sched_priority) {
+        return;
+    }
+    int had = sp.sched_priority;
+    sp.sched_priority = want;
+    int err = pthread_setschedparam(pthread_self(), policy, &sp);
+    if (err != 0) {
+        fprintf(stderr,
+                "ntoflame-agent: could not raise the agent's priority from %d to %d (%s); a target "
+                "that never blocks may make it miss ticks.\n",
+                had, want, strerror(err));
+    }
+}
+
 int main(int argc, char **argv)
 {
     nfl_sampler_cfg cfg;
     nfl_sampler_defaults(&cfg);
     uint32_t pid = 0, secs = 10, seed = 0;
+    int prio = PRIO_AUTO;
     int have_seed = 0;
     const char *outpath = DEFAULT_OUT;
     static uint32_t tids[NFL_MAX_TIDS];
@@ -259,6 +309,13 @@ int main(int argc, char **argv)
                 fprintf(stderr, "ntoflame-agent: --hold is auto, always or never\n");
                 return EXIT_USAGE;
             }
+        } else if (strcmp(a, "--priority") == 0) {
+            uint32_t pr;
+            if (parse_u32(v, 0, PRIO_MAX, &pr) != 0) {
+                fprintf(stderr, "ntoflame-agent: --priority wants 0 to %d\n", PRIO_MAX);
+                return EXIT_USAGE;
+            }
+            prio = (int)pr;
         } else if (strcmp(a, "--seed") == 0) {
             if (parse_u32(v, 0, UINT32_MAX, &seed) != 0) {
                 fprintf(stderr, "ntoflame-agent: --seed wants a number\n");
@@ -312,6 +369,8 @@ int main(int argc, char **argv)
         return EXIT_ATTACH;
     }
 
+    raise_priority(&be, prio);
+
     struct sigaction sa;
     memset(&sa, 0, sizeof sa);
     sa.sa_handler = on_signal; /* no SA_RESTART: a signal ends the tick sleep at once */
@@ -334,6 +393,16 @@ int main(int argc, char **argv)
     cfg.start_realtime_ns = realtime_ns();
     cfg.seed = have_seed ? seed : (uint32_t)(cfg.start_realtime_ns ^ (cfg.start_realtime_ns >> 32) ^ pid);
     cfg.ncpu = _syspage_ptr->num_cpu; /* inferred: member not listed on the _syspage_ptr page */
+    if (cfg.ncpu == 1 && cfg.mode == NFL_MODE_CPU && !cfg.include_ready) {
+        /* With one CPU the agent itself is the running thread at every tick,
+         * so no target thread is ever RUNNING: the one it preempted shows as
+         * READY. Measured on the one-CPU guest: 0 samples in 20 s without this. */
+        cfg.include_ready = 1;
+        cfg.ready_ran = 1; /* not the ones that only just woke on the same clock tick */
+        fprintf(stderr, "ntoflame-agent: note: this system has one CPU, so the agent is the running "
+                        "thread whenever it samples; cpu mode counts the threads it finds ready "
+                        "to run that used CPU time since the last sample.\n");
+    }
     cfg.readonly = readonly;
     cfg.tids = ntids > 0 ? tids : NULL;
     cfg.ntids = ntids;

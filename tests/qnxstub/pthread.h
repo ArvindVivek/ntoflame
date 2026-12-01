@@ -14,5 +14,7 @@
 
 pthread_t pthread_self(void);
 int pthread_setschedparam(pthread_t thread, int policy, const struct sched_param *param);
+/* https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/p/pthread_getschedparam.html */
+int pthread_getschedparam(pthread_t thread, int *policy, struct sched_param *param);
 
 #endif
