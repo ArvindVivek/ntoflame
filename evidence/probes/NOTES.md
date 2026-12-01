@@ -33,8 +33,9 @@ it says so.
 | P5-B other CPU, hold then wait until stopped | PASS, `phase_agree` 0.999, `greg_agree` 1.000 | cannot run | `p5-hold-2cpu.log` |
 | P5-C same CPU, probe at higher priority | PASS, 1.000 | PASS, 1.000 | `p5-samecpu-*.log`, `.csv` |
 | P6 frame-pointer walk out of libc | PASS, `reach_root` 1.000 | PASS, `reach_root` 1.000 | `p6-*.log`, `.csv` |
-| P8 libunwind-nto | FAIL, 0 stacks | FAIL, 0 stacks | `p8-unwind-*.log` |
-| P9 libbacktrace | FAIL, 0 stacks | FAIL, 0 stacks | `p9-bt-*.log` |
+| P8 libunwind-nto | PASS, `reach_root` 1.000 (probe opened read-only) | PASS, 1.000 | `p8-unwind-*.log`, `unwind-check-2cpu.txt` |
+| P9 libbacktrace | PASS, `reach_root` 1.000 (probe opened read-only) | PASS, 1.000 | `p9-bt-*.log`, `unwind-check-2cpu.txt` |
+| P12 which thread did the probe push off the CPU | see below | see below | `p12-preempt-*.log`, `.csv` |
 | P10 reply: server is our own process | PASS | PASS | `p10-reply-*.log` |
 | P10 fsync: server name | `/proc/boot/devb-eide` | `/proc/boot/devb-eide` | `p10-fsync-*.log` |
 | P11 as `qnxuser` | own process PASS; root's processes refused | same | `p11-*.log` |
@@ -69,9 +70,33 @@ disassembling `read`, `write`, `lseek`, `fsync` from the SDP's `libc.so.6`), exc
 kernel-call stubs (`MsgSend`, `MsgSendv` and the like), which are a few instructions with
 no frame. The walker's "bridge" covers those: the return address is still at `[sp]`.
 
-**P8 and P9: not used.** Both libraries link from the SDP, but the default image does not
-ship them. Pushed to the guest and loaded with `LD_LIBRARY_PATH`, each returned 0 stacks
-for another process. We did not look into why, because P6 passed.
+**P8 and P9: both libraries work, and the agent still does not use them.** The first runs
+of these probes returned 0 stacks, and the cause was the probe, not the libraries. QNX
+allows one write open of a process's `/proc/<pid>/as` at a time. The probe opened it for
+writing (it needs that to pause threads), and each library then tried to open it for
+writing too: `unw_nto_create` failed with "Resource busy" (errno 16) and
+`bt_get_backtrace` with "Invalid argument" (errno 22). With the probe opening read-only
+(`nfprobe -w 0`), libunwind-nto and libbacktrace each walked 300 of 300 stacks to the
+thread's entry function. `unwind-check-<n>cpu.txt` has all three cases
+(`scripts/qnx-unwind-check.sh`).
+
+Why the agent keeps its own frame-pointer walker:
+
+- The one write open is the agent's. It needs it to pause each thread for its read (P5),
+  and a library that wants the same open cannot have it at the same time.
+- Neither library is on the default image: `libunwind.so` and `libbacktrace.so` had to be
+  copied to the guest and found through `LD_LIBRARY_PATH`. The agent is one file with no
+  dependencies beyond libc. QNX also lists every `bt_*` function as discontinued in 8.0.
+- P6 passed: for code built with frame pointers, which includes QNX's libc on x86_64, the
+  walker already reaches the entry function every time.
+
+What the walker cannot do: unwind code built without frame pointers. Measured on the same
+workload built with `-O2 -fomit-frame-pointer` (`make qnx-nofp`): the walker reached the
+thread's entry function in 0 of 300 stacks, with an average depth of 2 frames, where both
+libraries reached it in 300 of 300 (they read the DWARF unwind tables in `.eh_frame`). A
+program profiled with ntoflame should be built with `-fno-omit-frame-pointer`. Without it
+the function that was running is still right (that comes from the instruction pointer),
+but the callers above it are missing or wrong.
 
 **P10: the server name works.** A thread blocked in `fsync()` is in state REPLY with
 `blocked.pid` naming the disk driver, and `/proc/<pid>/exefile` gives
@@ -98,8 +123,13 @@ Each of these was a bug or a wrong guess found on the guest, with the commit tha
    an offset into the image, not into the ELF file (`libc.so.6` text at offset 0x2b5000),
    so libc frames did not resolve. The symbolizer now recognizes that case (`dbc84bf`).
 4. **The guest has no `sha256sum`, and QNX's `sh` exits 126, not 127, for a missing
-   command.** `record` now verifies the pushed agent with `openssl dgst -sha256`, which the
-   image does have, and says so plainly if neither tool exists (`182d6c2`, `f2f9c27`).
+   command.** `record` hashes the local agent with SHA-256, then asks the target for the
+   hash of the copy it just pushed: `sha256sum` first, then `openssl dgst -sha256 -r`,
+   which the image does have (`182d6c2`, `f2f9c27`). If a target has neither, `record`
+   reads the copy back with `cat` and hashes it on the host (`4de9faa`); before that
+   commit it went ahead with a note. Any difference stops the run before the agent is
+   started. Run on the guest for an unchanged copy and for a copy with one line added,
+   through each of the three methods: `agent-check.txt` (`scripts/qnx-verify-check.ts`).
 5. **Writing the recording every tick stalls behind a busy filesystem server.** Recording
    the fsync workload, the agent skipped 72.4% of its ticks; with a memory buffer in front
    of the file, 0.1% (`5e51db2`). Both agent summary lines are in
