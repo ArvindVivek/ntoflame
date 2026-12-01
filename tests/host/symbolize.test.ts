@@ -110,9 +110,40 @@ test("PIE with p_vaddr != p_offset and a non-zero mapping offset", () => {
     opts({ [join("/bins", "libpie.so")]: elf }),
   );
   assert.deepEqual(stackOf(p, 0), ["libpie.so:pie_b", "libpie.so:pie_a"]);
-  // No symbol at ELF 0x2000: named by its file offset, a - vaddr + file_offset.
-  assert.deepEqual(stackOf(p, 1), ["libpie.so:libpie.so+0x1000"]);
+  // No symbol at ELF 0x2000: named by its ELF address, which is what addr2line takes.
+  assert.deepEqual(stackOf(p, 1), ["libpie.so:libpie.so+0x2000"]);
   assert.equal(p.frames[p.samples[1]!.stack[0]!]!.kind, "unresolved");
+});
+
+// QNX 8.0, seen on the guest: /proc/boot/libc.so.6 runs in place from the boot image,
+// and MAPINFO's offset for its text (0x2b5000) counts from the start of the image.
+// The file's own text segment starts at offset 0.
+test("a boot-image mapping ignores the reported offset and uses the executable segment", () => {
+  const elf = buildElf({
+    type: "dyn",
+    loads: [
+      { vaddr: 0x0n, offset: 0x0n, size: 0x3000n, flags: 5 },
+      { vaddr: 0x4000n, offset: 0x4000n, size: 0x1000n, flags: 6 },
+    ],
+    symbols: [
+      { name: "boot_a", addr: 0x1100n, size: 0x80n },
+      { name: "boot_b", addr: 0x1180n, size: 0x80n },
+    ],
+    buildId: "44".repeat(20),
+  });
+  const at = (fileOffset: bigint, path: string): ModuleRec => ({ vaddr: 0x40695ce000n, size: 0x3000n, fileOffset, prot: 5, buildId: "44".repeat(20), path });
+  const files = { [join("/bins", "libboot.so")]: elf };
+  const samples = [sample([0x40695cf140n, 0x40695cf1c0n]), sample([0x40695ce010n])];
+  // Offset far past the end of the file: no segment holds it.
+  const far = buildProfile(nfl([at(0x2b5000n, "/proc/boot/libboot.so")], samples), opts(files));
+  assert.deepEqual(stackOf(far, 0), ["libboot.so:boot_b", "libboot.so:boot_a"]);
+  assert.deepEqual(stackOf(far, 1), ["libboot.so:libboot.so+0x10"]);
+  // Offset that happens to fall inside the data segment: still not trusted under /proc/boot.
+  const inside = buildProfile(nfl([at(0x4000n, "/proc/boot/libboot.so")], samples), opts(files));
+  assert.deepEqual(stackOf(inside, 0), ["libboot.so:boot_b", "libboot.so:boot_a"]);
+  // The same odd offset outside /proc/boot is believed when a segment holds it.
+  const trusted = buildProfile(nfl([at(0x1000n, "/usr/lib/libboot.so")], [sample([0x40695ce140n])]), opts(files));
+  assert.deepEqual(stackOf(trusted, 0), ["libboot.so:boot_a"]);
 });
 
 test("a return address equal to the next function's start resolves to the caller", () => {

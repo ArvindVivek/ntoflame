@@ -67,7 +67,7 @@ interface Mapping {
   rec: ModuleRec;
   module: string; // basename
   elf: ElfInfo | null;
-  bias: bigint; // p_vaddr - p_offset of the PT_LOAD that holds rec.fileOffset
+  start: bigint; // ELF virtual address of the first byte of the mapping
 }
 
 interface Located {
@@ -91,11 +91,34 @@ function locate(path: string, opts: SymbolizeOptions, read: (p: string) => Uint8
   return { elf: null, file: null };
 }
 
-function loadBias(elf: ElfInfo, fileOffset: bigint): bigint {
-  for (const l of elf.loads) {
-    if (fileOffset >= l.offset && fileOffset < l.offset + l.filesz) return l.vaddr - l.offset;
+const PAGE = 4096n;
+const PF_X = 1;
+const pageDown = (a: bigint): bigint => a - (a % PAGE);
+const pageUp = (a: bigint): bigint => pageDown(a + PAGE - 1n);
+
+// Files under /proc/boot live in the boot image (IFS) and run in place, so the
+// offset QNX reports for their mappings counts from the start of the image, not
+// of the ELF file. Seen on QNX 8.0, 2026-11-30: libc.so.6's text mapped with
+// offset 0x2b5000, in a file whose text segment starts at offset 0.
+const inBootImage = (path: string): boolean => path.startsWith("/proc/boot/");
+
+/**
+ * ELF virtual address of the first byte of a mapping. Normally the PT_LOAD
+ * segment that holds the mapping's file offset gives it. When the offset cannot
+ * be trusted (a boot-image file) or no segment holds it, the mapping is taken to
+ * start at the page of an executable segment: the one whose page-rounded size
+ * equals the mapping's, else the first. Only executable mappings are recorded.
+ */
+export function mappingStart(elf: ElfInfo, rec: { path: string; size: bigint; fileOffset: bigint }): bigint {
+  if (!inBootImage(rec.path)) {
+    for (const l of elf.loads) {
+      if (rec.fileOffset >= l.offset && rec.fileOffset < l.offset + l.filesz) return rec.fileOffset + l.vaddr - l.offset;
+    }
   }
-  return 0n;
+  const exec = elf.loads.filter((l) => (l.flags & PF_X) !== 0);
+  const fit = exec.find((l) => pageUp(l.vaddr + l.memsz) - pageDown(l.vaddr) === rec.size) ?? exec[0];
+  if (fit !== undefined) return pageDown(fit.vaddr);
+  return rec.fileOffset;
 }
 
 export function buildProfile(file: NflFile, opts: SymbolizeOptions): Profile {
@@ -135,7 +158,7 @@ export function buildProfile(file: NflFile, opts: SymbolizeOptions): Profile {
   const mappings: Mapping[] = file.modules
     .map((rec) => {
       const elf = byPath.get(rec.path)?.elf ?? null;
-      return { rec, module: posix.basename(rec.path), elf, bias: elf ? loadBias(elf, rec.fileOffset) : 0n };
+      return { rec, module: posix.basename(rec.path), elf, start: elf ? mappingStart(elf, rec) : rec.fileOffset };
     })
     .sort((a, b) => (a.rec.vaddr < b.rec.vaddr ? -1 : a.rec.vaddr > b.rec.vaddr ? 1 : 0));
 
@@ -181,10 +204,10 @@ export function buildProfile(file: NflFile, opts: SymbolizeOptions): Profile {
     if (!m) {
       idx = intern(`0x${a.toString(16)}`, "", "unresolved");
     } else {
-      const sym = m.elf ? lookup(m.elf, q - m.rec.vaddr + m.rec.fileOffset + m.bias) : null;
+      const sym = m.elf ? lookup(m.elf, q - m.rec.vaddr + m.start) : null;
       idx = sym
         ? intern(sym.sym.name, m.module, "func")
-        : intern(`${m.module}+0x${(a - m.rec.vaddr + m.rec.fileOffset).toString(16)}`, m.module, "unresolved");
+        : intern(`${m.module}+0x${(a - m.rec.vaddr + m.start).toString(16)}`, m.module, "unresolved");
     }
     resolved.set(key, idx);
     return idx;
