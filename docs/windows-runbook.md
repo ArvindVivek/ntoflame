@@ -162,6 +162,15 @@ Expect per variant: `RESULT P5 PASS|FAIL variant=... samples=2000 in_spin=... ph
 Write down which variants pass; `docs/qnx-probes.md` turns that into the hold default.
 Also check the nftarget `truth` line printed when it was slain (share_a 0.7000).
 
+The `truth` share is the wall-clock split, and it moves when the worker is kept off the
+CPU: a delay that runs past a phase deadline is charged in full to that phase (on a loaded
+Linux host it ranged from 0.61 to 0.82; see `evidence/host-tests/`). A busy PC that
+deschedules the guest's vCPU, or variant C where the probe preempts the target, can do the
+same on QNX. So if P5 fails only on `share_a`, read the truth line before blaming the
+probe: `min_a_ms 7.000 min_b_ms 3.000` with a `share_a` away from 0.7000 means the target
+was delayed. Compare the probe's `share_a` with the truth line's, close other programs on
+the PC, and run the variant again.
+
 4.3 P6 (and P8), stack walks out of libc:
 
 ```

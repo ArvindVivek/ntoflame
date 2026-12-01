@@ -19,8 +19,44 @@ the QNX-built files from Day 0), W12 (submit), M5.1 to M5.3 (optional). All [WIN
 fixes after review are in: escaped control characters in text output, labeled AI lines in
 explain, no shell for speedscope on Windows, a fresh agent in a private directory per record.
 
-**Next step:** W1 on the Windows PC (Day 0): load the SDP env, clone the bundle, run
-`make qnx` and `make qnx-unwind` per `docs/windows-runbook.md`.
+### Status on 2026-11-30 (Windows PC, first pass, before the SDP and VMware are installed)
+
+Details and commands: `evidence/host-tests/2026-11-30-windows-wsl.md`.
+
+- The repo now lives at `C:\Users\arvin\Documents\Hackathons\QNX Global Hackathon 2026\ntoflame`
+  with a GitHub remote (`origin`, private). The runbook's bundle step (1.4) is not needed.
+- **Gate in WSL (Ubuntu 26.04, run in a clone on the Linux filesystem): green and equal to
+  the Mac gate.** C 61/61, Node 220 passed and 2 skipped of 222, `tsc` clean, with gcc 15.2
+  and with clang 21.1, three runs each. This is where `make test` runs on this PC.
+- **Native Windows (Git Bash, Node 22.11): partial by nature.** `tsc` clean. Node 180
+  passed, 28 failed, 3 skipped. The 28 are all environment: no host C compiler and no
+  `make` (11 tests plus all 12 in `cli.test.ts` need `build/nftarget`, `nfsim`,
+  `nflwrite`), and the fake `ssh` used by `remote.test.ts` is a `#!` script Windows cannot
+  start (16 tests). Node 22.11 also needs `NODE_OPTIONS=--experimental-strip-types`; the
+  repo asks for Node 22.18 or newer.
+- Fixed in this pass: LF checkouts on Windows (`.gitattributes`), the QNX stub's
+  `pthread_t` on glibc, function order of `nftarget` under gcc, and the spin test.
+- **Day 0 follow-up closed (the 70:30 spin test under load).** Root cause: phase ends are
+  wall-clock deadlines, so scheduling delays are charged to whichever phase they
+  interrupt and `share_a` drifts on a busy machine. Not a workload bug. `nftarget` now
+  prints `cycles`, `min_a_ms`, `min_b_ms`, and the test grades those. The same drift can
+  show up in P5 on a busy PC; the runbook (4.2) says how to tell.
+- WSL's packaged Node (22.22.1 from apt) is built without TypeScript stripping and cannot
+  run the tests. Use an upstream Node 22.18+ build. The one used here is in
+  `/srv/qnx/ntoflame-tools/` (WSL only, outside the repo).
+
+Open decisions for W6 ("same test counts as on the Mac" on Windows):
+1. Run the host gate in WSL and treat native Windows as the place for `ntoflame record`
+   over the real `ssh.exe` (recommended; nothing to build), or
+2. make the suite pass natively: needs a host C compiler and `make` on Windows, a fake
+   ssh that Windows can start, and Node 22.18+. The SDP's qcc only targets QNX.
+
+Still blocked on the SDP and VMware: every [WIN] task (W1 to W11, W13) and M3.6. Nothing
+has been compiled with qcc or run on QNX yet.
+
+**Next step:** W1 on the Windows PC (Day 0), once the SDP is installed: load the SDP env,
+run `make qnx` and `make qnx-unwind` per `docs/windows-runbook.md` (start at step 1.2 and
+skip 1.4; use this checkout).
 
 ## M0. Scaffold and QNX probes
 
@@ -28,7 +64,7 @@ explain, no shell for speedscope on Windows, a fresh agent in a private director
 |---|---|---|---|
 | M0.1 | [MAC] done | Repo layout, LICENSE, README draft, `.gitignore`, Makefile, docs | Files exist; `make test` passes (8/8 tests at scaffold time) |
 | M0.2 | [MAC] done | Frozen NFL1 contract: `target/include/nfl_format.h` + `host/src/format.ts` | `tests/host/format-parity.test.ts` passes (4 tests) |
-| M0.3 | [MAC] done | `probes/nftarget.c`, portable target workload with ground truth | Builds with `-Werror` on the Mac; `tests/target/nftarget.test.ts` passes (4 tests; spin share 0.67 to 0.73) |
+| M0.3 | [MAC] done | `probes/nftarget.c`, portable target workload with ground truth | Builds with `-Werror` on the Mac; `tests/target/nftarget.test.ts` passes (4 tests; since 2026-11-30 the spin test grades the 7 ms and 3 ms quanta, not a 0.67 to 0.73 share) |
 | M0.4 | [MAC] done | `probes/nfprobe.c`, the QNX probes P1 to P10 (stop rules in `docs/qnx-probes.md`) | Every QNX call it makes is in design.md section 2; compiles in W1 |
 
 ## M1. Portable target core

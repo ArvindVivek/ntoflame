@@ -14,7 +14,7 @@ how it passes, and what we do if it fails.
 
 | Mode | Behavior | Ground truth printed at exit |
 |---|---|---|
-| `spin` | worker loops 7 ms in `spin_a`, then 3 ms in `spin_b`; stores the phase (1 or 2) in `g_phase` | `truth spin_a_ms ... spin_b_ms ... share_a 0.7000` |
+| `spin` | worker loops 7 ms in `spin_a`, then 3 ms in `spin_b`; stores the phase (1 or 2) in `g_phase` | `truth spin_a_ms ... spin_b_ms ... share_a 0.7000 cycles N min_a_ms 7.000 min_b_ms 3.000` |
 | `libc` | 2 threads take one mutex and do 64 `write()` calls to `/dev/null` | none; stacks must reach `worker_main` |
 | `reply` | client thread `MsgSend`s to a server thread in the same process, which holds each reply 20 ms | `truth replies N` |
 | `fsync` | `pwrite` 4 KiB then `fsync` in a loop | none; wait leaves must name the filesystem server |
