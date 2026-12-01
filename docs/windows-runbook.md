@@ -139,7 +139,9 @@ It runs `scripts/fetch-sources.sh` (the pinned SQLite sources), `scripts/qnx-fix
 in `tests/fixtures/local/`), then `NTOFLAME_REQUIRE_QNX_FIXTURES=1 make test`.
 
 Expect: `C tests: 64 passed, 0 failed`, then `tests 239`, `pass 239`, `fail 0`,
-`skipped 0`. FRESHCLONE
+`skipped 0`. Checked from a fresh clone (`git clone`, `npm ci`) on 2026-12-01 at commit `3022632`
+with the guest running: plain `make test` gave 236 passed and 3 skipped of 239, and
+`make test-qnx-fixtures` gave 239 passed and 0 skipped.
 
 ## 5. Record a process (W6)
 
