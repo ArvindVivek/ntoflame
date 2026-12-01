@@ -199,8 +199,8 @@ static void mixed_acceptance(void) {
         if (x->state == NFL_ST_RUNNING) {
             running++;
             if (!(x->flags & NFL_SF_HELD)) reuse_bad++; /* hold auto holds RUNNING */
-        } else if (x->flags & NFL_SF_HELD) {
-            reuse_bad++; /* and nothing else */
+        } else if (!(x->flags & NFL_SF_HELD) && !(x->flags & NFL_SF_REUSED)) {
+            reuse_bad++; /* and every other thread whose stack is read fresh */
         }
         if (x->flags & NFL_SF_REUSED) {
             reused++;
@@ -222,8 +222,9 @@ static void mixed_acceptance(void) {
     /* Reused samples were not read: one stack read per fresh sample. */
     CHECK_EQ(nfl_sim_stack_reads(sim), st.samples - st.reused);
     CHECK_EQ(st.sampler_cpu_ns, cost * (st.samples - st.reused));
-    CHECK_EQ(st.held, running);
-    CHECK_EQ(nfl_sim_holds(sim), running);
+    CHECK(running > 0);
+    CHECK_EQ(st.held, st.samples - st.reused); /* one hold per fresh read */
+    CHECK_EQ(nfl_sim_holds(sim), st.samples - st.reused);
     CHECK_EQ(st.hold_failed, 0);
     CHECK_EQ(st.truncated, 0);
     CHECK_EQ(st.ipinval, 0);
@@ -307,7 +308,7 @@ static void cpu_mode_ready(void) {
         if (rd.samples[i].tid != 1u + (i % 2)) bad++;
     CHECK_EQ(bad, 0);
     CHECK_EQ(check_truth(&sc, &rd, 1), 0);
-    CHECK_EQ(st.held, 50); /* hold auto: the READY thread is not held */
+    CHECK_EQ(st.held, 51); /* hold auto: 50 RUNNING reads, and the READY thread once (then reused) */
     CHECK_EQ(rd.nthreads, 2);
     rd_free(&rd);
     t_sink_free(&sk);
@@ -399,7 +400,7 @@ static void hold_failure(void) {
     CHECK_EQ(record(&be, &c, &sk, &st, &rd), 0);
     CHECK_EQ(st.exit_reason, NFL_EXIT_DURATION);
     CHECK_EQ(st.held, 0);
-    CHECK_EQ(st.hold_failed, count_state(&rd, NFL_ST_RUNNING)); /* one try per RUNNING sample */
+    CHECK_EQ(st.hold_failed, st.samples - st.reused); /* one try per fresh read */
     CHECK(st.hold_failed > 0);
     CHECK_EQ(count_flag(&rd, NFL_SF_HELD), 0);
     CHECK_EQ(rd.nsamples, 600); /* sampled unheld, not skipped */

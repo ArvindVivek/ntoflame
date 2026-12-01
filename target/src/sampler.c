@@ -199,7 +199,14 @@ static int read_and_walk(run *r, const nfl_thread_status *ts, uint64_t *frames, 
     size_t window = NFL_STACK_MAX;
 
     *complete = 0;
-    if (r->hold == NFL_HOLD_ALWAYS || (r->hold == NFL_HOLD_AUTO && ts->state == NFL_ST_RUNNING)) {
+    /* Every fresh read is held, blocked threads too. A thread blocked on a
+     * server for a fraction of a millisecond can be replied to and run on
+     * between the register read and the stack read; measured on QNX 8.0 under
+     * SQLite, 11% of wall-mode stacks came out cut short when only RUNNING
+     * threads were held, and none when all were. A thread that stays blocked
+     * in one place is not read again (see the reuse in sample_thread), so it
+     * is held once, not once per tick. */
+    if (r->hold == NFL_HOLD_ALWAYS || r->hold == NFL_HOLD_AUTO) {
         rc = ops->hold(ctx, ts->tid);
         if (rc == NFL_B_OK) {
             held = 1;

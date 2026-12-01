@@ -63,7 +63,7 @@
 /* Header flags (nfl_header.flags). The hold policy is two bits: neither set
  * means --hold never. */
 #define NFL_HF_READONLY    0x01u  /* ctl not writable (debugger attached): no holds possible */
-#define NFL_HF_HOLD_AUTO   0x02u  /* --hold auto: RUNNING threads held for the read */
+#define NFL_HF_HOLD_AUTO   0x02u  /* --hold auto: threads held for each fresh stack read */
 #define NFL_HF_HOLD_ALWAYS 0x04u  /* --hold always: every sampled thread held */
 #define NFL_HF_READY       0x08u  /* cpu mode also samples READY threads (--ready) */
 #define NFL_HF_SIM         0x10u  /* written by the simulator, not a real target */

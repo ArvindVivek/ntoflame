@@ -136,8 +136,9 @@ static void usage(FILE *fp)
             "  --mode wall   sample every thread whatever it is doing (default)\n"
             "  --mode cpu    sample only threads that are running on a CPU\n"
             "  --ready       in cpu mode, also sample threads waiting for a CPU\n"
-            "  --hold auto   pause a running thread for the few microseconds of a sample\n"
-            "                (default); always: pause every sampled thread; never: no pauses\n"
+            "  --hold auto   pause each thread for the few microseconds its stack is read\n"
+            "                (default; a thread still blocked in the same place is not\n"
+            "                read again); always: the same; never: no pauses\n"
             "  --tid TID ... sample only these threads\n"
             "  --seed N      seed for the tick jitter, to replay a run's tick timing\n");
 }

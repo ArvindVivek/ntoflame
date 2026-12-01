@@ -12,7 +12,7 @@
 #include "nfl_backend.h"
 
 #define NFL_HOLD_NEVER 0
-#define NFL_HOLD_AUTO 1   /* hold RUNNING threads only (blocked state is already exact) */
+#define NFL_HOLD_AUTO 1   /* hold each thread whose stack is read; fall back to no holds if not allowed */
 #define NFL_HOLD_ALWAYS 2
 
 #define NFL_MAX_TIDS 64   /* --tid filter entries */
