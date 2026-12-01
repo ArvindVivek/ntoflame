@@ -48,8 +48,8 @@ D=$1; N=$2; n=${N}cpu
 T=0; [ "$N" -ge 2 ] && T=1      # CPU for the target; the probe runs on CPU 0
 cd "$D" || exit 1
 rm -f ./*.log ./*.csv ./*.info
-stop() { slay -f nftarget >/dev/null 2>&1; sleep 1; }
-stop
+endtarget() { slay -f nftarget >/dev/null 2>&1; sleep 1; }
+endtarget
 
 echo "== P1 to P4"
 on -C $T ./nftarget spin -t 0 -o $D/spin.info > $D/truth-spin-A-$n.log 2>&1 &
@@ -59,18 +59,18 @@ on -C 0 ./nfprobe basic -i $D/spin.info 2>&1 | tee $D/p1-4-$n.log
 if [ "$N" -ge 2 ]; then
   echo "== P5 A: other CPU, no hold"
   on -C 0 ./nfprobe stale -i $D/spin.info -n 2000 -m nohold -c $D/p5-nohold-$n.csv 2>&1 | tee $D/p5-nohold-$n.log
-  stop
+  endtarget
   echo "== P5 B: other CPU, hold"
   on -C 1 ./nftarget spin -t 0 -o $D/spin.info > $D/truth-spin-B-$n.log 2>&1 &
   sleep 1
   on -C 0 ./nfprobe stale -i $D/spin.info -n 2000 -m hold -c $D/p5-hold-$n.csv 2>&1 | tee $D/p5-hold-$n.log
 fi
-stop
+endtarget
 echo "== P5 C: same CPU, probe at a higher priority"
 on -C 0 ./nftarget spin -t 0 -o $D/spin0.info > $D/truth-spin-C-$n.log 2>&1 &
 sleep 1
 on -C 0 ./nfprobe stale -i $D/spin0.info -n 2000 -m nohold -P 60 -c $D/p5-samecpu-$n.csv 2>&1 | tee $D/p5-samecpu-$n.log
-stop
+endtarget
 
 echo "== P6: stack walks out of libc"
 on -C $T ./nftarget libc -t 0 -o $D/libc.info > /dev/null 2>&1 &
@@ -84,24 +84,24 @@ if [ -x ./nfprobe-bt ]; then
   echo "== P9: libbacktrace"
   LD_LIBRARY_PATH=$D/lib on -C 0 ./nfprobe-bt walk -i $D/libc.info -n 1000 2>&1 | tee $D/p9-bt-$n.log
 fi
-stop
+endtarget
 
 echo "== P10: who a blocked thread is waiting on"
 ./nftarget reply -t 0 -o $D/reply.info > $D/truth-reply-$n.log 2>&1 &
 sleep 1
 ./nfprobe server -i $D/reply.info -n 500 2>&1 | tee $D/p10-reply-$n.log
-stop
+endtarget
 ./nftarget fsync -t 0 -o $D/fsync.info -f $D/nf.dat > /dev/null 2>&1 &
 sleep 1
 ./nfprobe server -i $D/fsync.info -n 500 2>&1 | tee $D/p10-fsync-$n.log
-stop
+endtarget
 rm -f $D/nf.dat
 
 echo "== P7: cost (internal)"
 on -C $T ./nftarget spin -t 0 -o $D/spin.info > /dev/null 2>&1 &
 sleep 1
 on -C 0 ./nfprobe cost -i $D/spin.info > $D/p7-$n.log 2>&1
-stop
+endtarget
 
 echo "== P11: as qnxuser"
 U=/data/home/qnxuser/nf
@@ -123,7 +123,7 @@ slay -f nftarget >/dev/null 2>&1
 EOF
 chown qnxuser $U/p11.sh
 su - qnxuser -c "sh $U/p11.sh" 2>&1 | tee $D/p11-$n.log
-stop
+endtarget
 echo "== done"
 GUEST
 
