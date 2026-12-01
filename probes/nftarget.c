@@ -154,6 +154,9 @@ struct worker {
     atomic_ulong tid;     /* QNX thread id, filled by the thread itself */
     uint64_t cyc_a;       /* ground truth, spin mode */
     uint64_t cyc_b;
+    uint64_t cycles;      /* completed spin_a + spin_b rounds */
+    uint64_t min_a;       /* shortest single spin_a and spin_b phase: the */
+    uint64_t min_b;       /* quanta as coded, free of scheduling delays */
 };
 
 NOINLINE void *worker_main(void *arg)
@@ -174,8 +177,20 @@ NOINLINE void *worker_main(void *arg)
             g_phase = 2;
             spin_b(t1 + SPIN_B_MS * g_cyc_per_ms);
             uint64_t t2 = cyc();
+            /* The phase ends are wall-clock deadlines. Time the worker spends
+             * off the CPU still counts, and a delay that runs past a deadline
+             * is charged in full to the phase it interrupted. So the totals
+             * are the true wall-clock split (what a sampler sees), and on a
+             * busy machine they drift from 70:30. The minimums do not. */
             w->cyc_a += t1 - t0;
             w->cyc_b += t2 - t1;
+            if (w->cycles == 0 || t1 - t0 < w->min_a) {
+                w->min_a = t1 - t0;
+            }
+            if (w->cycles == 0 || t2 - t1 < w->min_b) {
+                w->min_b = t2 - t1;
+            }
+            w->cycles++;
             break;
         }
         case ROLE_LIBC:
@@ -374,9 +389,12 @@ int main(int argc, char **argv)
 
     if (strcmp(mode, "spin") == 0) {
         double a = (double)ws[0].cyc_a, b = (double)ws[0].cyc_b;
-        printf("truth spin_a_ms %.1f spin_b_ms %.1f share_a %.4f\n",
+        printf("truth spin_a_ms %.1f spin_b_ms %.1f share_a %.4f"
+               " cycles %" PRIu64 " min_a_ms %.3f min_b_ms %.3f\n",
                a / (double)g_cyc_per_ms, b / (double)g_cyc_per_ms,
-               (a + b) > 0 ? a / (a + b) : 0.0);
+               (a + b) > 0 ? a / (a + b) : 0.0, ws[0].cycles,
+               (double)ws[0].min_a / (double)g_cyc_per_ms,
+               (double)ws[0].min_b / (double)g_cyc_per_ms);
     } else if (strcmp(mode, "reply") == 0) {
         printf("truth replies %lu\n", atomic_load(&g_replies));
     }
