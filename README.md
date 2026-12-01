@@ -2,10 +2,16 @@
 
 Sampling profiler and flame graphs for QNX 8.0 processes, from the command line.
 
-> Status: the agent and the host pipeline are written and tested on the Mac against a
-> simulated target. The QNX-only part (`target/qnx/`) is written against the documented
-> procfs API but has not been compiled with qcc or run on QNX yet; that is the Windows
-> phase in `docs/build-plan.md`. The `evidence/` folders fill in then.
+> Status (2026-11-30): it runs on QNX 8.0. The agent was built with qcc from SDP 8.0 and
+> every result below was recorded on a QNX 8.0.0 x86_64 guest (QEMU with KVM, inside
+> WSL2 on Windows 11). The numbers are from a development run on a busy PC; the files
+> in `evidence/` say exactly how each was produced.
+
+![SQLite's speedtest1 on QNX 8.0, wall mode](media/sqlite-qnx-wall.svg)
+
+SQLite's own benchmark on QNX 8.0, every sample of 20 seconds. The gray-blue leaves are
+time spent blocked, each labeled with the process it was waiting on: here the disk
+driver, `devb-eide`, and the process manager.
 
 Point ntoflame at a running QNX process. It samples every thread's call stack through
 `/proc/<pid>` a few hundred times a second, then draws a flame graph: wide boxes are where
@@ -28,6 +34,36 @@ QNX already has good tools; ntoflame fills one gap between them.
 ntoflame samples; it does not trace. It never starts a kernel trace and needs no rebuild,
 though code built with `-fno-omit-frame-pointer` gives complete stacks.
 
+## Results on QNX 8.0
+
+Measured on a QNX 8.0.0 x86_64 guest under QEMU 10.2.1 with KVM, inside WSL2 on Windows 11.
+That is a virtual machine, so these are shares of samples with 95% ranges, not timings.
+
+| Question | Answer | File |
+|---|---|---|
+| A program that spends exactly 70% of its time in `spin_a`: what does ntoflame say? | 69.8% (68.9 to 70.7) on 2 vCPUs; 69.9% (69.0 to 70.8) on 1 vCPU | `evidence/accuracy/2cpu/summary.md`, `1cpu/summary.md` |
+| A thread waiting on a reply from a server thread: is it labeled? | 9,968 of 9,982 samples (99.9%) say `[REPLY: waiting on nftarget]` | `evidence/accuracy/2cpu/summary.md` |
+| A thread in `fsync()`: does the label name the filesystem server? | 9,954 of 9,973 samples (99.8%) say `[REPLY: waiting on devb-eide]` | same |
+| Do stacks out of libc's mutex code reach the thread's entry function? | 19,950 of 19,950, none cut short | same |
+| SQLite's `speedtest1`: where does the time go? | RUNNING 47.7%, REPLY 27.6%, READY 24.3%; 17.4% of all samples wait on `devb-eide` and 10.2% on the process manager | `evidence/demo/st1-wall.report.txt`, `st1-wall.folded.txt` |
+| Is a running thread's instruction pointer fresh when read from another CPU? | No: agreement with a live reference was 0.753 with no pause, 0.816 with a pause, 0.999 with a pause plus a wait until the thread has stopped. The agent does the last. | `evidence/probes/p5-*-2cpu.log` |
+
+What the QNX guest corrected in the design, with before and after numbers, is in
+`evidence/probes/NOTES.md`.
+
+## What it needs on the target
+
+- A QNX 8.0 x86_64 target reachable over ssh, with `/proc` not locked down
+  (`mkqnximage --secure-procfs=no`, the default).
+- Run it as root, or as the user who owns the process. As an ordinary user your own
+  processes work; someone else's are refused with a message naming the abilities needed
+  (`PROCMGR_AID_XPROCESS_DEBUG`, `PROCMGR_AID_XPROCESS_MEM_READ`).
+- Each thread is paused for the few microseconds its stack is read. `--hold never` turns
+  that off, at the cost of stale and cut-short stacks.
+- Limits we know of: on a one-CPU target ntoflame cannot tell a thread it preempted from
+  one that ran in the last 2 ms and was already waiting for the CPU, so both count as
+  running. Only x86_64 has been run. Code built without frame pointers gives short stacks.
+
 ## Usage on QNX
 
 ```
@@ -38,7 +74,8 @@ ntoflame view   ntoflame-4711.nfl --bin build/qnx # open in speedscope
 ntoflame diff   before.nfl after.nfl --bin build/qnx  # what changed, beyond the noise
 ```
 
-`record` copies the agent to the target over ssh the first time. `--bin` points at your
+`record` copies the agent to the target over ssh on every run and removes it afterward.
+`--port`, `-i` and `--ssh-option` pass through to ssh. `--bin` points at your
 own binaries; QNX's libraries are found through `QNX_TARGET` (set by `qnxsdp-env`) or
 `--sysroot`. `ntoflame --help` lists every option.
 
@@ -88,6 +125,8 @@ the rest are listed as left out, with the reason.
 | Proof the approach works on QNX | `evidence/probes/` and `docs/qnx-probes.md` |
 | Design and every QNX API used | `docs/design.md` |
 | Build and test | `make test` (Mac or Linux, no QNX SDK); `make qnx` with SDP 8.0 |
+| How the QNX runs were done, step by step | `docs/windows-runbook.md`; `scripts/qnx-probes.sh`, `qnx-accuracy.sh`, `qnx-demo.sh` |
+| Terminal recordings of the main flows on QNX | `video/clips/` (`asciinema play <file>.cast`, or read the `.txt` beside it) |
 
 ## Build and test
 
@@ -123,6 +162,7 @@ newest recording in speedscope (Terminal > Run Task > ntoflame: view newest):
 
 - The same author has other, separate entries in this hackathon. They share no code with
   ntoflame.
-- Published results are shares within one profile, from a QNX 8.0 VMware guest. We do
-  not publish QNX timings or comparisons with other systems.
+- Published results are shares within one profile, from a QNX 8.0 guest under QEMU with
+  KVM inside WSL2 on Windows 11. We do not publish QNX timings or comparisons with other
+  systems.
 - License: Apache-2.0.
