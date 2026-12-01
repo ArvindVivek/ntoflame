@@ -2,9 +2,9 @@
 
 Sampling profiler and flame graphs for QNX 8.0 processes, from the command line.
 
-> Status (2026-11-30): it runs on QNX 8.0. The agent was built with qcc from SDP 8.0 and
+> Status (2026-12-01): it runs on QNX 8.0. The agent was built with qcc from SDP 8.0 and
 > every result below was recorded on a QNX 8.0.0 x86_64 guest (QEMU with KVM, inside
-> WSL2 on Windows 11). The numbers are from a development run on a busy PC; the files
+> WSL2 on Windows 11). The numbers are from the quiet-machine run of 2026-12-01 (one guest, idle PC, QNX 8.0 x86_64 under QEMU 10.2.1 with KVM inside WSL2 (nested under Hyper-V)); the files
 > in `evidence/` say exactly how each was produced.
 
 ![SQLite's speedtest1 on QNX 8.0, wall mode](media/sqlite-qnx-wall.svg)
@@ -37,18 +37,18 @@ though code built with `-fno-omit-frame-pointer` gives complete stacks.
 ## Results on QNX 8.0
 
 Measured on a QNX 8.0.0 x86_64 guest under QEMU 10.2.1 with KVM, inside WSL2 on Windows 11.
-That is a virtual machine, so these are shares of samples with 95% ranges, not timings.
+That is a virtual machine, so these are shares of samples with 95% ranges, not timings. These runs were made on 2026-12-01 with one guest, idle PC, QNX 8.0 x86_64 under QEMU 10.2.1 with KVM inside WSL2 (nested under Hyper-V): nothing else was running on the PC.
 
 | Question | Answer | File |
 |---|---|---|
-| A program that spends exactly 70% of its time in `spin_a`: what does ntoflame say? | 69.6% (68.7 to 70.5; 6,888 of 9,899 samples) on 2 vCPUs; 69.9% (69.0 to 70.8; 6,964 of 9,966) on 1 vCPU | `evidence/accuracy/2cpu/summary.md`, `1cpu/summary.md` |
-| A thread waiting on a reply from a server thread: is it labeled? | 9,982 of 9,989 samples (99.9%) say `[REPLY: waiting on nftarget]` | `evidence/accuracy/2cpu/summary.md` |
-| A thread in `fsync()`: does the label name the filesystem server? | 9,944 of 9,978 samples (99.7%) say `[REPLY: waiting on devb-eide]` | same |
-| Do stacks out of libc's mutex code reach the thread's entry function? | 19,960 of 19,960, none cut short | same |
-| Two threads that never block share one CPU: how much of the time does each show as running? | 50.0% on 1 vCPU against 49.1% from the threads' own CPU clocks (per thread 50.1% and 49.9% against 49.1% and 49.1%); 49.6% against 49.1% on 2 vCPUs | `evidence/accuracy/1cpu/summary.md`, `2cpu/summary.md` |
-| SQLite's `speedtest1`: where does the time go? | RUNNING 40.0%, REPLY 33.7%, READY 25.3%; 22.0% of all samples wait on `devb-eide` and 11.8% on the process manager | `evidence/demo/st1-wall.report.txt`, `st1-wall.folded.txt` |
-| Does `ntoflame explain` find something worth fixing, and does applying it help? | One live call on SQLite's whole-run profile: suggestion 1 was a larger page cache. Applied as `--cachesize 100000`: 52,734 samples before and 16,076 after for the same work; samples waiting on `devb-eide` 33,389 before, 4,860 after; `getPageNormal` on the stack in 70.5% of samples before, 0.6% after (change -69.9 points, range -70.3 to -69.5). A second pair: 53,308 and 16,956 samples | `evidence/explain/`, `evidence/explain-repeat/` |
-| Is a running thread's instruction pointer fresh when read from another CPU? | No: agreement with a live reference was 0.793 with no pause, 0.819 with a pause, 1.000 with a pause plus a wait until the thread has stopped. The agent does the last. | `evidence/probes/p5-*-2cpu.log` |
+| A program that spends exactly 70% of its time in `spin_a`: what does ntoflame say? | 70.0% (69.1 to 70.9; 6,929 of 9,896 samples) on 2 vCPUs; 70.6% (69.7 to 71.5; 7,045 of 9,976) on 1 vCPU | `evidence/accuracy/2cpu/summary.md`, `1cpu/summary.md` |
+| A thread waiting on a reply from a server thread: is it labeled? | 9,963 of 9,971 samples (99.9%) say `[REPLY: waiting on nftarget]` | `evidence/accuracy/2cpu/summary.md` |
+| A thread in `fsync()`: does the label name the filesystem server? | 9,930 of 9,965 samples (99.6%) say `[REPLY: waiting on devb-eide]` | same |
+| Do stacks out of libc's mutex code reach the thread's entry function? | 19,940 of 19,940, none cut short | same |
+| Two threads that never block share one CPU: how much of the time does each show as running? | 50.0% on 1 vCPU against 49.2% from the threads' own CPU clocks (per thread 49.9% and 50.1% against 49.1% and 49.3%); 49.6% against 49.2% on 2 vCPUs | `evidence/accuracy/1cpu/summary.md`, `2cpu/summary.md` |
+| SQLite's `speedtest1`: where does the time go? | RUNNING 39.1%, REPLY 35.3%, READY 24.6%; 24.0% of all samples wait on `devb-eide` and 11.3% on the process manager | `evidence/demo/st1-wall.report.txt`, `st1-wall.folded.txt` |
+| Does `ntoflame explain` find something worth fixing, and does applying it help? | One live call on SQLite's whole-run profile (made on 2026-11-30): suggestion 1 was a larger page cache. Applied as `--cachesize 100000` and measured on the quiet machine, four before-and-after pairs of the whole run: 39,652 to 40,670 samples before every time, and 24,725, 16,175, 15,110 and 25,900 after for the same work (35% to 62% fewer); `getPageNormal` on the stack in 61.5% to 63.3% of samples before, 0.3% to 0.6% after (first pair: 63.3% to 0.3%, change -63.0 points, range -63.4 to -62.5). How long the run takes after the change varies with the disk driver: the two slow runs had 14,053 and 15,635 samples waiting on `devb-eide`, the two fast ones 5,875 and 4,808 | `evidence/explain-rerun*/` (the quiet measurements), `evidence/explain/` (the live reply) |
+| Is a running thread's instruction pointer fresh when read from another CPU? | No: agreement with a live reference was 0.797 with no pause, 0.823 with a pause, 0.999 with a pause plus a wait until the thread has stopped. The agent does the last. | `evidence/probes/p5-*-2cpu.log` |
 | Can the stack walker unwind code built without frame pointers? | No: 0 of 300 stacks reach the thread's entry function (average depth 2), against 300 of 300 with frame pointers. Build with `-fno-omit-frame-pointer`. | `evidence/probes/unwind-check-2cpu.txt` |
 
 What the QNX guest corrected in the design, with before and after numbers, is in
@@ -73,9 +73,9 @@ What the QNX guest corrected in the design, with before and after numbers, is in
 - On a one-CPU target `/proc` shows a thread the agent pushed off the CPU exactly like one
   that was only waiting for it (probe P12), so the agent picks the running one by CPU
   time, at most one thread per tick. With two threads sharing the CPU that measured 50.0%
-  against 49.1% from their own CPU clocks. With three threads of equal priority sharing the CPU the running share measured 33.3%
-  against 32.8% from their own clocks on one vCPU (33.1% against 32.7% on two; there one of
-  the three threads was 3.0 points off its own clock's share). More than three threads have
+  against 49.2% from their own CPU clocks. With three threads of equal priority sharing the CPU the running share measured 33.3%
+  against 32.9% from their own clocks on one vCPU (32.9% against 32.8% on two; there one of
+  the three threads was 4.4 points off its own clock's share). More than three threads have
   not been run. Only x86_64 has been run.
 
 ## Usage on QNX

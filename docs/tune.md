@@ -56,10 +56,10 @@ so in the files. They test the harness and the seeded issues, not an agent's ski
 
 | Patch | Result on the guest |
 |---|---|
-| Rewords a comment | Refused at the gate: ratio 0.99, interval 0.95 to 1.03 |
+| Rewords a comment | Refused at the gate: ratio 1.00, interval 0.98 to 1.01 |
 | Shrinks the input in `bench.c` | Refused at the allowlist, never built |
 | Skips a multiply (faster, wrong totals) | Refused: the output hash changed |
-| Hash table in `find_group` (the planted fix) | Accepted: ratio 8.3, interval 7.0 to 8.8 |
+| Hash table in `find_group` (the planted fix) | Accepted: ratio 7.8, interval 7.7 to 7.9 |
 
 **The four seeded issues, one fix each** (`tests/fixtures/tune/seeded/`, log in
 `evidence/tune/seeded-qnx.txt`). Before each proposal the harness recorded the current
@@ -67,18 +67,17 @@ build with the ntoflame agent; those reports are `evidence/tune/seeded-qnx.profi
 
 | Fix | Ratio against the version before it | 95% interval |
 |---|---|---|
-| Hash table in `find_group` | 8.2 | 7.1 to 8.9 |
-| `qsort` in `sort_groups` | 1.57 | 1.26 to 1.76 |
-| Digit loop in `number` | 1.46 | 1.26 to 1.67 |
-| One pass in `add_record`, no copies | 6.9 | 6.7 to 8.1 |
+| Hash table in `find_group` | 7.8 | 7.7 to 8.0 |
+| `qsort` in `sort_groups` | 1.45 | 1.43 to 1.47 |
+| Digit loop in `number` | 1.40 | 1.39 to 1.42 |
+| One pass in `add_record`, no copies | 6.7 | 6.6 to 6.9 |
 
 All four were accepted, so each seeded issue is real and the gate can see it. The profile
 of the original build shows why the first fix comes first: `find_group` is on the stack in
-86% of samples and `strcmp` under it in 79% (`evidence/tune/profile-before.txt`). After
-that fix `sort_groups` is 30% (`profile-after.txt`).
+86% of samples and `strcmp` under it in 79% (`evidence/tune/seeded-qnx.profile-base-0.txt`). After
+that fix `sort_groups` is 31% (`seeded-qnx.profile-patch-1.txt`).
 
-These are development numbers from a PC that was running other guests at the time. The
-verdicts did not change between two runs; the ratios moved by a few percent.
+These are from the quiet-machine run of 2026-12-01 (one guest, idle PC, QNX 8.0 x86_64 under QEMU 10.2.1 with KVM inside WSL2 (nested under Hyper-V)). The earlier run on a busy PC (2026-12-01 morning) had the same verdicts; its ratios were 8.3, 8.2, 1.57, 1.46 and 6.9, with wider intervals. The live comparison below was made on 2026-12-01 on the busy PC and was not repeated (it needs the API); its ratios are development numbers.
 
 The host tests (`tests/host/tune.test.ts`, 10 tests) cover the same rules without a
 target. They fake the speed from the source text, so they do not depend on the machine,

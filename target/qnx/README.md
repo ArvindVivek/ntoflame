@@ -65,7 +65,7 @@ One line of run stats goes to stderr at the end.
   then the one not picked at the tick before). This applies always in `--mode cpu`, and
   in wall mode on one CPU or when the priority was raised. On one CPU that is the only way
   a target thread is ever seen running; measured with two threads sharing the CPU, 50.0%
-  against 49.1% from their own CPU clocks. With three threads at equal priority sharing the CPU: 33.3% against 32.8% on one
+  against 49.2% from their own CPU clocks. With three threads at equal priority sharing the CPU: 33.3% against 32.9% on one
   vCPU (`evidence/accuracy/1cpu/summary.md`, rule contend3); more than three have not
   been run.
 - The states of all threads are read before any is paused, because pausing a thread

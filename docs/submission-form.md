@@ -4,10 +4,7 @@ Answers for the qnx.devpost.com form, ready to paste. Category: **Developer Tool
 
 Two things are still open and only Arvind can close them: the two URLs under Links (the
 repo is private until he makes it public, and the video is not cut yet), and the list of
-his other entries. Every number below is from the development runs of 2026-11-30 and
-2026-12-01, taken on a busy PC; after the quiet-machine run (`scripts/qnx-rerun-all.sh`,
-`docs/windows-runbook.md` section 7), update the numbers here from the files named beside
-them.
+his other entries. Every number below is from the quiet-machine run of 2026-12-01 (one guest, idle PC, QNX 8.0 x86_64 under QEMU 10.2.1 with KVM inside WSL2 (nested under Hyper-V); `scripts/qnx-rerun-all.sh`, `docs/windows-runbook.md` section 7), from the files named beside them.
 
 ## Project name
 
@@ -67,17 +64,17 @@ That is a virtual machine, so we publish shares within one recording and counts,
 timings. All of it is in `evidence/`.
 
 - A test program that spends exactly 70% of its time in one function: ntoflame measured
-  69.6% (95% range 68.7 to 70.5) on two virtual CPUs and 69.9% (69.0 to 70.8) on one.
-- A thread that waits on a reply from a server thread: 9,982 of 9,989 samples (99.9%)
+  70.0% (95% range 69.1 to 70.9) on two virtual CPUs and 70.6% (69.7 to 71.5) on one.
+- A thread that waits on a reply from a server thread: 9,963 of 9,971 samples (99.9%)
   carry the label `[REPLY: waiting on nftarget]` under the function that sent the message.
-- A thread calling `fsync()` in a loop: 9,944 of 9,978 samples (99.7%) say
+- A thread calling `fsync()` in a loop: 9,930 of 9,965 samples (99.6%) say
   `[REPLY: waiting on devb-eide]`, the disk driver.
-- Two threads fighting over a mutex inside libc: all 19,960 stacks reached the thread's
+- Two threads fighting over a mutex inside libc: all 19,940 stacks reached the thread's
   entry function, with none cut short.
 - Two threads that never block, sharing one CPU: they were running in 50.0% of samples on
-  one virtual CPU, against 49.1% by the threads' own CPU clocks.
-- SQLite's own benchmark, `speedtest1`: on the CPU in 40.0% of samples, blocked on a reply
-  in 33.7%, and in 22.0% the reply it was waiting for was the disk driver's.
+  one virtual CPU, against 49.2% by the threads' own CPU clocks.
+- SQLite's own benchmark, `speedtest1`: on the CPU in 39.1% of samples, blocked on a reply
+  in 35.3%, and in 24.0% the reply it was waiting for was the disk driver's.
 
 (Files: `evidence/accuracy/2cpu/summary.md`, `evidence/accuracy/1cpu/summary.md`,
 `evidence/demo/st1-wall.report.txt` and `st1-wall.folded.txt`.)
@@ -85,10 +82,10 @@ timings. All of it is in `evidence/`.
 ### Challenges
 
 - **A running thread on another CPU cannot simply be read.** With no pause, about one
-  register read in five was stale (agreement 0.793 with a live reference, 2,000 samples).
-  Pausing the thread and reading at once was no better (0.819), because the pause call
+  register read in five was stale (agreement 0.797 with a live reference, 2,000 samples).
+  Pausing the thread and reading at once was no better (0.823), because the pause call
   returns before the thread has left its CPU. Pausing and then waiting until the thread's
-  state says it has stopped gave 1.000. The agent does that for every read.
+  state says it has stopped gave 0.999. The agent does that for every read.
 - **Blocked threads do not stay blocked.** Recording SQLite, a thread waiting on the disk
   driver would get its reply and run on between our register read and our stack read:
   842 of 4,985 stacks came out cut short. Pausing every thread for the few microseconds
@@ -101,7 +98,7 @@ timings. All of it is in `evidence/`.
   apart by CPU time and picks at most one thread per tick. Pausing a thread also hands its
   CPU to the next one, which had made two busy threads read 74% running where the truth
   was 47%; the agent now reads every thread's state before it pauses any. Checked against
-  the threads' own CPU clocks: 50.0% against 49.1% for two threads on one CPU.
+  the threads' own CPU clocks: 50.0% against 49.2% for two threads on one CPU.
 - **A profiler can hang what it profiles.** When a target exited while it was being
   recorded, the kernel stopped it at exit because the agent still had its `/proc` entry
   open, and it stayed stopped until we killed the agent. The agent now sees that state and
@@ -175,5 +172,5 @@ be replayed without a key.
 - [x] The words "trace" or "tracing" are not used to describe ntoflame.
 - [x] Never claims "QNX has no profiler".
 - [x] No QNX SDK files in the repository.
-- [ ] Video under 3 minutes (script: `docs/voiceover-script.md`, 416 words).
-- [ ] Numbers refreshed from the quiet-machine run.
+- [ ] Video under 3 minutes (script: `docs/voiceover-script.md`, 419 words).
+- [x] Numbers refreshed from the quiet-machine run (2026-12-01).

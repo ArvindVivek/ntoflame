@@ -5,9 +5,7 @@ the way you would explain the project to a friend who builds software: whole sen
 and each scene hands over to the next. Read it aloud once with a timer before recording.
 
 Every number spoken here is in `evidence/`; the table at the end says where. The numbers
-are from the development runs of 2026-11-30 and 2026-12-01. After the quiet-machine run
-(`scripts/qnx-rerun-all.sh`, `docs/windows-runbook.md` section 7), read the new files and
-change the spoken numbers to match before recording. The shot list is
+are from the quiet-machine run of 2026-12-01 (one guest, idle PC, QNX 8.0 x86_64 under QEMU 10.2.1 with KVM inside WSL2 (nested under Hyper-V); `scripts/qnx-rerun-all.sh`, `docs/windows-runbook.md` section 7). The shot list is
 `docs/video-script.md`.
 
 ## The script
@@ -38,7 +36,7 @@ change the spoken numbers to match before recording. The shot list is
 > And here is what it found. SQLite was on the CPU in about forty percent of the
 > samples, and in about a third of them it was parked in a message send, waiting for
 > somebody to reply. ntoflame labels those waits, so you can read off who that somebody
-> was: for about a fifth of all the samples, it was devb-eide, the disk driver.
+> was: for about a quarter of all the samples, it was devb-eide, the disk driver.
 
 ### Scene 4. Why this is a QNX tool (1:27 to 2:02)
 
@@ -57,16 +55,16 @@ change the spoken numbers to match before recording. The shot list is
 
 > So can you trust it? I check it against programs where I already know the answer. This
 > one spends exactly seventy percent of its time in a single function, and ntoflame
-> measured 69.6 percent on two CPUs and 69.9 on one. All of this ran in a QNX 8.0
+> measured 70.0 percent on two CPUs and 70.6 on one. All of this ran in a QNX 8.0
 > virtual machine under QEMU, so these are shares of samples, not timings.
 
 ### Scene 6. Claude's suggestion, applied (2:27 to 2:45)
 
-*Picture: `video/clips/05-diff-one-change.cast`: the recorded Claude reply, then the diff of the two whole runs (`getPageNormal` 70.5% to 0.6%).*
+*Picture: `video/clips/05-diff-one-change.cast`: the recorded Claude reply, then the diff of the two whole runs (`getPageNormal` 63.3% to 0.3%; the run needed 35% to 62% fewer samples).*
 
 > Then I asked Claude to read the SQLite profile. Its first idea was a bigger page
-> cache. With that one change, the page reads that sat on seventy percent of the stacks
-> nearly vanished, and the whole run needed a third as many samples.
+> cache. With that one change, the page reads that sat on over sixty percent of the stacks
+> nearly vanished, and the whole run needed a third to two thirds fewer samples.
 
 ### Scene 7. Close (2:45 to 2:54)
 
@@ -78,9 +76,9 @@ change the spoken numbers to match before recording. The shot list is
 
 ## Word count and timing
 
-416 spoken words (77, 62, 64, 87, 61, 44, 21 per scene). At 150 words a minute
-that is 2:46, and the scene times above add a few seconds of pause between scenes (they end at
-2:54); at 140 words a minute it is 2:58, so do not read it slower than that. If a take runs
+419 spoken words (77, 62, 64, 87, 61, 47, 21 per scene). At 150 words a minute
+that is 2:47, and the scene times above add a few seconds of pause between scenes (they end at
+2:54); at 140 words a minute it is 2:59, so do not read it slower than that. If a take runs
 long, the sentence in scene 4 that starts "QNX also taught me" through the end of that
 scene can be shortened to its first half.
 
@@ -89,19 +87,19 @@ scene can be shortened to its first half.
 | Spoken | Exact figure | File |
 |---|---|---|
 | "499 times a second" | the agent's default rate, printed in every summary line | `evidence/demo/st1-wall.agent.txt` |
-| "about forty percent" on the CPU | RUNNING 40.0% (39.1 to 41.0) | `evidence/demo/st1-wall.report.txt`, "What the threads were doing" |
-| "about a third" waiting for a reply | REPLY 33.7% (32.8 to 34.7) | same |
-| "about a fifth" on devb-eide | 2,191 of 9,980 samples (22.0%) end in `[REPLY: waiting on devb-eide]` | `evidence/demo/st1-wall.folded.txt` (sum the lines that end in that leaf) |
-| "about one read in five came back stale" | `variant=nohold ... phase_agree=0.793`, 2,000 samples, FAIL | `evidence/probes/p5-nohold-2cpu.log` |
-| "even after pausing the thread" | `variant=hold ... phase_agree=0.819`, FAIL | `evidence/probes/p5-hold-2cpu.log` |
-| "agreed essentially every time" | `variant=hold+wait ... phase_agree=1.000`, 2,000 samples, PASS | `evidence/probes/p5-hold-2cpu.log` |
+| "about forty percent" on the CPU | RUNNING 39.1% (38.2 to 40.1) | `evidence/demo/st1-wall.report.txt`, "What the threads were doing" |
+| "about a third" waiting for a reply | REPLY 35.3% (34.4 to 36.2) | same |
+| "about a quarter" on devb-eide | 2,393 of 9,978 samples (24.0%) end in `[REPLY: waiting on devb-eide]` | `evidence/demo/st1-wall.folded.txt` (sum the lines that end in that leaf) |
+| "about one read in five came back stale" | `variant=nohold ... phase_agree=0.797`, 2,000 samples, FAIL | `evidence/probes/p5-nohold-2cpu.log` |
+| "even after pausing the thread" | `variant=hold ... phase_agree=0.823`, FAIL | `evidence/probes/p5-hold-2cpu.log` |
+| "agreed essentially every time" | `variant=hold+wait ... phase_agree=0.999`, 2,000 samples, PASS | `evidence/probes/p5-hold-2cpu.log` |
 | "exactly seventy percent" | the target's own clock: `share_a 0.7000` | `evidence/accuracy/2cpu/spin-cpu.truth.txt` |
-| "69.6 percent on two CPUs" | 69.6% (68.7 to 70.5; 6,888 of 9,899 samples) | `evidence/accuracy/2cpu/summary.md` |
-| "69.9 on one" | 69.9% (69.0 to 70.8; 6,964 of 9,966 samples) | `evidence/accuracy/1cpu/summary.md` |
+| "70.0 percent on two CPUs" | 70.0% (69.1 to 70.9; 6,929 of 9,896 samples) | `evidence/accuracy/2cpu/summary.md` |
+| "70.6 on one" | 70.6% (69.7 to 71.5; 7,045 of 9,976 samples) | `evidence/accuracy/1cpu/summary.md` |
 | "a QNX 8.0 virtual machine under QEMU" | QEMU 10.2.1 with KVM, inside WSL2 on Windows 11 | `evidence/accuracy/2cpu/setup.txt` |
 | "Claude ... a bigger page cache" | suggestion 1 of the live reply | `evidence/explain/suggestions.txt`, `applied.txt` |
-| "seventy percent of the stacks nearly vanished" | `getPageNormal` 70.5% before, 0.6% after (change -69.9 points, range -70.3 to -69.5) | `evidence/explain/diff.txt` |
-| "a third as many samples" | 52,734 samples before, 16,076 after (a second pair: 53,308 and 16,956) | `evidence/explain/summary.txt`, `evidence/explain-repeat/summary.txt` |
+| "over sixty percent of the stacks nearly vanished" | `getPageNormal` 61.5% to 63.3% before, 0.3% to 0.6% after, in four quiet pairs (first: change -63.0 points, range -63.4 to -62.5) | `evidence/explain-rerun*/diff.txt` |
+| "a third to two thirds fewer samples" | before 40,670, 40,118, 39,659, 39,652; after 24,725, 16,175, 15,110, 25,900 (39%, 60%, 62%, 35% fewer; 25,900 / 39,652 = 0.65) | `evidence/explain-rerun*/summary.txt` |
 
 ## Rules for anyone editing this
 

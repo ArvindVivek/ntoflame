@@ -41,7 +41,7 @@ run, on a QNX 8.0.0 x86_64 guest under QEMU 10.2.1 with KVM inside WSL2 on Windo
 | W10 footage | clips done (six, recorded with the final agent); the cut is the coordinator's | `video/clips/`, `docs/voiceover-script.md`, `docs/video-script.md` |
 | W11 tune loop (stretch) | done: harness, two recorded sessions on QNX, and a reduced live comparison (4 sessions, 19 live calls instead of 12 sessions and 96) | `docs/tune.md`, `evidence/tune/` |
 | W12 submit | open, Arvind | `docs/submission-form.md` is filled in |
-| W13 apply an `explain --live` suggestion | done | `evidence/explain/` (one live call on the whole-run profile; suggestion applied; before and after diff; reply replays with no key), `evidence/explain-repeat/` (a second pair), `evidence/explain/first-attempt-20s/` (a first try that was redone, with the reason) |
+| W13 apply an `explain --live` suggestion | done | `evidence/explain/` (one live call on the whole-run profile; the saved reply replays with no key), `evidence/explain-rerun/` and `-2` to `-4` (suggestion applied; before and after diff, four pairs measured on the quiet machine), `evidence/explain-repeat/` (an earlier second pair, busy PC), `evidence/explain/first-attempt-20s/` (a first try that was redone, with the reason) |
 | M3.6 host tests on a real QNX ELF | done | `make test-qnx-fixtures` builds the two QNX files from source and runs the gate with none skipped (`docs/windows-runbook.md` 4.3) |
 
 What changed in the code because of what QNX did, each with its evidence file:
@@ -66,11 +66,10 @@ target that exits while recorded no longer hangs (`probes/target-exit-*.txt`); t
 
 **Still to do:**
 
-1. The quiet-machine measurement: `scripts/qnx-rerun-all.sh` (one command, about 40
-   minutes, no API call), then update the numbers quoted in README, the submission form and
-   the voiceover script from the new files (`docs/handoff-open-items.md`, "Numbers the
-   video must update", lists where each is). Every number committed so far is a
-   development number, taken with other guests busy on the same PC.
+1. Done (2026-12-01): the quiet-machine measurement, `scripts/qnx-rerun-all.sh`, and the
+   numbers quoted in README, the submission form, the voiceover script and the video script.
+   `docs/handoff-open-items.md`, "Numbers the video must update", lists the old and new value
+   and the file for each; `video/src/data.ts` is the coordinator's.
 2. Cut the video from `video/clips/` and `docs/voiceover-script.md` (under 3 minutes).
 3. Make the repo public and fill in the two URLs in `docs/submission-form.md` (Arvind).
 4. W12: submit by Dec 14.

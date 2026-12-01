@@ -199,9 +199,9 @@ under `unixSync;fsync`. At 1 vCPU the output folder is `evidence/accuracy/1cpu`.
 
 ## 7. The final measurement run, on a quiet machine
 
-Every number committed on 2026-11-30 and 2026-12-01 was taken while other QNX guests were
-building and testing on the same PC, so each is labeled a development number. Before
-quoting numbers in the submission, run this once with nothing else running: no other
+The numbers committed from 2026-12-01 (afternoon) are from this run, made with one guest and an idle
+PC; the runs before it were taken while other QNX guests were building and testing on the
+same PC, and were replaced. To repeat it, run this with nothing else running: no other
 guests (`qnx-guest.sh status` shows only ntoflame), no builds, browser closed, on mains
 power. One command does all of it:
 
@@ -221,8 +221,7 @@ ends with `git status --short evidence`. About 40 minutes. Then:
 - Copy the refreshed flame graphs to `media/` if they are to replace the ones there
   (`evidence/demo/st1-wall.svg` is `media/sqlite-qnx-wall.svg`, and so on).
 - Update the numbers quoted in `README.md`, `docs/submission-form.md` and
-  `docs/voiceover-script.md` to the new files, remove the words "development run" from
-  `evidence/probes/NOTES.md`, and commit.
+  `docs/voiceover-script.md` to the new files, keep the "dated records" listed in `evidence/README.md` as they are, and commit.
 
 ## 8. Terminal clips for the video (W10)
 

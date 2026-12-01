@@ -11,14 +11,15 @@ it says so.
   `--data-size=400`, `--secure-procfs=no`, the hostname and the ssh key).
 - It runs under QEMU 10.2.1 with KVM, inside WSL2 (Ubuntu) on Windows 11. KVM in WSL2 is
   nested under Hyper-V. There is no VMware and no QNX hardware anywhere in this project.
-- The runs were taken while four other QNX guests were building and testing on the same
-  PC. Treat every number here as a development number. The command for a run on a quiet
-  machine is in `docs/windows-runbook.md` section 7.
+- The logs here are from the quiet-machine run of 2026-12-01: one guest, idle PC, nothing else
+  running (`scripts/qnx-rerun-all.sh`, `docs/windows-runbook.md` section 7). Exceptions, kept as
+  dated records of fixes with the agent builds they used: `hold-modes-2cpu.txt`,
+  `sink-buffer-2cpu.txt`, `priority-1cpu.txt` (2026-11-30, busy PC).
 - Produced by `scripts/qnx-probes.sh`, once per CPU count. Files are named
-  `<check>-<n>cpu.log`. The logs here are the last of several runs, taken with the agent
-  at commit 0b49f08. The P5 agreement figures moved between runs (no hold: 0.75 to 0.81;
+  `<check>-<n>cpu.log`. The logs here are from one run, taken with the agent
+  at commit c9b500a. The P5 agreement figures moved between runs (no hold: 0.75 to 0.81;
   hold only: 0.80 to 0.86; hold then wait: 0.999 or 1.000) and the verdicts did not. In
-  the committed logs they are 0.793, 0.819 and 1.000.
+  the committed logs they are 0.797, 0.823 and 0.999.
 
 ## Results
 
@@ -28,9 +29,9 @@ it says so.
 | P2 registers | PASS | PASS | `p1-4-*.log` |
 | P3 stack read and saved frames | PASS | PASS | `p1-4-*.log` |
 | P4 mappings and load base | PASS, and `addr2line` on the host names `spin_a` | PASS | `p1-4-*.log`, `p4-addr2line-*.txt` |
-| P5-A other CPU, no hold | **FAIL**, `phase_agree` 0.793 | cannot run | `p5-nohold-2cpu.log`, `.csv` |
-| P5-B other CPU, hold only | **FAIL**, `phase_agree` 0.819 | cannot run | `p5-hold-2cpu.log`, `.csv` |
-| P5-B other CPU, hold then wait until stopped | PASS, `phase_agree` 1.000, `greg_agree` 1.000 | cannot run | `p5-hold-2cpu.log` |
+| P5-A other CPU, no hold | **FAIL**, `phase_agree` 0.797 | cannot run | `p5-nohold-2cpu.log`, `.csv` |
+| P5-B other CPU, hold only | **FAIL**, `phase_agree` 0.823 | cannot run | `p5-hold-2cpu.log`, `.csv` |
+| P5-B other CPU, hold then wait until stopped | PASS, `phase_agree` 0.999, `greg_agree` 0.999 | cannot run | `p5-hold-2cpu.log` |
 | P5-C same CPU, probe at higher priority | PASS, 1.000 | PASS, 1.000 | `p5-samecpu-*.log`, `.csv` |
 | P6 frame-pointer walk out of libc | PASS, `reach_root` 1.000 | PASS, `reach_root` 1.000 | `p6-*.log`, `.csv` |
 | P8 libunwind-nto | PASS, `reach_root` 1.000 (probe opened read-only) | PASS, 1.000 | `p8-unwind-*.log`, `unwind-check-2cpu.txt` |
@@ -51,7 +52,7 @@ is in disagrees with the address read). A hold alone is not enough either: the h
 returns before the thread has left its CPU, so the registers read straight after it are
 still stale about as often. Holding and then polling the thread's status until it is no
 longer RUNNING gives agreement of 0.999 to 1.000 over 2,000 samples, after 2 to 3 polls on
-average (2.35 in the committed run, with 0 of the 2,000 waits hitting the 200 microsecond cap). The agent
+average (2.24 in the committed run, with 3 of the 2,000 waits hitting the 200 microsecond cap). The agent
 does exactly that (`target/qnx/procfs.c`). On one CPU the question does not arise: the
 probe cannot run while the target does.
 
@@ -91,8 +92,7 @@ Why the agent keeps its own frame-pointer walker:
   walker already reaches the entry function every time.
 
 What the walker cannot do: unwind code built without frame pointers. Measured on the same
-workload built with `-O2 -fomit-frame-pointer` (`make qnx-nofp`): the walker reached the
-thread's entry function in 0 of 300 stacks, with an average depth of 2 frames, where both
+workload built with `-O2 -fomit-frame-pointer` (`make qnx-nofp`): the walker reached the thread's entry function in 0 of 300 stacks, with an average depth of 2 frames, where both
 libraries reached it in 300 of 300 (they read the DWARF unwind tables in `.eh_frame`). A
 program profiled with ntoflame should be built with `-fno-omit-frame-pointer`. Without it
 the function that was running is still right (that comes from the instruction pointer),
@@ -106,14 +106,11 @@ so the probe knows the answer. Over 3,000 ticks, for the READY worker, `flags`,
 that had been running or the one waiting (3,000 against 3,000 on one vCPU, and the same on
 two), so nothing in the thread's status identifies it. Each thread's CPU time (`sutime`,
 in steps as small as 217 ns) does. "CPU time moved since the last tick" marks the running
-thread in every tick but also marks the other one in half of them (0.497), because both
+thread in every tick but also marks the other one in half of them (0.499 on one vCPU, 0.500 on two), because both
 ran during the interval. The rule the agent uses picks at most one: among the READY
 threads whose CPU time moved, the highest priority, then the one that was not picked at the
 tick before. On one vCPU it picked the running thread in 1.000 of 3,000 ticks and the
-other in 0.000; on two, also 1.000 and 0.000. With three equal-priority threads (`nftarget contend3`) the rule gave 33.3% RUNNING against
-32.8% from the threads' own CPU clocks on one vCPU, per thread 33.3% each against 32.8%,
-32.8% and 32.9%; on two vCPUs 33.1% against 32.7%, per thread 50.7%, 44.7% and 3.9% against
-49.3%, 41.7% and 7.2%. More than three threads have not been run.
+other in 0.000; on two, also 1.000 and 0.000. With three equal-priority threads (`nftarget contend3`) the rule gave 33.3% RUNNING against 32.9% from the threads' own CPU clocks on one vCPU, per thread 33.3%, 33.4% and 33.3% against 32.8%, 32.8% and 32.9%; on two vCPUs 32.9% against 32.8%, per thread 43.5%, 51.8% and 3.4% against 39.1%, 52.7% and 6.6% (up to 4.4 points off). More than three threads have not been run.
 
 **P10: the server name works.** A thread blocked in `fsync()` is in state REPLY with
 `blocked.pid` naming the disk driver, and `/proc/<pid>/exefile` gives
@@ -171,23 +168,14 @@ Each of these was a bug or a wrong guess found on the guest, with the commit tha
    in `target/src/sampler.c` and `target/qnx/procfs.c` (`8e38b1e`): states are taken for
    all threads before any is paused, RUNNING threads are read first, the timer is
    precise, and at most one thread is picked per tick (P12). On one vCPU, with the
-   contend workload (two threads sharing the CPU), the agent measures 50.0% RUNNING
-   against 49.1% from the threads' own CPU clocks (`accuracy/1cpu/summary.md`; 49.6%
-   against 49.1% on two). Threads below the agent's priority are no longer paused at all
+   contend workload (two threads sharing the CPU), the agent measures 50.0% RUNNING against 49.2% from the threads' own CPU clocks (`accuracy/1cpu/summary.md`; 49.6% against 49.2% on two). Threads below the agent's priority are no longer paused at all
    on one CPU: they cannot run while the agent does.
 9. **Raising the agent's priority on two CPUs does not help and skews the result**, so
    it is not the default there. Measured with the final sampler
    (`priority-2cpu.txt`, `scripts/qnx-priority-check.sh`): with the agent's priority left
-   alone, two never-blocking workers sharing one CPU measured 49.4% RUNNING against 49.1%
-   from their own CPU clocks, per thread 49.7% and 49.2% against 49.7% and 48.5%; with
-   `--priority 11` 50.1% against 47.1%, and per thread 57.6% and 42.5% against 48.3% and
-   45.8%, up to 9 points off. For SQLite in wall mode one pair of runs gave RUNNING 39.3%
-   by default and 59.7% raised; two runs of the same program differ anyway, so that pair
+   alone, two never-blocking workers sharing one CPU measured 49.7% RUNNING against 49.2% from their own CPU clocks, per thread 49.8% and 49.6% against 49.6% and 48.9%; with `--priority 11` 50.1% against 47.2%, and per thread 56.2% and 44.0% against 48.5% and 46.0%, up to 7.7 points off. For SQLite in wall mode one pair of runs gave RUNNING 38.5% by default and 59.4% raised; two runs of the same program differ anyway, so that pair
    alone does not say which is closer to the truth, but the contend pair does. With a free
-   CPU the agent does not need the priority (`5b8b050`). Skipped ticks: the spin runs
-   in that file skipped 0.4% (default) and 13.6% (raised); the run of the same check at
-   commit 0b49f08 skipped 0.0% and 0.0%, so the 13.6% is not a property of the priority;
-   the PC was running other guests at the time. (An
+   CPU the agent does not need the priority (`5b8b050`). Skipped ticks: the spin runs in that file skipped 0.0% (default) and 0.0% (raised, 1 of 9,982 ticks). An earlier run of the same check on a busy PC had skipped 0.4% and 13.6%, so the 13.6% was not a property of the priority; it came from the other guests that were running then. (An
    earlier version of this note quoted 1,537 of 9,980 samples and READY 21% to 38% from
    an older sampler; those runs cannot be reproduced with the current agent and are
    not used.)

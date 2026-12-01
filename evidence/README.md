@@ -6,10 +6,12 @@ produced it.
 **Where the numbers come from.** A QNX 8.0.0 x86_64 guest built with `mkqnximage
 --type=qemu`, running under QEMU 10.2.1 with KVM, inside WSL2 (Ubuntu) on a Windows 11 PC.
 KVM in WSL2 is nested under Hyper-V. There is no QNX hardware and no VMware in this
-project. The runs committed on 2026-11-30 and 2026-12-01 were taken while other QNX guests
-were building and testing on the same PC, so they are development numbers; the command for
-a run on a quiet machine, `scripts/qnx-rerun-all.sh`, is in `docs/windows-runbook.md`
-section 7. Each result folder has a
+project. The runs committed here were made on 2026-12-01 by `scripts/qnx-rerun-all.sh`
+(`docs/windows-runbook.md` section 7) with one guest running and nothing else on the PC:
+a quiet machine, QNX 8.0 under QEMU 10.2.1 with KVM inside WSL2, nested under Hyper-V.
+Earlier runs (2026-11-30 and 2026-12-01 morning), taken while other QNX guests were
+building and testing on the same PC, were replaced by them. What was not rerun is listed
+under "Kept as dated records" below. Each result folder has a
 `setup.txt` or a header naming the guest, the CPU count, the QEMU version, the date and
 the commit.
 
@@ -31,7 +33,8 @@ recordings.
 | `accuracy/2cpu/`, `accuracy/1cpu/` | Planted workloads with known answers, recorded by the real agent: `summary.md` (the graded table), and per workload the report, folded stacks, flame graph, the agent's summary line and the target's own truth line | `scripts/qnx-accuracy.sh evidence/accuracy/<n>cpu 20` |
 | `demo/` | SQLite's `speedtest1` on QNX in wall mode and CPU mode: report, folded stacks, SVG, HTML and speedscope files | `scripts/qnx-demo.sh` |
 | `explain/` | The live `ntoflame explain` flow on SQLite: the profile the model was shown, the saved reply (replayable with no key), the suggestions, the one that was applied, and the before and after diff of two whole runs. `first-attempt-20s/` is the first try, kept with the reason it was redone | `scripts/qnx-explain-live.sh` |
-| `explain-repeat/` | The same before and after recorded a second time, for repeatability | `EXPLAIN_OUT=evidence/explain-repeat scripts/qnx-explain-live.sh before`, then `after` |
+| `explain-rerun/`, `explain-rerun-2/`, `-3/`, `-4/` | The same before and after, recorded four times on the quiet machine (the first by `scripts/qnx-rerun-all.sh`, the others by hand with the same script, after the fix to the wait for `speedtest1` to exit): the pairs the docs quote | `scripts/qnx-rerun-all.sh` (`EXPLAIN_OUT=evidence/explain-rerun scripts/qnx-explain-live.sh before`, then `after`) |
+| `explain-repeat/` | A second before and after from 2026-12-01 (busy PC), kept as a dated record | `EXPLAIN_OUT=evidence/explain-repeat scripts/qnx-explain-live.sh before`, then `after` |
 | `tune/` | The tune loop on the guest: two recorded sessions (replay, seeded), and `ablation/`, the reduced live comparison of an agent with and without the profile | `scripts/qnx-tune.sh`, `scripts/qnx-tune-ablation.sh`; `docs/tune.md` |
 | `host-tests/` | Host test counts per platform, and the record made from native Windows over `ssh.exe` | `make test` in WSL; the commands in each file |
 

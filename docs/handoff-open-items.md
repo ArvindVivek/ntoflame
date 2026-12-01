@@ -1,7 +1,7 @@
 # Handoff: status of the eight items (final, 2026-12-01)
 
 Every item that was open on the previous handoff is done. What is left is not engineering:
-the quiet-machine rerun (one command), the video cut, and Arvind's steps (public repo,
+the video cut (the quiet-machine rerun is done), and Arvind's steps (public repo,
 URLs, submit). Each section says what was done, with the commit and the evidence file.
 
 ## State
@@ -13,8 +13,7 @@ URLs, submit). Each section says what was done, with the commit and the evidence
 - The guest is stopped at the end. `scripts/qnx-rerun-all.sh` rebuilds it (2 vCPUs, then 1).
 - Live API calls made in total: **21** (see items 1 and 2). Nothing was printed or
   committed of the key; a scan of the tree for the key's prefix finds nothing.
-- All timing-like numbers are development numbers (shared PC). The coordinator reruns
-  with `scripts/qnx-rerun-all.sh` (one command, about 40 minutes, no API call).
+- All numbers are from the quiet-machine run of 2026-12-01 (one guest, idle PC, QNX 8.0 x86_64 under QEMU 10.2.1 with KVM inside WSL2 (nested under Hyper-V)), made with `scripts/qnx-rerun-all.sh` (one command, about 40 minutes, no API call). The live explain reply and the tune ablation are the exceptions (live API calls on 2026-11-30 and 2026-12-01); the ablation ratios are development numbers.
 
 ## Item 1. W13, the live explain flow: done
 
@@ -27,10 +26,14 @@ URLs, submit). Each section says what was done, with the commit and the evidence
 - Final flow (1 call): reply in `evidence/explain/replies/`; `replay` prints `RESULT PASS`
   with no key. Suggestion 1 was a larger page cache (`PRAGMA cache_size` or `mmap_size`);
   applied as `speedtest1 --cachesize 100000` (`applied.txt`, `applied.args`).
-- Measured, whole runs (`evidence/explain/summary.txt`, `diff.txt`): 52,734 samples before,
-  16,076 after; samples waiting on `devb-eide` 33,389 (63.3%) before, 4,860 (30.2%) after;
-  `getPageNormal` on the stack 70.5% before, 0.6% after (-69.9 points, range -70.3 to
-  -69.5). Second pair, `evidence/explain-repeat/`: 53,308 and 16,956 samples. It helped.
+- Measured on the development PC, whole runs (`evidence/explain/summary.txt`, `diff.txt`): 52,734
+  samples before, 16,076 after; `getPageNormal` on the stack 70.5% before, 0.6% after. Second
+  pair, `evidence/explain-repeat/`: 53,308 and 16,956 samples.
+- Measured again on the quiet machine, four quiet before-and-after pairs (`evidence/explain-rerun/`, `explain-rerun-2/`, `-3/`, `-4/`): the default-cache run took 39,652 to 40,670 samples every time, the run with the larger cache 24,725, 16,175, 15,110 and 25,900 (35% to 62% fewer; a fifth recording made for the video clip gave 13,920, 66% fewer); `getPageNormal` on the stack in 61.5% to 63.3% of the samples before and 0.3% to 0.6% after. The long
+  runs are the ones with many samples waiting on `devb-eide` (14,053 and 15,635 against 5,875 and
+  4,808 in the fast ones), so the length of the run after the change moves with the disk; why it
+  moves was not determined (the guest's disk is a file on the host's virtual disk). It helped every
+  time, by 35% to 66% of the samples, where the development pairs had shown 70%.
 - Found on the way: the agent hung a target that exited while recorded (item 9 below).
 
 ## Item 2. W11, the tune loop: done, live comparison reduced
@@ -47,9 +50,9 @@ URLs, submit). Each section says what was done, with the commit and the evidence
 
 Removed from `target/qnx/main.c`, `docs/design.md`, `evidence/probes/NOTES.md` item 9, in
 favour of `evidence/probes/priority-2cpu.txt` (commit `7ced13b`, text in `f1a445c`), which
-now also records the contend workload with the priority left alone (49.4% against 49.1%
-from the threads' own CPU clocks) and raised (50.1% against 47.1%; per thread 57.6% and
-42.5% against 48.3% and 45.8%).
+now also records the contend workload with the priority left alone (49.7% against 49.2%
+from the threads' own CPU clocks) and raised (50.1% against 47.2%; per thread 56.2% and
+44.0% against 48.5% and 46.0%).
 
 ## Item 4. `qnx-demo.sh` and the SQLite graphs: done
 
@@ -60,19 +63,19 @@ scripts that run it). `evidence/demo/` and `media/sqlite-qnx-*` regenerated (`5f
 
 README, `target/qnx/README.md`, `docs/design.md`, `docs/qnx-probes.md`, the submission form,
 build plan, `evidence/README.md`, runbook, `NOTES.md`: new sampler numbers, the one-CPU
-rule and its measurement (50.0% against 49.1%), P8 and P9 (the probe held the single
+rule and its measurement (50.0% against 49.2%), P8 and P9 (the probe held the single
 write open; both libraries pass read-only; the walker reaches the entry function in 0 of
 300 stacks without frame pointers, advice `-fno-omit-frame-pointer`), the agent integrity
 check, W11, W13, the exit fix. Stale open-item lists removed. The three-thread case that
 was "not measured" is now measured (`nftarget contend3`, accuracy rule 7): 33.3% against
-32.8% on 1 vCPU; 33.1% against 32.7% on 2 vCPUs (per thread up to 3.0 points off its
+32.9% on 1 vCPU; 32.9% against 32.8% on 2 vCPUs (per thread up to 4.4 points off its
 clock's share). The only stated limits are scope: x86_64 only, up to three threads tried.
 Speedscope output validated against speedscope's own schema
 (`evidence/host-tests/2026-12-01-speedscope-schema.md`).
 
 ## Item 6. Voiceover: done
 
-`docs/voiceover-script.md`: 416 words, 7 scenes (a new scene 6 for the applied explain
+`docs/voiceover-script.md`: 419 words, 7 scenes (a new scene 6 for the applied explain
 suggestion), conversational, with the table of where each spoken number comes from.
 `docs/video-script.md` is the matching shot list.
 
@@ -120,15 +123,48 @@ Old, then new, then the file:
 | probes listed in `built` | P1 to P11 | P1 to P12 | `evidence/probes/NOTES.md` |
 | new: explain, applied | | `getPageNormal` 70.5% to 0.6%; 52,734 to 16,076 samples | `evidence/explain/diff.txt`, `summary.txt` |
 
+### Final values, quiet-machine run of 2026-12-01
+
+One guest, idle PC, QNX 8.0 x86_64 under QEMU 10.2.1 with KVM inside WSL2 (nested under
+Hyper-V). These replace the "New" column above everywhere in `video/src/data.ts` and in the
+scene narration, which is `docs/voiceover-script.md` (already updated, 419 words):
+
+| What | Final value | File |
+|---|---|---|
+| SQLite samples | 9,978 | `evidence/demo/st1-wall.agent.txt` |
+| RUNNING | 39.1% (38.2 to 40.1) | `evidence/demo/st1-wall.report.txt` |
+| REPLY | 35.3% (34.4 to 36.2) | same |
+| READY | 24.6% (23.7 to 25.4) | same |
+| MUTEX | 1.0% (0.9 to 1.3) | same |
+| on `devb-eide` | 24.0%, 2,393 of 9,978 | `evidence/demo/st1-wall.folded.txt` |
+| on the process manager | 11.3%, 1,128 of 9,978 | same |
+| sampler CPU | 1.2% | `evidence/demo/st1-wall.agent.txt` |
+| stale read, no pause | 79.7% (`phase_agree` 0.797) | `evidence/probes/p5-nohold-2cpu.log` |
+| stale read, pause | 82.3% (0.823) | `evidence/probes/p5-hold-2cpu.log` |
+| pause and wait | 99.9% (0.999) | same |
+| spin_a, 2 CPUs | 70.0% (69.1 to 70.9), 6,929 of 9,896 | `evidence/accuracy/2cpu/summary.md` |
+| spin_a, 1 CPU | 70.6% (69.7 to 71.5), 7,045 of 9,976 | `evidence/accuracy/1cpu/summary.md` |
+| reply label | 99.9%, 9,963 of 9,971 | `evidence/accuracy/2cpu/summary.md` |
+| fsync label | 99.6%, 9,930 of 9,965 | same |
+| libc stacks reaching `worker_main` | 19,940 of 19,940 | same |
+| two threads on one CPU | 50.0% against 49.2% (1 vCPU); 49.6% against 49.2% (2 vCPUs) | `evidence/accuracy/*/summary.md` |
+| explain, applied | `getPageNormal` 63.3% to 0.3% (first pair); 40,670 to 24,725 samples (first pair; the others: 40,118 to 16,175, 39,659 to 15,110, 39,652 to 25,900; the development pair had shown 52,734 to 16,076) | `evidence/explain-rerun*/diff.txt`, `summary.txt` |
+
+Two things changed in meaning, not only in value: the applied page cache cut the whole run's
+samples by 35% to 62%, where the development run had shown 70% fewer (so the narration now says "a third to
+two thirds fewer samples", not "a third as many"); and the share of samples waiting on
+`devb-eide` is 24.0%, so the narration says "about a quarter", not "about a fifth". The flame
+graphs in `media/` and all six clips in `video/clips/` were regenerated from this run
+(`video/scripts/prep.mjs` has to be run again).
+
 The flame graphs behind `flames.sqliteWall` and `flames.spinCpu` (`media/sqlite-qnx-wall.svg`,
 `media/spin-70-30-qnx-cpu.svg`) and the four terminal clips were regenerated; run
 `video/scripts/prep.mjs` again. Clip 05 is new to the video.
 
 ## What is left (not engineering)
 
-1. Coordinator: `cd ~/qnx/ntoflame && git pull && scripts/qnx-rerun-all.sh` on a quiet
-   machine, then update the quoted numbers from the new files (README, submission form,
-   voiceover script, `video/src/data.ts`).
+1. Coordinator: update `video/src/data.ts` and the scene narration from the table above
+   (the README, submission form and voiceover script are already updated).
 2. Cut the video (under 3 minutes).
 3. Arvind: make the repo public, fill in the two URLs in `docs/submission-form.md`, list
    his other entries, submit by Dec 14. No PR was opened, no visibility changed.

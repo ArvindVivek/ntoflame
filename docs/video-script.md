@@ -14,16 +14,16 @@ from a file in `evidence/`.
 |---|---|---|
 | 1. The problem, 0:00 to 0:31 | A terminal on a QNX target with `pidin` output scrolling, then stillness. | `video/clips/01-record-sqlite.cast`, first lines (`uname`, `pidin`) |
 | 2. The demo, 0:31 to 1:00 | The `record` command from start to the report; then the SQLite flame graph. | `video/clips/01-record-sqlite.cast`; `media/sqlite-qnx-wall.svg` |
-| 3. What it found, 1:00 to 1:27 | The same flame graph, zooming to a `[REPLY: waiting on devb-eide]` leaf, then to the one under `unixSync` and `fsync`. On screen: RUNNING 40.0%, REPLY 33.7%, 22.0% waiting on `devb-eide`. | `media/sqlite-qnx-wall.svg`, `media/sqlite-qnx-wall.html` |
+| 3. What it found, 1:00 to 1:27 | The same flame graph, zooming to a `[REPLY: waiting on devb-eide]` leaf, then to the one under `unixSync` and `fsync`. On screen: RUNNING 39.1%, REPLY 35.3%, 24.0% waiting on `devb-eide`. | `media/sqlite-qnx-wall.svg`, `media/sqlite-qnx-wall.html` |
 | 4. Why this is a QNX tool, 1:27 to 2:02 | The wait leaf in the fold output, then the stale-read probe lines FAIL, FAIL, PASS. | `video/clips/03-reply-wait.cast`, `video/clips/04-stale-ip-probe.cast` |
-| 5. Can you trust it, 2:02 to 2:27 | The 70:30 program: report lines and the target's own truth line; then the CPU-mode flame graph. On screen: 69.6% on 2 CPUs, 69.9% on 1. | `video/clips/02-accuracy-70-30.cast`, `media/spin-70-30-qnx-cpu.svg` |
-| 6. Claude's suggestion, applied, 2:27 to 2:45 | `ntoflame explain` replaying the recorded live reply, suggestion 1 (a larger page cache); then `ntoflame diff` of the two whole runs. On screen: `getPageNormal` 70.5% to 0.6%, 52,734 samples to 16,076. | `video/clips/05-diff-one-change.cast`, `evidence/explain/` |
+| 5. Can you trust it, 2:02 to 2:27 | The 70:30 program: report lines and the target's own truth line; then the CPU-mode flame graph. On screen: 70.0% on 2 CPUs, 70.6% on 1. | `video/clips/02-accuracy-70-30.cast`, `media/spin-70-30-qnx-cpu.svg` |
+| 6. Claude's suggestion, applied, 2:27 to 2:45 | `ntoflame explain` replaying the recorded live reply, suggestion 1 (a larger page cache); then `ntoflame diff` of the two whole runs. On screen: `getPageNormal` 63.3% to 0.3%, 40,670 samples to 24,725 (the other three quiet pairs ended at 16,175, 15,110 and 25,900 samples). | `video/clips/05-diff-one-change.cast`, `evidence/explain-rerun/` (the diff; also `explain-rerun-2` to `-4`), `evidence/explain/` (the live reply) |
 | 7. Close, 2:45 to 2:54 | End card: repo URL, Apache-2.0, "Developer Tooling". | none |
 
 Clip 05 records two whole SQLite runs (about two and a half minutes) and its idle time is
 capped at 3 s in the cast, so the footage is a few seconds of commands and output. The
 `ntoflame diff` lines it shows are the first rows of the table; the whole table is in
-`evidence/explain/diff.txt`.
+`evidence/explain-rerun/diff.txt`.
 
 Rules for the cut:
 
