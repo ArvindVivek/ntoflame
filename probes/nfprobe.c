@@ -91,6 +91,7 @@ struct info {
     int nranges;
     struct range ranges[MAX_RANGES];
     uint64_t phase_addr;
+    uint64_t cur_addr;
     int ranges_ordered;
 };
 
@@ -123,6 +124,8 @@ static int load_info(const char *path, struct info *in)
             r->hi = hi;
         } else if (sscanf(line, "var g_phase %" SCNx64, &lo) == 1) {
             in->phase_addr = lo;
+        } else if (sscanf(line, "var g_cur %" SCNx64, &lo) == 1) {
+            in->cur_addr = lo;
         } else if (sscanf(line, "ranges_ordered %d", &role) == 1) {
             in->ranges_ordered = role;
         }
@@ -162,6 +165,27 @@ struct proc {
     procfs_mapinfo maps[MAX_MAPS];
 };
 
+/* -w 0: open ctl read-only, so the one write open QNX allows per process is
+ * left for a library that wants it (libunwind-nto and libbacktrace both open
+ * /proc/<pid>/as for writing; see evidence/probes/NOTES.md, P8 and P9). */
+static int g_want_write = 1;
+
+/* Why a library walk could not start: the step that failed and its errno,
+ * counted, so "0 stacks" comes with a reason. */
+static struct {
+    int n;
+    const char *step;
+    int err;
+} g_libfail;
+
+__attribute__((unused)) static void lib_fail(const char *step)
+{
+    if (g_libfail.n++ == 0) {
+        g_libfail.step = step;
+        g_libfail.err = errno;
+    }
+}
+
 static int proc_open(struct proc *p, pid_t pid)
 {
     char path[64];
@@ -171,7 +195,7 @@ static int proc_open(struct proc *p, pid_t pid)
     /* O_RDWR is needed for THREADCTL hold. Only one process may hold a
      * process's ctl open for writing, so a debugger attached makes this fail;
      * fall back to read-only and report that hold is unavailable. */
-    p->ctl = open(path, O_RDWR | O_CLOEXEC);
+    p->ctl = g_want_write ? open(path, O_RDWR | O_CLOEXEC) : -1;
     p->writable = p->ctl >= 0;
     if (p->ctl < 0) {
         p->ctl = open(path, O_RDONLY | O_CLOEXEC);
@@ -801,17 +825,26 @@ static int reaches(const struct info *in, const struct walk *w)
 static int unwind_remote(pid_t pid, pthread_t tid, struct walk *w)
 {
     memset(w, 0, sizeof *w);
+    errno = 0;
     unw_addr_space_t as = unw_create_addr_space(&unw_nto_accessors, 0);
     if (as == NULL) {
+        lib_fail("unw_create_addr_space");
         return -1;
     }
+    errno = 0;
     void *uni = unw_nto_create(pid, tid); /* holds the thread */
     if (uni == NULL) {
+        lib_fail("unw_nto_create");
         unw_destroy_addr_space(as);
         return -1;
     }
     unw_cursor_t c;
-    if (unw_init_remote(&c, as, uni) == 0) {
+    int ir = unw_init_remote(&c, as, uni);
+    if (ir != 0) {
+        errno = -ir;
+        lib_fail("unw_init_remote");
+    }
+    if (ir == 0) {
         do {
             unw_word_t ip = 0;
             if (unw_get_reg(&c, UNW_REG_IP, &ip) != 0 || ip == 0) {
@@ -832,10 +865,16 @@ static int backtrace_remote(pid_t pid, pthread_t tid, struct walk *w)
     memset(w, 0, sizeof *w);
     bt_accessor_t acc;
     bt_addr_t pc[MAX_FRAMES];
+    errno = 0;
     if (bt_init_accessor(&acc, BT_PROCESS, pid, tid) == -1) {
+        lib_fail("bt_init_accessor");
         return -1;
     }
+    errno = 0;
     int cnt = bt_get_backtrace(&acc, pc, MAX_FRAMES);
+    if (cnt < 0) {
+        lib_fail("bt_get_backtrace");
+    }
     for (int i = 0; i < cnt && i < MAX_FRAMES; i++) {
         w->frames[w->n++] = (uint64_t)pc[i];
     }
@@ -924,7 +963,21 @@ static void cmd_walk(struct proc *p, const struct info *in, int nsamples, int hz
 #endif
         sleep_until(&next, period);
     }
-    walk_report("P6", "framepointer", &fp, 1);
+    if (p->writable) {
+        walk_report("P6", "framepointer", &fp, 1);
+    } else {
+        verdict("P6", -1, "method=framepointer run without a hold (-w 0): stacks=%d reach_root=%.3f",
+                fp.n, fp.n ? (double)fp.reach_bridged / fp.n : 0.0);
+    }
+    if (g_libfail.n > 0) {
+        printf("RESULT %s INFO library walk could not start %d times; first failure: %s: %s (errno %d)\n",
+#ifdef HAVE_LIBUNWIND
+               "P8",
+#else
+               "P9",
+#endif
+               g_libfail.n, g_libfail.step, strerror(g_libfail.err), g_libfail.err);
+    }
 #ifdef HAVE_LIBUNWIND
     walk_report("P8", "libunwind-nto", &unw, 0);
 #else
@@ -1016,10 +1069,133 @@ static void cmd_cost(struct proc *p, const struct info *in)
 
 /* ------------------------------------------------------------------ */
 
+/* ------------------------------------------------------------------ */
+/* preempt: which READY thread did the probe push off the CPU?        */
+
+/* Run on the same CPU as nftarget contend, above its priority (-P). Then at
+ * every tick both workers are READY, and exactly one of them was running when
+ * the probe's timer fired: the one whose number is in g_cur. This command
+ * reads g_cur as the truth and asks whether anything /proc reports about the
+ * two threads tells them apart, and how often two selection rules get it
+ * right:
+ *   rule "moved"     every READY thread whose sutime changed since the last
+ *                    tick and whose last_cpu is the probe's CPU
+ *   rule "one"       at most one such thread per tick: if two qualify, the one
+ *                    that was not picked at the tick before (it took over)
+ */
+#define PK_MAX 16
+struct pkey {
+    uint32_t flags, tid_flags;
+    int syscall, why, what, prio;
+    int n_run, n_wait;
+};
+
+static void pkey_add(struct pkey *k, int *nk, const procfs_status *st, int is_run)
+{
+    for (int i = 0; i < *nk; i++) {
+        if (k[i].flags == st->flags && k[i].tid_flags == st->tid_flags &&
+            k[i].syscall == st->syscall && k[i].why == st->why && k[i].what == st->what &&
+            k[i].prio == st->priority) {
+            if (is_run) k[i].n_run++; else k[i].n_wait++;
+            return;
+        }
+    }
+    if (*nk < PK_MAX) {
+        struct pkey *e = &k[(*nk)++];
+        memset(e, 0, sizeof *e);
+        e->flags = st->flags; e->tid_flags = st->tid_flags; e->syscall = st->syscall;
+        e->why = st->why; e->what = st->what; e->prio = st->priority;
+        if (is_run) e->n_run = 1; else e->n_wait = 1;
+    }
+}
+
+static void cmd_preempt(struct proc *p, const struct info *in, int nsamples, int hz)
+{
+    if (strcmp(in->mode, "contend") != 0 || in->nthreads != 2 || in->cur_addr == 0) {
+        verdict("P12", 0, "needs nftarget in contend mode (info mode=%s)", in->mode);
+        return;
+    }
+    int mycpu = SchedGetCpuNum();
+    uint64_t prev_su[2] = {0, 0};
+    int have_prev = 0, last_pick = -1;
+    int n = 0, both_ready = 0, moved_hit = 0, moved_extra = 0, moved_ticks2 = 0;
+    int one_hit = 0, one_wrong = 0, one_none = 0, newcomer_right = 0;
+    uint64_t min_delta = UINT64_MAX;
+    struct pkey keys[PK_MAX];
+    int nk = 0;
+    long period = 1000000000L / hz;
+    struct timespec next;
+    clock_gettime(CLOCK_MONOTONIC, &next);
+    for (int i = 0; i < nsamples + 1; i++) {
+        int cur = 0;
+        procfs_status st[2];
+        int ok = read_mem(p, in->cur_addr, &cur, sizeof cur) == (ssize_t)sizeof cur &&
+                 tidstatus(p, in->tids[0], &st[0]) == EOK && st[0].tid == in->tids[0] &&
+                 tidstatus(p, in->tids[1], &st[1]) == EOK && st[1].tid == in->tids[1];
+        if (ok && have_prev && (cur == 1 || cur == 2)) {
+            int truth = cur - 1;
+            int cand[2], nc = 0;
+            n++;
+            if (st[0].state == STATE_READY && st[1].state == STATE_READY) both_ready++;
+            for (int t = 0; t < 2; t++) {
+                uint64_t d = st[t].sutime - prev_su[t];
+                if (d != 0 && d < min_delta) min_delta = d;
+                cand[t] = st[t].state == STATE_READY && d != 0 && (int)st[t].last_cpu == mycpu;
+                nc += cand[t];
+                if (st[t].state == STATE_READY) pkey_add(keys, &nk, &st[t], t == truth);
+            }
+            moved_hit += cand[truth];
+            moved_extra += cand[1 - truth];
+            int pick = -1;
+            if (nc == 1) {
+                pick = cand[0] ? 0 : 1;
+            } else if (nc == 2) {
+                moved_ticks2++;
+                pick = last_pick == 0 ? 1 : 0;
+                if (last_pick >= 0 && truth != last_pick) newcomer_right++;
+            }
+            if (pick < 0) one_none++;
+            else if (pick == truth) one_hit++;
+            else one_wrong++;
+            last_pick = pick;
+            if (g_csv != NULL) {
+                fprintf(g_csv, "%d,%d,%s,%s,%" PRIu64 ",%" PRIu64 ",%d,%d,%d\n", i, cur,
+                        state_name(st[0].state), state_name(st[1].state),
+                        st[0].sutime - prev_su[0], st[1].sutime - prev_su[1],
+                        (int)st[0].last_cpu, (int)st[1].last_cpu, pick + 1);
+            }
+        }
+        if (ok) {
+            prev_su[0] = st[0].sutime;
+            prev_su[1] = st[1].sutime;
+            have_prev = 1;
+        }
+        long jitter = (long)(rand() % 21 - 10) * period / 100;
+        sleep_until(&next, period + jitter);
+    }
+    double dn = n ? (double)n : 1.0;
+    printf("RESULT P12 INFO ticks=%d both_workers_ready=%.3f probe_cpu=%d smallest_sutime_step_ns=%" PRIu64 "\n",
+           n, both_ready / dn, mycpu, min_delta == UINT64_MAX ? 0 : min_delta);
+    printf("RESULT P12 INFO what /proc reports for a READY worker, split by whether g_cur says it was the one running:\n");
+    for (int i = 0; i < nk; i++) {
+        printf("RESULT P12 INFO   flags=0x%x tid_flags=0x%x syscall=%d why=%d what=%d priority=%d: running %d, waiting %d\n",
+               keys[i].flags, keys[i].tid_flags, keys[i].syscall, keys[i].why, keys[i].what,
+               keys[i].prio, keys[i].n_run, keys[i].n_wait);
+    }
+    /* The error of rule "moved": threads recorded as running that were not. */
+    printf("RESULT P12 INFO rule=moved running_thread_marked=%.3f other_thread_also_marked=%.3f (ticks where both moved: %d)\n",
+           moved_hit / dn, moved_extra / dn, moved_ticks2);
+    printf("RESULT P12 INFO when both moved, the running one was the one not picked a tick earlier in %d of %d ticks\n",
+           newcomer_right, moved_ticks2);
+    int pass = n >= 200 && one_hit / dn >= 0.95;
+    verdict("P12", pass, "rule=one picked_the_running_thread=%.3f picked_the_other=%.3f picked_none=%.3f",
+            one_hit / dn, one_wrong / dn, one_none / dn);
+}
+
 static void usage(void)
 {
     fprintf(stderr,
-            "usage: nfprobe basic|stale|walk|server|cost -i infofile [options]\n"
+            "usage: nfprobe basic|stale|walk|server|cost|preempt -i infofile [options]\n"
             "       nfprobe basic -p pid\n"
             "  -i file   nftarget info file (pid, tids, function ranges)\n"
             "  -p pid    any process (basic only, no grading)\n"
@@ -1027,6 +1203,8 @@ static void usage(void)
             "  -r hz     sample rate (default 499)\n"
             "  -m which  stale variants: nohold|hold|both (default both)\n"
             "  -P prio   run the probe SCHED_FIFO at this priority\n"
+            "  -w 0|1    open the target's ctl for writing (default 1); 0 leaves the\n"
+            "            one write open free for libunwind-nto or libbacktrace\n"
             "  -c file   write raw samples as CSV\n");
 }
 
@@ -1057,6 +1235,8 @@ int main(int argc, char **argv)
             which = argv[++i];
         } else if (strcmp(argv[i], "-P") == 0) {
             prio = atoi(argv[++i]);
+        } else if (strcmp(argv[i], "-w") == 0) {
+            g_want_write = atoi(argv[++i]) != 0;
         } else if (strcmp(argv[i], "-c") == 0) {
             csvpath = argv[++i];
         } else {
@@ -1115,6 +1295,8 @@ int main(int argc, char **argv)
         cmd_server(&p, &in, nsamples, hz);
     } else if (strcmp(cmd, "cost") == 0) {
         cmd_cost(&p, &in);
+    } else if (strcmp(cmd, "preempt") == 0) {
+        cmd_preempt(&p, &in, nsamples, hz);
     } else {
         usage();
         return 2;

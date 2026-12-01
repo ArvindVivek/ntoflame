@@ -26,7 +26,7 @@ CORDER  := $(shell $(CC) -Werror -fno-toplevel-reorder -fno-reorder-functions \
 BUILD   := build
 NPM     ?= npm
 
-.PHONY: test test-c test-host typecheck qnx qnx-syntax qnx-unwind demo sqlite qnx-sqlite clean
+.PHONY: test test-c test-host typecheck qnx qnx-syntax qnx-unwind qnx-nofp demo sqlite qnx-sqlite clean
 
 test: test-c qnx-syntax test-host typecheck
 
@@ -85,6 +85,12 @@ qnx: | $(QBUILD)
 	$(QCC) $(QCCFLAGS) -o $(QBUILD)/nftarget probes/nftarget.c
 	$(QCC) $(QCCFLAGS) -o $(QBUILD)/nfprobe probes/nfprobe.c
 	$(QCC) $(QCCFLAGS) -Itarget/include -o $(QBUILD)/ntoflame-agent target/qnx/*.c target/src/*.c
+
+# The same workload built the way the walker cannot follow: no frame pointers.
+# Used by scripts/qnx-unwind-check.sh to measure what that costs (README,
+# "What the walker cannot unwind").
+qnx-nofp: | $(QBUILD)
+	$(QCC) -Vgcc_ntox86_64 -std=gnu11 -Wall -Wextra -O2 -fomit-frame-pointer -fno-optimize-sibling-calls -fno-toplevel-reorder -fno-reorder-functions -o $(QBUILD)/nftarget-nofp probes/nftarget.c
 
 # Mac-side check of the QNX-only files against tests/qnxstub, small headers
 # written from the QNX 8.0 docs (not SDK copies). Syntax only: it catches typos

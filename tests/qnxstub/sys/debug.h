@@ -17,12 +17,16 @@ typedef struct _debug_thread_info64 {
     pid_t pid;
     pthread_t tid;
     uint32_t flags;
+    uint16_t why;
+    uint16_t what;
     uint64_t ip;
     uint64_t sp;
     uint64_t stkbase;
     uint32_t stksize;
+    uint32_t tid_flags;
     uint8_t priority;
     uint8_t state;
+    int16_t syscall;
     uint16_t last_cpu;
     union {
         struct {
