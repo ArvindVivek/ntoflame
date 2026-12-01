@@ -1,0 +1,2 @@
+before:  39659 samples,  22129 (55.8%) wait on devb-eide
+after:  15110 samples,   4808 (31.8%) wait on devb-eide
