@@ -1,0 +1,301 @@
+{
+  "source": "reply-wall.nfl",
+  "mode": "wall",
+  "pid": 3678230,
+  "hz": 499,
+  "samples": 29919,
+  "durationS": 19.998170501,
+  "truncated": false,
+  "dropped": 1,
+  "dropShare": 0.00010026067776218167,
+  "samplerCpuShare": 0.00823611384810245,
+  "flagCounts": {
+    "held": 5106,
+    "reused": 24813,
+    "truncated": 0,
+    "bridged": 29919,
+    "scanned": 0,
+    "ipinval": 0
+  },
+  "threads": [
+    {
+      "tid": 1,
+      "name": "",
+      "samples": 9973
+    },
+    {
+      "tid": 2,
+      "name": "",
+      "samples": 9973
+    },
+    {
+      "tid": 3,
+      "name": "",
+      "samples": 9973
+    }
+  ],
+  "states": [
+    {
+      "state": "SLEEP",
+      "samples": 18567,
+      "share": {
+        "est": 0.6205755539957887,
+        "lo": 0.6150619268912415,
+        "hi": 0.6260582212700884
+      }
+    },
+    {
+      "state": "REPLY",
+      "samples": 9973,
+      "share": {
+        "est": 0.3333333333333333,
+        "lo": 0.3280133701868678,
+        "hi": 0.33869609098943965
+      }
+    },
+    {
+      "state": "READY",
+      "samples": 1379,
+      "share": {
+        "est": 0.04609111267087804,
+        "lo": 0.04377283521643455,
+        "hi": 0.048525938974850816
+      }
+    }
+  ],
+  "topSelf": [
+    {
+      "name": "TimerTimeout",
+      "module": "libc.so.6",
+      "self": 19946,
+      "total": 19946,
+      "selfShare": {
+        "est": 0.6666666666666666,
+        "lo": 0.6613039090105604,
+        "hi": 0.6719866298131321
+      },
+      "totalShare": {
+        "est": 0.6666666666666666,
+        "lo": 0.6613039090105604,
+        "hi": 0.6719866298131321
+      }
+    },
+    {
+      "name": "MsgSend",
+      "module": "libc.so.6",
+      "self": 9973,
+      "total": 9973,
+      "selfShare": {
+        "est": 0.3333333333333333,
+        "lo": 0.3280133701868678,
+        "hi": 0.33869609098943965
+      },
+      "totalShare": {
+        "est": 0.3333333333333333,
+        "lo": 0.3280133701868678,
+        "hi": 0.33869609098943965
+      }
+    }
+  ],
+  "topTotal": [
+    {
+      "name": "TimerTimeout",
+      "module": "libc.so.6",
+      "self": 19946,
+      "total": 19946,
+      "selfShare": {
+        "est": 0.6666666666666666,
+        "lo": 0.6613039090105604,
+        "hi": 0.6719866298131321
+      },
+      "totalShare": {
+        "est": 0.6666666666666666,
+        "lo": 0.6613039090105604,
+        "hi": 0.6719866298131321
+      }
+    },
+    {
+      "name": "__thread_entry",
+      "module": "libc.so.6",
+      "self": 0,
+      "total": 19946,
+      "selfShare": {
+        "est": 0,
+        "lo": 0,
+        "hi": 0.0001283835289226007
+      },
+      "totalShare": {
+        "est": 0.6666666666666666,
+        "lo": 0.6613039090105604,
+        "hi": 0.6719866298131321
+      }
+    },
+    {
+      "name": "timer_timeout",
+      "module": "libc.so.6",
+      "self": 0,
+      "total": 19946,
+      "selfShare": {
+        "est": 0,
+        "lo": 0,
+        "hi": 0.0001283835289226007
+      },
+      "totalShare": {
+        "est": 0.6666666666666666,
+        "lo": 0.6613039090105604,
+        "hi": 0.6719866298131321
+      }
+    },
+    {
+      "name": "MsgSend",
+      "module": "libc.so.6",
+      "self": 9973,
+      "total": 9973,
+      "selfShare": {
+        "est": 0.3333333333333333,
+        "lo": 0.3280133701868678,
+        "hi": 0.33869609098943965
+      },
+      "totalShare": {
+        "est": 0.3333333333333333,
+        "lo": 0.3280133701868678,
+        "hi": 0.33869609098943965
+      }
+    },
+    {
+      "name": "_start",
+      "module": "nftarget",
+      "self": 0,
+      "total": 9973,
+      "selfShare": {
+        "est": 0,
+        "lo": 0,
+        "hi": 0.0001283835289226007
+      },
+      "totalShare": {
+        "est": 0.3333333333333333,
+        "lo": 0.3280133701868678,
+        "hi": 0.33869609098943965
+      }
+    },
+    {
+      "name": "client_call",
+      "module": "nftarget",
+      "self": 0,
+      "total": 9973,
+      "selfShare": {
+        "est": 0,
+        "lo": 0,
+        "hi": 0.0001283835289226007
+      },
+      "totalShare": {
+        "est": 0.3333333333333333,
+        "lo": 0.3280133701868678,
+        "hi": 0.33869609098943965
+      }
+    },
+    {
+      "name": "main",
+      "module": "nftarget",
+      "self": 0,
+      "total": 9973,
+      "selfShare": {
+        "est": 0,
+        "lo": 0,
+        "hi": 0.0001283835289226007
+      },
+      "totalShare": {
+        "est": 0.3333333333333333,
+        "lo": 0.3280133701868678,
+        "hi": 0.33869609098943965
+      }
+    },
+    {
+      "name": "server_main",
+      "module": "nftarget",
+      "self": 0,
+      "total": 9973,
+      "selfShare": {
+        "est": 0,
+        "lo": 0,
+        "hi": 0.0001283835289226007
+      },
+      "totalShare": {
+        "est": 0.3333333333333333,
+        "lo": 0.3280133701868678,
+        "hi": 0.33869609098943965
+      }
+    },
+    {
+      "name": "worker_main",
+      "module": "nftarget",
+      "self": 0,
+      "total": 9973,
+      "selfShare": {
+        "est": 0,
+        "lo": 0,
+        "hi": 0.0001283835289226007
+      },
+      "totalShare": {
+        "est": 0.3333333333333333,
+        "lo": 0.3280133701868678,
+        "hi": 0.33869609098943965
+      }
+    }
+  ],
+  "waits": [
+    {
+      "label": "[SLEEP]",
+      "caller": "TimerTimeout",
+      "samples": 18567,
+      "share": {
+        "est": 0.6205755539957887,
+        "lo": 0.6150619268912415,
+        "hi": 0.6260582212700884
+      }
+    },
+    {
+      "label": "[REPLY: waiting on nftarget]",
+      "caller": "MsgSend",
+      "samples": 9973,
+      "share": {
+        "est": 0.3333333333333333,
+        "lo": 0.3280133701868678,
+        "hi": 0.33869609098943965
+      }
+    },
+    {
+      "label": "[READY: preempted]",
+      "caller": "TimerTimeout",
+      "samples": 1379,
+      "share": {
+        "est": 0.04609111267087804,
+        "lo": 0.04377283521643455,
+        "hi": 0.048525938974850816
+      }
+    }
+  ],
+  "modules": [
+    {
+      "path": "/data/nf/nftarget",
+      "file": "build/qnx/nftarget",
+      "status": "ok"
+    },
+    {
+      "path": "/proc/boot/ldqnx-64.so.2",
+      "file": "/home/arvind/qnx800/target/qnx/x86_64/usr/lib/ldqnx-64.so.2",
+      "status": "ok"
+    },
+    {
+      "path": "/proc/boot/libc.so.6",
+      "file": "/home/arvind/qnx800/target/qnx/x86_64/lib/libc.so.6",
+      "status": "ok"
+    },
+    {
+      "path": "/proc/boot/libgcc_s.so.1",
+      "file": "/home/arvind/qnx800/target/qnx/x86_64/lib/libgcc_s.so.1",
+      "status": "ok"
+    }
+  ],
+  "warnings": []
+}

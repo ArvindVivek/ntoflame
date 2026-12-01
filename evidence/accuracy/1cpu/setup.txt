@@ -1,0 +1,6 @@
+guest: QNX ntoflame 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+cpus: 1 (target pinned with on -C 0; the agent is not pinned)
+seconds per recording: 20
+date: 2026-12-01T04:24:00Z
+host: QEMU emulator version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.3); kernel 6.6.87.2-microsoft-standard-WSL2
+repo: 5b8b050

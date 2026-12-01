@@ -3,14 +3,14 @@ ntoflame report for spin-cpu.nfl
 
 What was recorded
 -----------------
-  Process       pid 21585942, CPU mode (counts only time spent running)
-  Length        20.0 seconds, 9,923 samples at about 499 per second
+  Process       pid 1884182, CPU mode (counts only time spent running)
+  Length        20.0 seconds, 9,969 samples at about 499 per second
   Run finished  yes, cleanly
-  Dropped       1 ticks (0.0% of all ticks; a tick is one planned sample)
-  Sampler cost  the sampler itself used 1.2% of one CPU
-  Stack note    2 samples had one caller guessed from the top of the stack (used for leaf
+  Dropped       0 ticks (0.0% of all ticks; a tick is one planned sample)
+  Sampler cost  the sampler itself used 1.1% of one CPU
+  Stack note    1 samples had one caller guessed from the top of the stack (used for leaf
                 functions).
-  Stack note    9,920 samples were taken while the thread was paused briefly, for an exact read.
+  Stack note    9,960 samples were taken while the thread was paused briefly, for an exact read.
 
 How to read the numbers
 -----------------------
@@ -24,8 +24,8 @@ Where time goes, counting everything a function calls
   called.
   100.0% (99.9 to 100.0)  __thread_entry  (libc.so.6)
   100.0% (99.9 to 100.0)  worker_main  (nftarget)
-   70.0% (69.1 to 70.9)   spin_a  (nftarget)
-   29.9% (29.0 to 30.8)   spin_b  (nftarget)
+   69.8% (68.9 to 70.7)   spin_a  (nftarget)
+   30.2% (29.3 to 31.1)   spin_b  (nftarget)
     0.0% (0.0 to 0.1)     TimerTimeout  (libc.so.6)
     0.0% (0.0 to 0.1)     _start  (nftarget)
     0.0% (0.0 to 0.1)     main  (nftarget)
@@ -34,8 +34,8 @@ Where time goes, counting everything a function calls
 Where time goes, inside the function itself
 -------------------------------------------
   Share of samples where the function was the one running or waiting, not something it called.
-   70.0% (69.1 to 70.9)  spin_a  (nftarget)
-   29.9% (29.0 to 30.8)  spin_b  (nftarget)
+   69.8% (68.9 to 70.7)  spin_a  (nftarget)
+   30.2% (29.3 to 31.1)  spin_b  (nftarget)
     0.0% (0.0 to 0.1)    TimerTimeout  (libc.so.6)
 
 Time spent waiting
@@ -50,8 +50,8 @@ What the threads were doing
 Threads
 -------
   Samples taken from each thread.
-  2  9,921 samples  100.0%  
-  1      2 samples    0.0%  
+  2  9,968 samples  100.0%  
+  1      1 samples    0.0%  
 
 Things to know
 --------------

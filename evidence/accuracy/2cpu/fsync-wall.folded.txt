@@ -1,11 +1,9 @@
-tid 2;__thread_entry;worker_main;fsync_work;fsync;MsgSend;[REPLY: waiting on devb-eide] 9660
-tid 1;_start;main;timer_timeout;TimerTimeout;[SLEEP] 9503
-tid 1;_start;main;timer_timeout;TimerTimeout;[READY: preempted] 176
-tid 1;_start;main;timer_timeout;TimerTimeout 87
-tid 2;__thread_entry;worker_main;fsync_work;pwrite;MsgSendv;[REPLY: waiting on devb-eide] 84
+tid 2;__thread_entry;worker_main;fsync_work;fsync;MsgSend;[REPLY: waiting on devb-eide] 9923
+tid 1;_start;main;timer_timeout;TimerTimeout;[SLEEP] 9776
+tid 1;_start;main;timer_timeout;TimerTimeout;[READY: preempted] 116
+tid 1;_start;main;timer_timeout;TimerTimeout 81
+tid 2;__thread_entry;worker_main;fsync_work;pwrite;MsgSendv;[REPLY: waiting on devb-eide] 31
 tid 2;__thread_entry;worker_main;fsync_work;pwrite;MsgSendv 7
-tid 2;__thread_entry;worker_main;fsync_work;pwrite;MsgSendv;[READY: preempted] 7
-tid 2;__thread_entry;worker_main;fsync_work;fsync;MsgSend 4
-tid 2;__thread_entry;worker_main;fsync_work;fsync;MsgSend;[READY: preempted] 4
-tid 1;_start;main;timer_timeout;TimerTimeout;[MUTEX: waiting for a lock] 1
-tid 2;__thread_entry;worker_main;fsync_work;[READY: preempted] 1
+tid 2;__thread_entry;worker_main;fsync_work;pwrite;MsgSendv;[READY: preempted] 6
+tid 2;__thread_entry;worker_main;fsync_work;fsync;MsgSend;[READY: preempted] 5
+tid 2;__thread_entry;worker_main;fsync_work;fsync;MsgSend 1

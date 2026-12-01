@@ -1,0 +1,2 @@
+nfprobe: pid 2105366 cmd server ctl_writable=1 cycles_per_sec=3187430268 ncpu=1
+RESULT P10 PASS mode=reply samples=500 send_or_reply=0.954 on_own_pid=477 server=/data/nf/./nftarget

@@ -1,0 +1,249 @@
+{
+  "source": "spin-cpu.nfl",
+  "mode": "cpu",
+  "pid": 2760726,
+  "hz": 499,
+  "samples": 9987,
+  "durationS": 19.999686084,
+  "truncated": false,
+  "dropped": 0,
+  "dropShare": 0,
+  "samplerCpuShare": 0.007640934730583344,
+  "flagCounts": {
+    "held": 9987,
+    "reused": 0,
+    "truncated": 0,
+    "bridged": 2,
+    "scanned": 0,
+    "ipinval": 0
+  },
+  "threads": [
+    {
+      "tid": 2,
+      "name": "",
+      "samples": 9985
+    },
+    {
+      "tid": 1,
+      "name": "",
+      "samples": 2
+    }
+  ],
+  "states": [
+    {
+      "state": "RUNNING",
+      "samples": 9987,
+      "share": {
+        "est": 1,
+        "lo": 0.9996154878483913,
+        "hi": 1
+      }
+    }
+  ],
+  "topSelf": [
+    {
+      "name": "spin_a",
+      "module": "nftarget",
+      "self": 6980,
+      "total": 6980,
+      "selfShare": {
+        "est": 0.6989085811555021,
+        "lo": 0.6898364989678414,
+        "hi": 0.7078276978101357
+      },
+      "totalShare": {
+        "est": 0.6989085811555021,
+        "lo": 0.6898364989678414,
+        "hi": 0.7078276978101357
+      }
+    },
+    {
+      "name": "spin_b",
+      "module": "nftarget",
+      "self": 3005,
+      "total": 3005,
+      "selfShare": {
+        "est": 0.30089115850605785,
+        "lo": 0.2919738218791909,
+        "hi": 0.3099616146710192
+      },
+      "totalShare": {
+        "est": 0.30089115850605785,
+        "lo": 0.2919738218791909,
+        "hi": 0.3099616146710192
+      }
+    },
+    {
+      "name": "TimerTimeout",
+      "module": "libc.so.6",
+      "self": 2,
+      "total": 2,
+      "selfShare": {
+        "est": 0.00020026033843997197,
+        "lo": 0.00005491917636887036,
+        "hi": 0.0007299596470527721
+      },
+      "totalShare": {
+        "est": 0.00020026033843997197,
+        "lo": 0.00005491917636887036,
+        "hi": 0.0007299596470527721
+      }
+    }
+  ],
+  "topTotal": [
+    {
+      "name": "__thread_entry",
+      "module": "libc.so.6",
+      "self": 0,
+      "total": 9985,
+      "selfShare": {
+        "est": 0,
+        "lo": 2.710505431213761e-20,
+        "hi": 0.00038451215160892945
+      },
+      "totalShare": {
+        "est": 0.99979973966156,
+        "lo": 0.9992700403529472,
+        "hi": 0.9999450808236311
+      }
+    },
+    {
+      "name": "worker_main",
+      "module": "nftarget",
+      "self": 0,
+      "total": 9985,
+      "selfShare": {
+        "est": 0,
+        "lo": 2.710505431213761e-20,
+        "hi": 0.00038451215160892945
+      },
+      "totalShare": {
+        "est": 0.99979973966156,
+        "lo": 0.9992700403529472,
+        "hi": 0.9999450808236311
+      }
+    },
+    {
+      "name": "spin_a",
+      "module": "nftarget",
+      "self": 6980,
+      "total": 6980,
+      "selfShare": {
+        "est": 0.6989085811555021,
+        "lo": 0.6898364989678414,
+        "hi": 0.7078276978101357
+      },
+      "totalShare": {
+        "est": 0.6989085811555021,
+        "lo": 0.6898364989678414,
+        "hi": 0.7078276978101357
+      }
+    },
+    {
+      "name": "spin_b",
+      "module": "nftarget",
+      "self": 3005,
+      "total": 3005,
+      "selfShare": {
+        "est": 0.30089115850605785,
+        "lo": 0.2919738218791909,
+        "hi": 0.3099616146710192
+      },
+      "totalShare": {
+        "est": 0.30089115850605785,
+        "lo": 0.2919738218791909,
+        "hi": 0.3099616146710192
+      }
+    },
+    {
+      "name": "TimerTimeout",
+      "module": "libc.so.6",
+      "self": 2,
+      "total": 2,
+      "selfShare": {
+        "est": 0.00020026033843997197,
+        "lo": 0.00005491917636887036,
+        "hi": 0.0007299596470527721
+      },
+      "totalShare": {
+        "est": 0.00020026033843997197,
+        "lo": 0.00005491917636887036,
+        "hi": 0.0007299596470527721
+      }
+    },
+    {
+      "name": "_start",
+      "module": "nftarget",
+      "self": 0,
+      "total": 2,
+      "selfShare": {
+        "est": 0,
+        "lo": 2.710505431213761e-20,
+        "hi": 0.00038451215160892945
+      },
+      "totalShare": {
+        "est": 0.00020026033843997197,
+        "lo": 0.00005491917636887036,
+        "hi": 0.0007299596470527721
+      }
+    },
+    {
+      "name": "main",
+      "module": "nftarget",
+      "self": 0,
+      "total": 2,
+      "selfShare": {
+        "est": 0,
+        "lo": 2.710505431213761e-20,
+        "hi": 0.00038451215160892945
+      },
+      "totalShare": {
+        "est": 0.00020026033843997197,
+        "lo": 0.00005491917636887036,
+        "hi": 0.0007299596470527721
+      }
+    },
+    {
+      "name": "timer_timeout",
+      "module": "libc.so.6",
+      "self": 0,
+      "total": 2,
+      "selfShare": {
+        "est": 0,
+        "lo": 2.710505431213761e-20,
+        "hi": 0.00038451215160892945
+      },
+      "totalShare": {
+        "est": 0.00020026033843997197,
+        "lo": 0.00005491917636887036,
+        "hi": 0.0007299596470527721
+      }
+    }
+  ],
+  "waits": [],
+  "modules": [
+    {
+      "path": "/proc/boot/ldqnx-64.so.2",
+      "file": "/home/arvind/qnx800/target/qnx/x86_64/usr/lib/ldqnx-64.so.2",
+      "status": "ok"
+    },
+    {
+      "path": "/proc/boot/libc.so.6",
+      "file": "/home/arvind/qnx800/target/qnx/x86_64/lib/libc.so.6",
+      "status": "ok"
+    },
+    {
+      "path": "/proc/boot/libgcc_s.so.1",
+      "file": "/home/arvind/qnx800/target/qnx/x86_64/lib/libgcc_s.so.1",
+      "status": "ok"
+    },
+    {
+      "path": "/data/nf/nftarget",
+      "file": "build/qnx/nftarget",
+      "status": "ok"
+    }
+  ],
+  "warnings": [
+    "This run counts only time on the CPU, so time spent blocked or waiting is not shown."
+  ]
+}

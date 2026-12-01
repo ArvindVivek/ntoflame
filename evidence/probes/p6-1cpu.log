@@ -1,0 +1,5 @@
+nfprobe: pid 2007062 cmd walk ctl_writable=1 cycles_per_sec=3187430268 ncpu=1
+RESULT P6 PASS method=framepointer stacks=1000 reach_root=1.000 avg_depth=4.0 cost_us=[kept local]
+RESULT P6 INFO method=framepointer+bridge reach_root=1.000
+RESULT P8 INFO skipped: built without HAVE_LIBUNWIND (make qnx-unwind)
+RESULT P9 INFO skipped: built without HAVE_LIBBACKTRACE (discontinued in 8.0)

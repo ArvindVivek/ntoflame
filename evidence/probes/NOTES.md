@@ -15,7 +15,10 @@ it says so.
   PC. Treat every number here as a development number. The command for a run on a quiet
   machine is in `docs/windows-runbook.md` section 7.
 - Produced by `scripts/qnx-probes.sh`, once per CPU count. Files are named
-  `<check>-<n>cpu.log`.
+  `<check>-<n>cpu.log`. The logs here are the last of several runs that day, taken with
+  the agent at commit 5b8b050. The P5 agreement figures moved between runs (no hold: 0.75
+  to 0.81; hold only: 0.80 to 0.83; hold then wait: 0.999 or 1.000) and the verdicts did
+  not.
 
 ## Results
 
@@ -25,9 +28,9 @@ it says so.
 | P2 registers | PASS | PASS | `p1-4-*.log` |
 | P3 stack read and saved frames | PASS | PASS | `p1-4-*.log` |
 | P4 mappings and load base | PASS, and `addr2line` on the host names `spin_a` | PASS | `p1-4-*.log`, `p4-addr2line-*.txt` |
-| P5-A other CPU, no hold | **FAIL**, `phase_agree` 0.798 | cannot run | `p5-nohold-2cpu.log`, `.csv` |
-| P5-B other CPU, hold only | **FAIL**, `phase_agree` 0.807 | cannot run | `p5-hold-2cpu.log`, `.csv` |
-| P5-B other CPU, hold then wait until stopped | PASS, `phase_agree` 1.000, `greg_agree` 1.000 | cannot run | `p5-hold-2cpu.log` |
+| P5-A other CPU, no hold | **FAIL**, `phase_agree` 0.753 | cannot run | `p5-nohold-2cpu.log`, `.csv` |
+| P5-B other CPU, hold only | **FAIL**, `phase_agree` 0.816 | cannot run | `p5-hold-2cpu.log`, `.csv` |
+| P5-B other CPU, hold then wait until stopped | PASS, `phase_agree` 0.999, `greg_agree` 1.000 | cannot run | `p5-hold-2cpu.log` |
 | P5-C same CPU, probe at higher priority | PASS, 1.000 | PASS, 1.000 | `p5-samecpu-*.log`, `.csv` |
 | P6 frame-pointer walk out of libc | PASS, `reach_root` 1.000 | PASS, `reach_root` 1.000 | `p6-*.log`, `.csv` |
 | P8 libunwind-nto | FAIL, 0 stacks | FAIL, 0 stacks | `p8-unwind-*.log` |
@@ -42,11 +45,12 @@ P7 (cost per operation) is internal and stays in `evidence/raw/` (gitignored), w
 ## What each result decided
 
 **P5: a running thread on another CPU must be stopped before it is read.** Without a hold,
-about one sample in five reports a stale instruction pointer (the phase the target says it
+one sample in four or five reports a stale instruction pointer (the phase the target says it
 is in disagrees with the address read). A hold alone is not enough either: the hold devctl
 returns before the thread has left its CPU, so the registers read straight after it are
 still stale about as often. Holding and then polling the thread's status until it is no
-longer RUNNING gives 2,000 of 2,000 in agreement, after 2 to 3 polls on average. The agent
+longer RUNNING gives agreement of 0.999 to 1.000 over 2,000 samples, after 2 to 3 polls on
+average; in the committed run 3 of the 2,000 waits hit the 200 microsecond cap. The agent
 does exactly that (`target/qnx/procfs.c`). On one CPU the question does not arise: the
 probe cannot run while the target does.
 
@@ -98,10 +102,28 @@ Each of these was a bug or a wrong guess found on the guest, with the commit tha
    image does have, and says so plainly if neither tool exists (`182d6c2`, `f2f9c27`).
 5. **Writing the recording every tick stalls behind a busy filesystem server.** Recording
    the fsync workload, the agent skipped 72.4% of its ticks; with a memory buffer in front
-   of the file, 0.1% (`703b895`). Both agent summary lines are in
+   of the file, 0.1% (`5e51db2`). Both agent summary lines are in
    `sink-buffer-2cpu.txt`.
 6. **`stop` is an alias in QNX's `sh`**, so a shell function of that name is a syntax
    error (`b18f71b`).
+7. **On one CPU, a target that never blocks starves an agent of the same priority.** The
+   agent ran only when the target's time slice ended: 379 of 9,977 ticks in wall mode.
+   On a one-CPU system it now raises itself one level above the target's highest thread
+   (`ac9360b`, `5b8b050`). Before and after are in `priority-1cpu.txt`.
+8. **The agent never sees the thread it preempted as RUNNING.** On one CPU the agent is
+   the running thread at every tick, so CPU mode recorded 0 samples in 20 s. Counting
+   every READY thread instead was wrong too: a thread whose timer fires on the same
+   clock tick as the agent's is READY without having run, and took 15% of the samples
+   (`spin_a` came out at 59.8%). The rule that works: a READY thread whose CPU time
+   moved since the previous tick, and that last ran on the agent's CPU, was running and
+   is recorded so (`7b13281`). `spin_a` then measures 69.9% on one CPU.
+9. **Raising the agent's priority on two CPUs made things worse**, so it is not the
+   default there. The agent would wake on the target's CPU and push it off: CPU mode
+   kept 1,537 samples from 9,980 ticks, and in wall mode SQLite's READY share rose from
+   21% to 38%, all of it the agent's own doing. With a free CPU the agent does not need
+   the priority (`5b8b050`). These two figures were read from runs whose files were then
+   overwritten by the final run, so they are recorded here and in the commit messages
+   only.
 
 Guest facts that shaped the scripts: the root filesystem is read-only, `/tmp` is a link to
 `/data/var/tmp`, and `/data` is the only place with room (hence `--data-size=400`). The

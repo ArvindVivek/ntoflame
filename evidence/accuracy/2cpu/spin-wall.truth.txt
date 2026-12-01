@@ -1,2 +1,2 @@
-nftarget: pid 22003734 mode spin
-truth spin_a_ms 15407.9 spin_b_ms 6604.2 share_a 0.7000 cycles 2201 min_a_ms 7.000 min_b_ms 3.000
+nftarget: pid 2301974 mode spin
+truth spin_a_ms 15359.6 spin_b_ms 6582.6 share_a 0.7000 cycles 2194 min_a_ms 7.000 min_b_ms 3.000

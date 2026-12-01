@@ -1,0 +1,2 @@
+nftarget: pid 2760726 mode spin
+truth spin_a_ms 56473.5 spin_b_ms 24206.0 share_a 0.7000 cycles 8067 min_a_ms 7.000 min_b_ms 3.000

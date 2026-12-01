@@ -1,0 +1,8 @@
+tid 2;__thread_entry;worker_main;fsync_work;fsync;MsgSend;[REPLY: waiting on devb-eide] 9950
+tid 1;_start;main;timer_timeout;TimerTimeout;[SLEEP] 9080
+tid 1;_start;main;timer_timeout;TimerTimeout;[READY: preempted] 900
+tid 2;__thread_entry;worker_main;fsync_work;pwrite;MsgSendv;[REPLY: waiting on devb-eide] 24
+tid 2;__thread_entry;worker_main;fsync_work;fsync;MsgSend 2
+tid 2;__thread_entry;worker_main;fsync_work;pwrite;MsgSendv 2
+tid 2;__thread_entry;worker_main 1
+tid 2;__thread_entry;worker_main;fsync_work;fsync 1

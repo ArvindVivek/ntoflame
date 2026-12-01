@@ -1,0 +1,19 @@
+Agent priority on one CPU, before and after (2026-11-30, 1 vCPU, development run on a busy PC)
+
+Workload: nftarget spin (one thread that never blocks), 20 s per recording through
+scripts/qnx-accuracy.sh. The lines are the agent's own summaries.
+
+== before (commit 354ad7b: agent at the priority it was started with, same as the target)
+-- cpu mode
+ntoflame-agent: recorded 0 samples of process 1859606 over 20.0 s at 499 per second (1239 ticks, 8737 skipped because the agent fell behind, 87.6%); 0 threads paused for their sample, 0 pauses failed, 0 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 0.2% of one CPU; it ended because the time limit was reached; output: /tmp/ntoflame.oBjlII/out.nfl
+-- wall mode
+ntoflame-agent: recorded 758 samples of process 2277398 over 20.0 s at 499 per second (379 ticks, 9598 skipped because the agent fell behind, 96.2%); 758 threads paused for their sample, 0 pauses failed, 0 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 0.3% of one CPU; it ended because the time limit was reached; output: /tmp/ntoflame.1MPuJs/out.nfl
+
+== after (commit 5b8b050: on one CPU the agent raises itself one above the target's highest
+   thread, and records the thread it preempted as RUNNING)
+-- cpu mode
+ntoflame-agent: recorded 9987 samples of process 2760726 over 20.0 s at 499 per second (9986 ticks, 0 skipped because the agent fell behind, 0.0%); 9987 threads paused for their sample, 0 pauses failed, 0 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 0.8% of one CPU; it ended because the time limit was reached; output: /tmp/ntoflame.oAcuXT/out.nfl
+-- wall mode
+ntoflame-agent: recorded 19958 samples of process 3178518 over 20.0 s at 499 per second (9979 ticks, 1 skipped because the agent fell behind, 0.0%); 13272 threads paused for their sample, 0 pauses failed, 6686 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 0.9% of one CPU; it ended because the time limit was reached; output: /tmp/ntoflame.t7WPbE/out.nfl
+
+Graded result: evidence/accuracy/1cpu/summary.md

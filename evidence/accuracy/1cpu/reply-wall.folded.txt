@@ -1,0 +1,5 @@
+tid 3;__thread_entry;worker_main;client_call;MsgSend;[REPLY: waiting on nftarget] 9973
+tid 2;__thread_entry;server_main;timer_timeout;TimerTimeout;[SLEEP] 9487
+tid 1;_start;main;timer_timeout;TimerTimeout;[SLEEP] 9080
+tid 1;_start;main;timer_timeout;TimerTimeout;[READY: preempted] 893
+tid 2;__thread_entry;server_main;timer_timeout;TimerTimeout;[READY: preempted] 486

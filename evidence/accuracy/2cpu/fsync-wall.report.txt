@@ -3,15 +3,15 @@ ntoflame report for fsync-wall.nfl
 
 What was recorded
 -----------------
-  Process       pid 23257110, wall-clock mode (counts time spent waiting as well as time spent running)
-  Length        20.0 seconds, 19,534 samples at about 499 per second
+  Process       pid 3555350, wall-clock mode (counts time spent waiting as well as time spent running)
+  Length        20.0 seconds, 19,946 samples at about 499 per second
   Run finished  yes, cleanly
-  Dropped       202 ticks (2.0% of all ticks; a tick is one planned sample)
-  Sampler cost  the sampler itself used 3.1% of one CPU
-  Stack note    19,533 samples had one caller guessed from the top of the stack (used for leaf
+  Dropped       1 ticks (0.0% of all ticks; a tick is one planned sample)
+  Sampler cost  the sampler itself used 0.9% of one CPU
+  Stack note    19,946 samples had one caller guessed from the top of the stack (used for leaf
                 functions).
-  Stack note    3,710 samples were taken while the thread was paused briefly, for an exact read.
-  Stack note    15,824 samples reused the previous stack because the thread was still blocked in the
+  Stack note    3,522 samples were taken while the thread was paused briefly, for an exact read.
+  Stack note    16,424 samples reused the previous stack because the thread was still blocked in the
                 same place.
 
 How to read the numbers
@@ -31,47 +31,38 @@ Where time goes, counting everything a function calls
    50.0% (49.3 to 50.7)  main  (nftarget)
    50.0% (49.3 to 50.7)  timer_timeout  (libc.so.6)
    50.0% (49.3 to 50.7)  worker_main  (nftarget)
-   49.5% (48.8 to 50.2)  MsgSend  (libc.so.6)
-   49.5% (48.8 to 50.2)  fsync  (libc.so.6)
-    0.5% (0.4 to 0.6)    MsgSendv  (libc.so.6)
-    0.5% (0.4 to 0.6)    pwrite  (libc.so.6)
+   49.8% (49.1 to 50.5)  MsgSend  (libc.so.6)
+   49.8% (49.1 to 50.5)  fsync  (libc.so.6)
+    0.2% (0.2 to 0.3)    MsgSendv  (libc.so.6)
+    0.2% (0.2 to 0.3)    pwrite  (libc.so.6)
 
 Where time goes, inside the function itself
 -------------------------------------------
   Share of samples where the function was the one running or waiting, not something it called.
    50.0% (49.3 to 50.7)  TimerTimeout  (libc.so.6)
-   49.5% (48.8 to 50.2)  MsgSend  (libc.so.6)
-    0.5% (0.4 to 0.6)    MsgSendv  (libc.so.6)
-    0.0% (0.0 to 0.0)    fsync_work  (nftarget)
+   49.8% (49.1 to 50.5)  MsgSend  (libc.so.6)
+    0.2% (0.2 to 0.3)    MsgSendv  (libc.so.6)
 
 Time spent waiting
 ------------------
   Share of samples where a thread was blocked, and the function that was waiting.
-   49.5% (48.8 to 50.2)  [REPLY: waiting on devb-eide]  in MsgSend
-   48.6% (47.9 to 49.3)  [SLEEP]  in TimerTimeout
-    0.9% (0.8 to 1.0)    [READY: preempted]  in TimerTimeout
-    0.4% (0.3 to 0.5)    [REPLY: waiting on devb-eide]  in MsgSendv
+   49.7% (49.1 to 50.4)  [REPLY: waiting on devb-eide]  in MsgSend
+   49.0% (48.3 to 49.7)  [SLEEP]  in TimerTimeout
+    0.6% (0.5 to 0.7)    [READY: preempted]  in TimerTimeout
+    0.2% (0.1 to 0.2)    [REPLY: waiting on devb-eide]  in MsgSendv
     0.0% (0.0 to 0.1)    [READY: preempted]  in MsgSendv
     0.0% (0.0 to 0.1)    [READY: preempted]  in MsgSend
-    0.0% (0.0 to 0.0)    [MUTEX: waiting for a lock]  in TimerTimeout
-    0.0% (0.0 to 0.0)    [READY: preempted]  in fsync_work
 
 What the threads were doing
 ---------------------------
   Share of samples spent in each thread state; RUNNING means on the CPU.
   REPLY     49.9% (49.2 to 50.6)
-  SLEEP     48.6% (47.9 to 49.3)
-  READY      1.0% (0.8 to 1.1)
-  RUNNING    0.5% (0.4 to 0.6)
-  MUTEX      0.0% (0.0 to 0.0)
+  SLEEP     49.0% (48.3 to 49.7)
+  READY      0.6% (0.5 to 0.8)
+  RUNNING    0.4% (0.4 to 0.5)
 
 Threads
 -------
   Samples taken from each thread.
-  1  9,767 samples   50.0%  
-  2  9,767 samples   50.0%  
-
-Things to know
---------------
-  - 202 of 9,969 sampling ticks (2.0%) were dropped, so the numbers below rest on fewer samples than
-    planned.
+  1  9,973 samples   50.0%  
+  2  9,973 samples   50.0%  

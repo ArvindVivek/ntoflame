@@ -7,7 +7,7 @@ the terminal.
 == before (commit dbc84bf: one write() to the output file per tick)
 ntoflame-agent: recorded 5508 samples of process 8519702 over 20.0 s at 499 per second (2754 ticks, 7229 skipped because the agent fell behind, 72.4%); 13 threads paused for their sample, 0 pauses failed, 839 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 0.6% of one CPU; it ended because the time limit was reached
 
-== after (commit 703b895: records collect in a 4 MB buffer)
+== after (commit 5e51db2: records collect in a 4 MB buffer)
 ntoflame-agent: recorded 19942 samples of process 10801174 over 20.0 s at 499 per second (9971 ticks, 14 skipped because the agent fell behind, 0.1%); 58 threads paused for their sample, 0 pauses failed, 17276 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 0.9% of one CPU; it ended because the time limit was reached
 
 The current figure for this workload is in evidence/accuracy/2cpu/fsync-wall.agent.txt.
