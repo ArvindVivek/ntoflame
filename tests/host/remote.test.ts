@@ -268,7 +268,7 @@ test("record: without sha256sum the agent is verified with openssl, and no note 
   const agentLocal = join(localDir, "ntoflame-agent");
   writeFileSync(agentLocal, FAKE_AGENT);
   const out = join(localDir, "o.nfl");
-  process.env.FAKE_SSH_NO_SHA256 = "1";
+  process.env.FAKE_SSH_NO_SHA256 = "qnx"; // exit 126, as QNX's sh reports a missing command
   process.env.FAKE_SSH_OPENSSL_SHA256 = createHash("sha256").update(FAKE_AGENT).digest("hex");
   let summary = "";
   try {

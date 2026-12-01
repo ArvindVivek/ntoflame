@@ -32,6 +32,11 @@ if (process.env.FAKE_SSH_NO_MKTEMP && command.startsWith("'mktemp'")) {
 // FAKE_SSH_NO_SHA256=1: no sha256sum on the image. FAKE_SSH_SHA256=<hex>: the file on
 // the target hashes to <hex>, standing in for a copy changed after the upload.
 if (command.startsWith("'sha256sum'")) {
+  // "qnx": answer as QNX 8.0's sh does for a missing command (exit 126, seen on the guest).
+  if (process.env.FAKE_SSH_NO_SHA256 === "qnx") {
+    process.stderr.write("sh: sha256sum: cannot execute - No such file or directory\n");
+    process.exit(126);
+  }
   if (process.env.FAKE_SSH_NO_SHA256) {
     process.stderr.write("sh: sha256sum: not found\n");
     process.exit(127);

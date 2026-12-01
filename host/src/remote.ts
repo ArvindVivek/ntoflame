@@ -97,6 +97,9 @@ export class Remote {
       "-o", "BatchMode=yes",
       // Without a timeout an unreachable target blocks for minutes (TCP default).
       "-o", "ConnectTimeout=10",
+      // Errors only: OpenSSH 10 prints a three-line key-exchange warning for the QNX
+      // 8.0 sshd on every connection, which would bury the agent's one-line summary.
+      "-o", "LogLevel=ERROR",
       // No pty: stdin and stdout carry raw file bytes.
       "-T",
       ...(o.port === undefined ? [] : ["-p", String(o.port)]),
@@ -171,8 +174,9 @@ async function verifyAgent(r: Remote, local: string, remote: string): Promise<st
   ];
   for (const argv of tools) {
     const res = await r.run(argv);
-    // 127 is the shell's "command not found": try the next tool.
-    if (res.code === 127) continue;
+    // 127 is the shell's "command not found": try the next tool. QNX 8.0's sh
+    // answers 126 instead, with "cannot execute - No such file or directory".
+    if (res.code === 127 || (res.code === 126 && /no such file/i.test(res.stderr))) continue;
     if (res.code !== 0) {
       throw new RemoteError("SSH_FAILED", `Could not hash ${remote} on the target (exit ${res.code}).`, res.stderr);
     }
