@@ -21,7 +21,7 @@
 # spends nearly all its time fetching pages from the disk driver).
 set -u
 # stop speedtest1 and wait until the kernel has let go of its file (copying over a running binary fails with Resource busy)
-KILL1='slay -f speedtest1 >/dev/null 2>&1; w=0; while pidin -F %N | grep -q speedtest1 && [ $w -lt 40 ]; do sleep 0.25; w=$((w+1)); done'
+KILL1='slay -f speedtest1 >/dev/null 2>&1; w=0; while pidin -F %N | grep -q speedtest1 && [ $w -lt 40 ]; do sleep 0.25; w=$((w+1)); done; sleep 1'
 
 out="${1:-evidence/demo}"; secs="${2:-20}"
 host="${NTOFLAME_HOST:-root@127.0.0.1}"
