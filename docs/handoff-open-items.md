@@ -12,7 +12,7 @@ URLs, submit). Each section says what was done, with the commit and the evidence
   running) 239 passed and 0 skipped. Both run by hand on 2026-12-01 (verified by running).
 - The guest is stopped at the end. `scripts/qnx-rerun-all.sh` rebuilds it (2 vCPUs, then 1).
 - Live API calls made in total: **21** (see items 1 and 2). Nothing was printed or
-  committed of the key; `grep sk-ant` over the tree finds nothing.
+  committed of the key; a scan of the tree for the key's prefix finds nothing.
 - All timing-like numbers are development numbers (shared PC). The coordinator reruns
   with `scripts/qnx-rerun-all.sh` (one command, about 40 minutes, no API call).
 
