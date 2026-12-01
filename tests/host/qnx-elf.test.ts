@@ -2,12 +2,14 @@
 // test uses ELF files built on the Mac; QNX's toolchain can differ in the
 // details that break symbolizers (PIE base, build ids, symbol tables).
 //
-// tests/fixtures/local/ is gitignored: a QNX binary links QNX libc, so it is
-// never committed. Copy into it from the Windows phase (runbook step 4.10):
+// tests/fixtures/local/ is gitignored: a QNX binary contains QNX startup code
+// and links QNX libc, so it is never committed. scripts/qnx-fixtures.sh makes
+// both files from source (qcc and a running guest, about 20 seconds):
 //   nftarget      the qcc-built probes/nftarget.c
-//   spin.nfl      optional: an agent recording of `nftarget spin`, made with
-//                 `ntoflame record ... --mode cpu`
-// Each test skips when its file is missing.
+//   spin.nfl      an agent recording of `nftarget spin` in CPU mode
+// Without them each test skips and says so. With NTOFLAME_REQUIRE_QNX_FIXTURES=1
+// (`make test-qnx-fixtures`) a missing file is a failure, so that gate cannot
+// pass by skipping.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -20,7 +22,9 @@ import { buildProfile } from "../../host/src/symbolize.ts";
 const local = fileURLToPath(new URL("../fixtures/local/", import.meta.url));
 const exe = `${local}nftarget`;
 const rec = `${local}spin.nfl`;
-const missing = (p: string) => !existsSync(p) && `no ${p.slice(local.length)} in tests/fixtures/local/`;
+const strict = process.env.NTOFLAME_REQUIRE_QNX_FIXTURES === "1";
+const missing = (p: string) =>
+  !strict && !existsSync(p) && `no ${p.slice(local.length)} in tests/fixtures/local/ (scripts/qnx-fixtures.sh makes it)`;
 
 // probes/nftarget.c's functions with ground truth (see its header comment).
 const WORKLOAD = ["spin_a", "spin_b", "worker_main", "fn_end_marker"];

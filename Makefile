@@ -26,9 +26,15 @@ CORDER  := $(shell $(CC) -Werror -fno-toplevel-reorder -fno-reorder-functions \
 BUILD   := build
 NPM     ?= npm
 
-.PHONY: test test-c test-host typecheck qnx qnx-syntax qnx-unwind qnx-nofp demo sqlite qnx-sqlite clean
+.PHONY: test test-qnx-fixtures test-c test-host typecheck qnx qnx-syntax qnx-unwind qnx-nofp demo sqlite qnx-sqlite clean
 
 test: test-c qnx-syntax test-host typecheck
+
+# The same gate with nothing skipped: builds the two QNX-made test files
+# (qcc and a running guest needed), then fails if either is missing.
+test-qnx-fixtures:
+	scripts/qnx-fixtures.sh
+	NTOFLAME_REQUIRE_QNX_FIXTURES=1 $(MAKE) test
 
 $(BUILD):
 	mkdir -p $(BUILD)
