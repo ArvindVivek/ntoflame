@@ -1,0 +1,30 @@
+uid=1000(qnxuser) gid=1000(qnxuser) groups=1000(qnxuser)
+-- own process
+nfprobe: pid 21180443 cmd basic ctl_writable=1 cycles_per_sec=3187274865 ncpu=2
+  thread tid=1 state=NANOSLEEP prio=10 last_cpu=1 ip=0x2bcf19d98a sp=0x3777da5a18 stkbase=0x3777d25000 stksize=528384 flags=0x10000 blocked.pid=-1
+  thread tid=2 state=RUNNING prio=10 last_cpu=0 ip=0x4e105010be sp=0x3777de7790 stkbase=0x3777da7000 stksize=266240 flags=0x10000 blocked.pid=-1
+RESULT P1 PASS threads=2 info_threads_found=1/1 ipinval=0
+  tid=1 rip=0x2bcf19d98a rsp=0x3777da5a18 rbp=0x3777da5a60 (state NANOSLEEP)
+  tid=2 rip=0x4e105010be rsp=0x3777de7790 rbp=0x3777de7790 (state RUNNING)
+RESULT P2 PASS getgreg_ok=2/2 rip_eq_tidstatus=2 rsp_eq_tidstatus=2 (running threads may differ)
+  tid=1 [rbp]=0x3777da5b70 [rbp+8]=0x4e10501b1b (return address in text)
+  tid=2 [rbp]=0x3777de77c0 [rbp+8]=0x4e105012b9 (return address in text)
+RESULT P3 PASS valid_saved_frames=2/2
+  map vaddr=0x2bcf111000 size=0x38000 off=0x362000 flags=0x10531 /proc/boot/ldqnx-64.so.2
+  map vaddr=0x2bcf14d000 size=0xa7000 off=0x2b5000 flags=0x10531 /proc/boot/libc.so.6
+  map vaddr=0x2bcf200000 size=0x1c000 off=0x39d000 flags=0x10531 /proc/boot/libgcc_s.so.1
+  map vaddr=0x4e10500000 size=0x3000 off=0x0 flags=0x1000531 /data/home/qnxuser/nf/nftarget
+  CHECK on host: ntox86_64-addr2line -f -e nftarget 0x1073   (expect: spin_a)
+  MAPDEBUG_BASE vaddr=0x4e10500000 path=./nftarget
+RESULT P4 PASS exec_maps=4 with_path=4 target_text_located=1 base_ok=1
+-- root's pid 1
+nfprobe: open /proc/1/as: Operation not permitted
+-- root's nftarget
+nfprobe: open /proc/21110806/as: Operation not permitted
+-- agent on root's nftarget
+ntoflame-agent: cannot hold threads (holding needs the PROCMGR_AID_XPROCESS_DEBUG ability); sampling without holds.
+ntoflame-agent: not allowed to open /proc/21110806/as. Run as the target's user, or grant the PROCMGR_AID_XPROCESS_MEM_READ ability.
+agent exit status: 3
+-- agent on own process
+ntoflame-agent: recorded 1990 samples of process 21180443 over 2.0 s at 499 per second (995 ticks, 0 skipped because the agent fell behind, 0.0%); 1178 threads paused for their sample, 1 pauses failed, 811 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 1.5% of one CPU; it ended because the time limit was reached; output: /data/home/qnxuser/nf/own.nfl
+agent exit status: 0

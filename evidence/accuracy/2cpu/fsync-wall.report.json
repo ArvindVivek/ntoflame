@@ -1,0 +1,430 @@
+{
+  "source": "fsync-wall.nfl",
+  "mode": "wall",
+  "pid": 23257110,
+  "hz": 499,
+  "samples": 19534,
+  "durationS": 19.9999119,
+  "truncated": false,
+  "dropped": 202,
+  "dropShare": 0.020262814725649513,
+  "samplerCpuShare": 0.030762090457008465,
+  "flagCounts": {
+    "held": 3710,
+    "reused": 15824,
+    "truncated": 0,
+    "bridged": 19533,
+    "scanned": 0,
+    "ipinval": 0
+  },
+  "threads": [
+    {
+      "tid": 1,
+      "name": "",
+      "samples": 9767
+    },
+    {
+      "tid": 2,
+      "name": "",
+      "samples": 9767
+    }
+  ],
+  "states": [
+    {
+      "state": "REPLY",
+      "samples": 9744,
+      "share": {
+        "est": 0.4988225657827378,
+        "lo": 0.49181169054498475,
+        "hi": 0.5058339040431095
+      }
+    },
+    {
+      "state": "SLEEP",
+      "samples": 9503,
+      "share": {
+        "est": 0.486485102897512,
+        "lo": 0.4794791952225443,
+        "hi": 0.49349632526688375
+      }
+    },
+    {
+      "state": "READY",
+      "samples": 188,
+      "share": {
+        "est": 0.00962424490631719,
+        "lo": 0.008348280442581756,
+        "hi": 0.01109304822496154
+      }
+    },
+    {
+      "state": "RUNNING",
+      "samples": 98,
+      "share": {
+        "est": 0.00501689362137811,
+        "lo": 0.00411874779194247,
+        "hi": 0.006109690133360394
+      }
+    },
+    {
+      "state": "MUTEX",
+      "samples": 1,
+      "share": {
+        "est": 0.000051192792054878675,
+        "lo": 0.000009036609541176186,
+        "hi": 0.0002899524046803333
+      }
+    }
+  ],
+  "topSelf": [
+    {
+      "name": "TimerTimeout",
+      "module": "libc.so.6",
+      "self": 9767,
+      "total": 9767,
+      "selfShare": {
+        "est": 0.5,
+        "lo": 0.4929888738149647,
+        "hi": 0.5070111261850353
+      },
+      "totalShare": {
+        "est": 0.5,
+        "lo": 0.4929888738149647,
+        "hi": 0.5070111261850353
+      }
+    },
+    {
+      "name": "MsgSend",
+      "module": "libc.so.6",
+      "self": 9668,
+      "total": 9668,
+      "selfShare": {
+        "est": 0.494931913586567,
+        "lo": 0.4879221440137246,
+        "hi": 0.501943676169811
+      },
+      "totalShare": {
+        "est": 0.494931913586567,
+        "lo": 0.4879221440137246,
+        "hi": 0.501943676169811
+      }
+    },
+    {
+      "name": "MsgSendv",
+      "module": "libc.so.6",
+      "self": 98,
+      "total": 98,
+      "selfShare": {
+        "est": 0.00501689362137811,
+        "lo": 0.00411874779194247,
+        "hi": 0.006109690133360394
+      },
+      "totalShare": {
+        "est": 0.00501689362137811,
+        "lo": 0.00411874779194247,
+        "hi": 0.006109690133360394
+      }
+    },
+    {
+      "name": "fsync_work",
+      "module": "nftarget",
+      "self": 1,
+      "total": 9767,
+      "selfShare": {
+        "est": 0.000051192792054878675,
+        "lo": 0.000009036609541176186,
+        "hi": 0.0002899524046803333
+      },
+      "totalShare": {
+        "est": 0.5,
+        "lo": 0.4929888738149647,
+        "hi": 0.5070111261850353
+      }
+    }
+  ],
+  "topTotal": [
+    {
+      "name": "TimerTimeout",
+      "module": "libc.so.6",
+      "self": 9767,
+      "total": 9767,
+      "selfShare": {
+        "est": 0.5,
+        "lo": 0.4929888738149647,
+        "hi": 0.5070111261850353
+      },
+      "totalShare": {
+        "est": 0.5,
+        "lo": 0.4929888738149647,
+        "hi": 0.5070111261850353
+      }
+    },
+    {
+      "name": "__thread_entry",
+      "module": "libc.so.6",
+      "self": 0,
+      "total": 9767,
+      "selfShare": {
+        "est": 0,
+        "lo": 0,
+        "hi": 0.00019662356152994913
+      },
+      "totalShare": {
+        "est": 0.5,
+        "lo": 0.4929888738149647,
+        "hi": 0.5070111261850353
+      }
+    },
+    {
+      "name": "_start",
+      "module": "nftarget",
+      "self": 0,
+      "total": 9767,
+      "selfShare": {
+        "est": 0,
+        "lo": 0,
+        "hi": 0.00019662356152994913
+      },
+      "totalShare": {
+        "est": 0.5,
+        "lo": 0.4929888738149647,
+        "hi": 0.5070111261850353
+      }
+    },
+    {
+      "name": "fsync_work",
+      "module": "nftarget",
+      "self": 1,
+      "total": 9767,
+      "selfShare": {
+        "est": 0.000051192792054878675,
+        "lo": 0.000009036609541176186,
+        "hi": 0.0002899524046803333
+      },
+      "totalShare": {
+        "est": 0.5,
+        "lo": 0.4929888738149647,
+        "hi": 0.5070111261850353
+      }
+    },
+    {
+      "name": "main",
+      "module": "nftarget",
+      "self": 0,
+      "total": 9767,
+      "selfShare": {
+        "est": 0,
+        "lo": 0,
+        "hi": 0.00019662356152994913
+      },
+      "totalShare": {
+        "est": 0.5,
+        "lo": 0.4929888738149647,
+        "hi": 0.5070111261850353
+      }
+    },
+    {
+      "name": "timer_timeout",
+      "module": "libc.so.6",
+      "self": 0,
+      "total": 9767,
+      "selfShare": {
+        "est": 0,
+        "lo": 0,
+        "hi": 0.00019662356152994913
+      },
+      "totalShare": {
+        "est": 0.5,
+        "lo": 0.4929888738149647,
+        "hi": 0.5070111261850353
+      }
+    },
+    {
+      "name": "worker_main",
+      "module": "nftarget",
+      "self": 0,
+      "total": 9767,
+      "selfShare": {
+        "est": 0,
+        "lo": 0,
+        "hi": 0.00019662356152994913
+      },
+      "totalShare": {
+        "est": 0.5,
+        "lo": 0.4929888738149647,
+        "hi": 0.5070111261850353
+      }
+    },
+    {
+      "name": "MsgSend",
+      "module": "libc.so.6",
+      "self": 9668,
+      "total": 9668,
+      "selfShare": {
+        "est": 0.494931913586567,
+        "lo": 0.4879221440137246,
+        "hi": 0.501943676169811
+      },
+      "totalShare": {
+        "est": 0.494931913586567,
+        "lo": 0.4879221440137246,
+        "hi": 0.501943676169811
+      }
+    },
+    {
+      "name": "fsync",
+      "module": "libc.so.6",
+      "self": 0,
+      "total": 9668,
+      "selfShare": {
+        "est": 0,
+        "lo": 0,
+        "hi": 0.00019662356152994913
+      },
+      "totalShare": {
+        "est": 0.494931913586567,
+        "lo": 0.4879221440137246,
+        "hi": 0.501943676169811
+      }
+    },
+    {
+      "name": "MsgSendv",
+      "module": "libc.so.6",
+      "self": 98,
+      "total": 98,
+      "selfShare": {
+        "est": 0.00501689362137811,
+        "lo": 0.00411874779194247,
+        "hi": 0.006109690133360394
+      },
+      "totalShare": {
+        "est": 0.00501689362137811,
+        "lo": 0.00411874779194247,
+        "hi": 0.006109690133360394
+      }
+    },
+    {
+      "name": "pwrite",
+      "module": "libc.so.6",
+      "self": 0,
+      "total": 98,
+      "selfShare": {
+        "est": 0,
+        "lo": 0,
+        "hi": 0.00019662356152994913
+      },
+      "totalShare": {
+        "est": 0.00501689362137811,
+        "lo": 0.00411874779194247,
+        "hi": 0.006109690133360394
+      }
+    }
+  ],
+  "waits": [
+    {
+      "label": "[REPLY: waiting on devb-eide]",
+      "caller": "MsgSend",
+      "samples": 9660,
+      "share": {
+        "est": 0.494522371250128,
+        "lo": 0.48751274275536394,
+        "hi": 0.5015341538066391
+      }
+    },
+    {
+      "label": "[SLEEP]",
+      "caller": "TimerTimeout",
+      "samples": 9503,
+      "share": {
+        "est": 0.486485102897512,
+        "lo": 0.4794791952225443,
+        "hi": 0.49349632526688375
+      }
+    },
+    {
+      "label": "[READY: preempted]",
+      "caller": "TimerTimeout",
+      "samples": 176,
+      "share": {
+        "est": 0.009009931401658646,
+        "lo": 0.007777967520037586,
+        "hi": 0.010434975715206986
+      }
+    },
+    {
+      "label": "[REPLY: waiting on devb-eide]",
+      "caller": "MsgSendv",
+      "samples": 84,
+      "share": {
+        "est": 0.004300194532609809,
+        "lo": 0.003474956432848508,
+        "hi": 0.005320365154772511
+      }
+    },
+    {
+      "label": "[READY: preempted]",
+      "caller": "MsgSendv",
+      "samples": 7,
+      "share": {
+        "est": 0.0003583495443841507,
+        "lo": 0.0001735960392497981,
+        "hi": 0.0007395856911210735
+      }
+    },
+    {
+      "label": "[READY: preempted]",
+      "caller": "MsgSend",
+      "samples": 4,
+      "share": {
+        "est": 0.0002047711682195147,
+        "lo": 0.00007963301097284144,
+        "hi": 0.0005264523613233491
+      }
+    },
+    {
+      "label": "[MUTEX: waiting for a lock]",
+      "caller": "TimerTimeout",
+      "samples": 1,
+      "share": {
+        "est": 0.000051192792054878675,
+        "lo": 0.000009036609541176186,
+        "hi": 0.0002899524046803333
+      }
+    },
+    {
+      "label": "[READY: preempted]",
+      "caller": "fsync_work",
+      "samples": 1,
+      "share": {
+        "est": 0.000051192792054878675,
+        "lo": 0.000009036609541176186,
+        "hi": 0.0002899524046803333
+      }
+    }
+  ],
+  "modules": [
+    {
+      "path": "/proc/boot/ldqnx-64.so.2",
+      "file": "/home/arvind/qnx800/target/qnx/x86_64/usr/lib/ldqnx-64.so.2",
+      "status": "ok"
+    },
+    {
+      "path": "/proc/boot/libc.so.6",
+      "file": "/home/arvind/qnx800/target/qnx/x86_64/lib/libc.so.6",
+      "status": "ok"
+    },
+    {
+      "path": "/proc/boot/libgcc_s.so.1",
+      "file": "/home/arvind/qnx800/target/qnx/x86_64/lib/libgcc_s.so.1",
+      "status": "ok"
+    },
+    {
+      "path": "/data/nf/nftarget",
+      "file": "build/qnx/nftarget",
+      "status": "ok"
+    }
+  ],
+  "warnings": [
+    "202 of 9,969 sampling ticks (2.0%) were dropped, so the numbers below rest on fewer samples than planned."
+  ]
+}

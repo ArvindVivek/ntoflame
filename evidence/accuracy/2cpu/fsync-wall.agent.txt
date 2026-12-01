@@ -1,0 +1,2 @@
+ntoflame-agent: recorded 19534 samples of process 23257110 over 20.0 s at 499 per second (9767 ticks, 202 skipped because the agent fell behind, 2.0%); 3710 threads paused for their sample, 0 pauses failed, 15824 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 3.1% of one CPU; it ended because the time limit was reached; output: /tmp/ntoflame.qNlaqn/out.nfl
+Saved the recording to evidence/raw/accuracy-2cpu/fsync-wall.nfl

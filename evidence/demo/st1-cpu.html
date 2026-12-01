@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>st1-cpu.nfl</title>
+<style>:root{--bg:#f5f1ea;--surface:#fffdf9;--ink:#26201a;--muted:#665c52;--line:#e4dbcf;--track:#efe8dd;--warm:#f2a56e;--cool:#b4c4d5;--cool-line:#c4d1de;--mark:#3b2b1d;--mark-edge:#fffdf9;--note-bg:#fcf4e1;--note-line:#e3c170;--ok-ink:#2a6339;--ok-bg:#e3f0e4;--warn-ink:#7d4a00;--warn-bg:#faecc9;--nfl-bg:#fffdf9}
+@media (prefers-color-scheme:dark){:root{--bg:#151210;--surface:#1e1a17;--ink:#efe8df;--muted:#aaa094;--line:#352e27;--track:#2c2621;--warm:#e39558;--cool:#8296ab;--cool-line:#8fa2b6;--mark:#fff4e6;--mark-edge:#171310;--note-bg:#2a2314;--note-line:#6f5720;--ok-ink:#a5dbb1;--ok-bg:#1f3325;--warn-ink:#f2cd82;--warn-bg:#3a2d12;--nfl-bg:#1e1a17}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:36px 24px 56px}
+h1,h2,p,dl,dd,ul{margin:0}
+ul{padding:0;list-style:none}
+a{color:inherit}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:28px;line-height:1.2;font-weight:650;margin-top:4px;overflow-wrap:anywhere}
+.lede{color:var(--muted);margin-top:6px;max-width:70ch}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:24px}
+.tile,.card{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.tile{padding:14px 16px}
+.tile dt{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tile dd{font-size:22px;line-height:1.3;font-weight:600;margin-top:2px}
+.tile p{font-size:13px;line-height:1.4;color:var(--muted);margin-top:4px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:var(--ok-ink);vertical-align:1px}
+.dot.warn{background:var(--warn-ink)}
+.card{margin-top:16px;padding:22px 24px}
+.split-card h2{font-size:15px}
+.split{display:flex;height:22px;margin-top:12px;border-radius:6px;overflow:hidden;background:var(--track)}
+.split span{display:block;height:100%}
+.split .run,.key.run,.bar.warm i{background:var(--warm)}
+.split .wait,.key.wait,.bar.cool i{background:repeating-linear-gradient(45deg,var(--cool) 0 4px,var(--cool-line) 4px 6px)}
+.split .wait{margin-left:2px}
+.split-key{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:10px;font-size:14px}
+.split-key strong{font-variant-numeric:tabular-nums}
+.key{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+.notes{background:var(--note-bg);border-color:var(--note-line)}
+.notes h2{display:flex;align-items:center;gap:10px}
+.notes svg{flex:none;color:var(--warn-ink)}
+.notes ul{margin-top:10px}
+.notes li{position:relative;padding-left:18px;margin-top:6px}
+.notes li::before{content:"";position:absolute;left:4px;top:.68em;width:5px;height:5px;border-radius:50%;background:var(--warn-ink)}
+nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:20px;font-size:14px}
+nav a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:1px}
+nav a:hover{color:var(--ink);border-color:var(--muted)}
+h2{font-size:19px;line-height:1.3;font-weight:650}
+.intro{color:var(--muted);margin-top:4px;max-width:78ch}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 28px;margin-top:16px;padding:14px 16px;border-radius:8px;background:var(--bg);font-size:13.5px;line-height:1.5}
+.how dt{font-weight:650}
+.how dd{color:var(--muted)}
+.quiet{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.flame{padding:8px 0 20px;overflow:hidden}
+.flame .graph{margin:0 8px}
+.flame svg{display:block;width:100%}
+.flame .nfl-title{font-size:19px;font-weight:650}
+.flame .intro{margin:6px 24px 0;font-size:13.5px}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:14px}
+thead th,thead td{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:0 12px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody th,tbody td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:middle;text-align:left;font-weight:400}
+tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
+thead th.num,td.num{text-align:right;padding-right:0}
+td.num,td.range,.pct{font-variant-numeric:tabular-nums;white-space:nowrap}
+td.range{color:var(--muted)}
+col.c-share{width:36%}
+col.c-range{width:150px}
+col.c-num{width:96px}
+.name{overflow-wrap:anywhere}
+.mono{font:13px/1.45 ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.sub{font-size:12.5px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
+.shares .name{margin-right:10px}
+.mods .name,.mods .sub{display:block}
+.mods .pill{margin-bottom:4px}
+.share{display:flex;align-items:center;gap:12px}
+.pct{flex:none;width:48px;text-align:right;font-weight:600}
+.bar{position:relative;flex:1;min-width:40px;height:10px;border-radius:5px;background:var(--track);overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+.bar b{position:absolute;top:3px;height:4px;min-width:2px;border-radius:2px;background:var(--mark);box-shadow:0 0 0 1px var(--mark-edge)}
+.pill{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap;color:var(--warn-ink);background:var(--warn-bg)}
+.pill.ok{color:var(--ok-ink);background:var(--ok-bg)}
+.more,.empty{color:var(--muted);font-size:13.5px;margin-top:12px}
+.facts{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:8px 24px;margin-top:14px}
+.facts dt{color:var(--muted)}
+footer{margin-top:28px;color:var(--muted);font-size:13px;text-align:center}
+@media (max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.how{grid-template-columns:1fr}}
+@media (max-width:640px){
+main{padding:24px 16px 40px}
+h1{font-size:23px}
+.card{padding:18px 16px}
+.flame{padding:4px 0 16px}
+.flame .graph{margin:0}
+.flame .intro{margin:6px 16px 0}
+.tile dd{font-size:19px}
+table,tbody,tr{display:block}
+colgroup{display:none}
+thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+tbody tr{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+tbody tr:last-child{border-bottom:0}
+tbody th,tbody td{display:block;padding:0;border:0}
+tbody th,td.wide{grid-column:1/-1}
+td.range::before{content:"95% range: "}
+td.count::after{content:" samples"}
+td.num{text-align:right;color:var(--muted)}
+.facts{grid-template-columns:1fr;gap:2px}
+.facts dd{margin-bottom:8px}
+}</style>
+</head>
+<body>
+<main>
+<header>
+<p class="eyebrow">ntoflame profile report</p>
+<h1>st1-cpu.nfl</h1>
+<p class="lede">Recorded from process 24285206 into st1-cpu.nfl: 4,667 samples over 20.0 s.</p>
+<dl class="tiles">
+<div class="tile"><dt>Mode</dt><dd>CPU only</dd><p>Counts only time on a CPU. Waiting is not recorded.</p></div>
+<div class="tile"><dt>Length</dt><dd>20.0 s</dd><p>Process 24285206 on the target.</p></div>
+<div class="tile"><dt>Samples</dt><dd>4,667</dd><p>A sample is one look at what a thread was doing. About 499 were planned per second.</p></div>
+<div class="tile"><dt>Run health</dt><dd><span class="dot warn"></span>1 note</dd><p>Finished cleanly, 0.4% of planned samples dropped. <a href="#recording">Details</a></p></div>
+</dl>
+<nav aria-label="Sections"><a href="#flame">Flame graph</a><a href="#total">Total time</a><a href="#self">Self time</a><a href="#waiting">Waiting</a><a href="#states">States</a><a href="#threads">Threads</a><a href="#modules">Modules</a><a href="#recording">Recording</a></nav>
+</header>
+<section class="card notes" id="notes">
+<h2><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="6.4" r="1.1" fill="currentColor"/><rect x="9.1" y="8.9" width="1.8" height="5.6" rx=".9" fill="currentColor"/></svg>Things to know about this recording</h2>
+<ul>
+<li>This run counts only time on the CPU, so time spent blocked or waiting is not shown.</li>
+</ul>
+</section>
+<section class="card flame" id="flame">
+<h2 class="quiet">Flame graph</h2>
+<div class="graph"><svg xmlns="http://www.w3.org/2000/svg" class="nfl-flame" width="1200" height="514" viewBox="0 0 1200 514" data-total="4667" data-rows="18">
+<title>st1-cpu.nfl</title>
+<desc>Flame graph of 4,667 samples. Each box is a function and its width is the share of samples it appears in. Warm colors are code running on a CPU, colored by module. Blue-gray boxes are time spent blocked.</desc>
+<style>.nfl-flame{--nfl-ink:#2a2118;--nfl-muted:#6e6357;--nfl-line:#d9cfc2;--nfl-field:#ffffff;--nfl-frame-ink:#2a1d10;--nfl-hover:#2a1d10}.nfl-flame{background:var(--nfl-bg,#fbf8f3)}.nfl-bg{fill:var(--nfl-bg,#fbf8f3)}.nfl-w00 rect{fill:#f9aa76}.nfl-w01 rect{fill:#faba8e}.nfl-w02 rect{fill:#fbc9a7}.nfl-w10 rect{fill:#f48c7c}.nfl-w11 rect{fill:#f6a093}.nfl-w12 rect{fill:#f8b5ab}.nfl-w20 rect{fill:#d4aa9b}.nfl-w21 rect{fill:#dcb9ad}.nfl-w22 rect{fill:#e3c9bf}.nfl-w30 rect{fill:#e887ab}.nfl-w31 rect{fill:#ec9cba}.nfl-w32 rect{fill:#f0b2c9}.nfl-w40 rect{fill:#f6e479}.nfl-w41 rect{fill:#f8e891}.nfl-w42 rect{fill:#f9eda9}.nfl-unres rect{fill:#d8d0c6}.nfl-base rect{fill:#e9e2d8}.nfl-wait-bg{fill:#b4c4d5}.nfl-wait-line{fill:#c4d1de}@media (prefers-color-scheme:dark){.nfl-flame{--nfl-ink:#efe8df;--nfl-muted:#a99f93;--nfl-line:#40382f;--nfl-field:#26211c;--nfl-frame-ink:#1f160c;--nfl-hover:#fff4e4}.nfl-flame{background:var(--nfl-bg,#1b1815)}.nfl-bg{fill:var(--nfl-bg,#1b1815)}.nfl-w00 rect{fill:#ec8f51}.nfl-w01 rect{fill:#ee9a63}.nfl-w02 rect{fill:#f0a675}.nfl-w10 rect{fill:#e46b58}.nfl-w11 rect{fill:#e77b6a}.nfl-w12 rect{fill:#ea8a7b}.nfl-w20 rect{fill:#b99183}.nfl-w21 rect{fill:#c19d90}.nfl-w22 rect{fill:#c8a99d}.nfl-w30 rect{fill:#d46890}.nfl-w31 rect{fill:#d9789b}.nfl-w32 rect{fill:#dd88a7}.nfl-w40 rect{fill:#e8d254}.nfl-w41 rect{fill:#ead666}.nfl-w42 rect{fill:#eddb78}.nfl-unres rect{fill:#a39a8f}.nfl-base rect{fill:#b3a99d}.nfl-wait-bg{fill:#8296ab}.nfl-wait-line{fill:#8fa2b6}}.nfl-flame{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;display:block}.nfl-flame text{fill:var(--nfl-ink);font-size:12px}.nfl-flame .nfl-title{font-size:16px;font-weight:600}.nfl-flame .nfl-sub,.nfl-flame .nfl-d2,.nfl-flame .nfl-match,.nfl-flame .nfl-lg text{fill:var(--nfl-muted)}.nfl-flame .nfl-d1.nfl-name{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;font-weight:600}.nfl-flame .nfl-d1.nfl-hint{fill:var(--nfl-muted)}.nfl-f text,.nfl-probe{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;pointer-events:none}.nfl-flame .nfl-f text{fill:var(--nfl-frame-ink);font-size:12px}.nfl-wait rect{fill:url(#nfl-hatch)}.nfl-probe{visibility:hidden;font-size:12px}.nfl-flame:not(.nfl-on) .nfl-live{display:none}.nfl-on .nfl-f{cursor:pointer}.nfl-on .nfl-f:hover rect{stroke:var(--nfl-hover);stroke-width:1}.nfl-anc{opacity:.5}.nfl-searching .nfl-f{opacity:.28}.nfl-searching .nfl-f.nfl-hit{opacity:1}.nfl-hit rect{stroke:var(--nfl-hover);stroke-width:1}.nfl-reset{display:none;cursor:pointer}.nfl-zoomed .nfl-reset{display:inline}.nfl-reset rect{fill:var(--nfl-field);stroke:var(--nfl-line)}.nfl-reset:hover rect,.nfl-reset:focus rect{stroke:var(--nfl-muted)}.nfl-reset:focus{outline:none}.nfl-reset text{text-anchor:middle;pointer-events:none}.nfl-flame .nfl-q{box-sizing:border-box;display:block;width:100%;height:100%;margin:0;padding:0 10px;font:13px ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--nfl-ink);background:var(--nfl-field);border:1px solid var(--nfl-line);border-radius:7px;outline:none;-webkit-appearance:none;appearance:none}.nfl-flame .nfl-q:focus{border-color:var(--nfl-muted)}.nfl-flame .nfl-q::placeholder{color:var(--nfl-muted);opacity:1}</style>
+<defs><pattern id="nfl-hatch" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)"><rect class="nfl-wait-bg" width="6" height="6"/><rect class="nfl-wait-line" width="2" height="6"/></pattern></defs>
+<rect class="nfl-bg" width="100%" height="100%"/>
+<text class="nfl-title" x="16" y="30">st1-cpu.nfl</text>
+<text class="nfl-sub" x="16" y="50">4,667 samples · CPU time only · 499 Hz · pid 24285206</text>
+<text class="nfl-d1 nfl-hint" x="16" y="78">Each box is a function. Wider means more samples. Callers sit below, the functions they call above.</text>
+<text class="nfl-d2 nfl-live" x="16" y="95"></text>
+<g class="nfl-live"><text class="nfl-match" x="952" y="31" text-anchor="end"></text><foreignObject class="nfl-fo" x="964" y="12" width="220" height="28"><input xmlns="http://www.w3.org/1999/xhtml" class="nfl-q" type="search" placeholder="Search names ( / )" aria-label="Search function and module names" autocomplete="off" spellcheck="false"/></foreignObject><g class="nfl-reset" role="button" tabindex="0" aria-label="Reset zoom" transform="translate(1088 70)"><rect width="96" height="26" rx="7"/><text x="48" y="17">Reset zoom</text></g></g>
+<g class="nfl-frames"><text class="nfl-probe" x="0" y="0">0000000000</text>
+<g class="nfl-f nfl-base nfl-root" data-x="0" data-w="4667" data-d="0" data-n="all samples"><rect x="16" y="448" width="1167" height="19" rx="2"/><text x="21" y="462">all samples</text></g>
+<g class="nfl-f nfl-w42" data-x="0" data-w="1" data-d="1" data-n="MsgSendv" data-m="libc.so.6"><rect x="16" y="428" width="0.13" height="19" rx="2"/><text x="21" y="442"></text></g>
+<g class="nfl-f nfl-w30" data-x="1" data-w="4661" data-d="1" data-n="_start" data-m="speedtest1"><rect x="16.25" y="428" width="1165.5" height="19" rx="2"/><text x="21.25" y="442">_start</text></g>
+<g class="nfl-f nfl-w30" data-x="1" data-w="4661" data-d="2" data-n="main" data-m="speedtest1"><rect x="16.25" y="408" width="1165.5" height="19" rx="2"/><text x="21.25" y="422">main</text></g>
+<g class="nfl-f nfl-w30" data-x="1" data-w="4661" data-d="3" data-n="testset_main" data-m="speedtest1"><rect x="16.25" y="388" width="1165.5" height="19" rx="2"/><text x="21.25" y="402">testset_main</text></g>
+<g class="nfl-f nfl-w32" data-x="1" data-w="2" data-d="4" data-n="bindText" data-m="speedtest1"><rect x="16.25" y="368" width="0.25" height="19" rx="2"/><text x="21.25" y="382"></text></g>
+<g class="nfl-f nfl-w32" data-x="1" data-w="2" data-d="5" data-n="sqlite3VdbeMemSetText" data-m="speedtest1"><rect x="16.25" y="348" width="0.25" height="19" rx="2"/><text x="21.25" y="362"></text></g>
+<g class="nfl-f nfl-w40" data-x="1" data-w="1" data-d="6" data-n="strlen" data-m="libc.so.6"><rect x="16.25" y="328" width="0.13" height="19" rx="2"/><text x="21.25" y="342"></text></g>
+<g class="nfl-f nfl-w32" data-x="3" data-w="214" data-d="4" data-n="speedtest1_exec" data-m="speedtest1"><rect x="16.75" y="368" width="52.56" height="19" rx="2"/><text x="21.75" y="382">spee…</text></g>
+<g class="nfl-f nfl-w30" data-x="3" data-w="214" data-d="5" data-n="sqlite3_exec" data-m="speedtest1"><rect x="16.75" y="348" width="52.56" height="19" rx="2"/><text x="21.75" y="362">sqli…</text></g>
+<g class="nfl-f nfl-w32" data-x="3" data-w="214" data-d="6" data-n="sqlite3_step" data-m="speedtest1"><rect x="16.75" y="328" width="52.56" height="19" rx="2"/><text x="21.75" y="342">sqli…</text></g>
+<g class="nfl-f nfl-w30" data-x="3" data-w="214" data-d="7" data-n="sqlite3VdbeExec" data-m="speedtest1"><rect x="16.75" y="308" width="52.56" height="19" rx="2"/><text x="21.75" y="322">sqli…</text></g>
+<g class="nfl-f nfl-w30" data-x="3" data-w="1" data-d="8" data-n="btreeCreateTable" data-m="speedtest1"><rect x="16.75" y="288" width="0.13" height="19" rx="2"/><text x="21.75" y="302"></text></g>
+<g class="nfl-f nfl-w30" data-x="3" data-w="1" data-d="9" data-n="allocateBtreePage" data-m="speedtest1"><rect x="16.75" y="268" width="0.13" height="19" rx="2"/><text x="21.75" y="282"></text></g>
+<g class="nfl-f nfl-w30" data-x="3" data-w="1" data-d="10" data-n="pager_write" data-m="speedtest1"><rect x="16.75" y="248" width="0.13" height="19" rx="2"/><text x="21.75" y="262"></text></g>
+<g class="nfl-f nfl-w32" data-x="3" data-w="1" data-d="11" data-n="databaseIsUnmoved" data-m="speedtest1"><rect x="16.75" y="228" width="0.13" height="19" rx="2"/><text x="21.75" y="242"></text></g>
+<g class="nfl-f nfl-w31" data-x="3" data-w="1" data-d="12" data-n="unixFileControl" data-m="speedtest1"><rect x="16.75" y="208" width="0.13" height="19" rx="2"/><text x="21.75" y="222"></text></g>
+<g class="nfl-f nfl-w40" data-x="3" data-w="1" data-d="13" data-n="_stat" data-m="libc.so.6"><rect x="16.75" y="188" width="0.13" height="19" rx="2"/><text x="21.75" y="202"></text></g>
+<g class="nfl-f nfl-w40" data-x="3" data-w="1" data-d="14" data-n="_connect_ctrl" data-m="libc.so.6"><rect x="16.75" y="168" width="0.13" height="19" rx="2"/><text x="21.75" y="182"></text></g>
+<g class="nfl-f nfl-w41" data-x="3" data-w="1" data-d="15" data-n="MsgSendvnc" data-m="libc.so.6"><rect x="16.75" y="148" width="0.13" height="19" rx="2"/><text x="21.75" y="162"></text></g>
+<g class="nfl-f nfl-w31" data-x="4" data-w="1" data-d="8" data-n="getCellInfo" data-m="speedtest1"><rect x="17" y="288" width="0.13" height="19" rx="2"/><text x="22" y="302"></text></g>
+<g class="nfl-f nfl-unres" data-x="5" data-w="1" data-d="8" data-n="speedtest1+0x7f00" data-m="speedtest1"><rect x="17.25" y="288" width="0.13" height="19" rx="2"/><text x="22.25" y="302"></text></g>
+<g class="nfl-f nfl-w32" data-x="6" data-w="23" data-d="8" data-n="sqlite3BtreeDelete" data-m="speedtest1"><rect x="17.5" y="288" width="4.76" height="19" rx="2"/><text x="22.5" y="302"></text></g>
+<g class="nfl-f nfl-w30" data-x="6" data-w="18" data-d="9" data-n="balance" data-m="speedtest1"><rect x="17.5" y="268" width="3.5" height="19" rx="2"/><text x="22.5" y="282"></text></g>
+<g class="nfl-f nfl-w30" data-x="6" data-w="18" data-d="10" data-n="balance_nonroot" data-m="speedtest1"><rect x="17.5" y="248" width="3.5" height="19" rx="2"/><text x="22.5" y="262"></text></g>
+<g class="nfl-f nfl-w30" data-x="6" data-w="14" data-d="11" data-n="freePage2" data-m="speedtest1"><rect x="17.5" y="228" width="2.5" height="19" rx="2"/><text x="22.5" y="242"></text></g>
+<g class="nfl-f nfl-w30" data-x="6" data-w="14" data-d="12" data-n="pager_write" data-m="speedtest1"><rect x="17.5" y="208" width="2.5" height="19" rx="2"/><text x="22.5" y="222"></text></g>
+<g class="nfl-f nfl-w30" data-x="6" data-w="14" data-d="13" data-n="pagerAddPageToRollbackJournal" data-m="speedtest1"><rect x="17.5" y="188" width="2.5" height="19" rx="2"/><text x="22.5" y="202"></text></g>
+<g class="nfl-f nfl-w30" data-x="6" data-w="14" data-d="14" data-n="unixWrite" data-m="speedtest1"><rect x="17.5" y="168" width="2.5" height="19" rx="2"/><text x="22.5" y="182"></text></g>
+<g class="nfl-f nfl-w31" data-x="6" data-w="14" data-d="15" data-n="seekAndWriteFd" data-m="speedtest1"><rect x="17.5" y="148" width="2.5" height="19" rx="2"/><text x="22.5" y="162"></text></g>
+<g class="nfl-f nfl-w40" data-x="6" data-w="10" data-d="16" data-n="lseek" data-m="libc.so.6"><rect x="17.5" y="128" width="1.5" height="19" rx="2"/><text x="22.5" y="142"></text></g>
+<g class="nfl-f nfl-w42" data-x="6" data-w="10" data-d="17" data-n="MsgSend" data-m="libc.so.6"><rect x="17.5" y="108" width="1.5" height="19" rx="2"/><text x="22.5" y="122"></text></g>
+<g class="nfl-f nfl-w42" data-x="16" data-w="4" data-d="16" data-n="write" data-m="libc.so.6"><rect x="20" y="128" width="0.5" height="19" rx="2"/><text x="25" y="142"></text></g>
+<g class="nfl-f nfl-w42" data-x="16" data-w="4" data-d="17" data-n="MsgSendv" data-m="libc.so.6"><rect x="20" y="108" width="0.5" height="19" rx="2"/><text x="25" y="122"></text></g>
+<g class="nfl-f nfl-w30" data-x="20" data-w="1" data-d="11" data-n="pageFreeArray" data-m="speedtest1"><rect x="21.01" y="228" width="0.13" height="19" rx="2"/><text x="26.01" y="242"></text></g>
+<g class="nfl-f nfl-w31" data-x="20" data-w="1" data-d="12" data-n="freeSpace" data-m="speedtest1"><rect x="21.01" y="208" width="0.13" height="19" rx="2"/><text x="26.01" y="222"></text></g>
+<g class="nfl-f nfl-w30" data-x="21" data-w="2" data-d="11" data-n="pageInsertArray" data-m="speedtest1"><rect x="21.26" y="228" width="0.25" height="19" rx="2"/><text x="26.26" y="242"></text></g>
+<g class="nfl-f nfl-w41" data-x="21" data-w="1" data-d="12" data-n="memcpy" data-m="libc.so.6"><rect x="21.26" y="208" width="0.13" height="19" rx="2"/><text x="26.26" y="222"></text></g>
+<g class="nfl-f nfl-w32" data-x="22" data-w="1" data-d="12" data-n="pageFindSlot" data-m="speedtest1"><rect x="21.51" y="208" width="0.13" height="19" rx="2"/><text x="26.51" y="222"></text></g>
+<g class="nfl-f nfl-w31" data-x="24" data-w="3" data-d="9" data-n="dropCell.part.0" data-m="speedtest1"><rect x="22.01" y="268" width="0.38" height="19" rx="2"/><text x="27.01" y="282"></text></g>
+<g class="nfl-f nfl-w41" data-x="24" data-w="3" data-d="10" data-n="memmove" data-m="libc.so.6"><rect x="22.01" y="248" width="0.38" height="19" rx="2"/><text x="27.01" y="262"></text></g>
+<g class="nfl-f nfl-w30" data-x="27" data-w="2" data-d="9" data-n="pager_write" data-m="speedtest1"><rect x="22.76" y="268" width="0.25" height="19" rx="2"/><text x="27.76" y="282"></text></g>
+<g class="nfl-f nfl-w30" data-x="27" data-w="2" data-d="10" data-n="pagerAddPageToRollbackJournal" data-m="speedtest1"><rect x="22.76" y="248" width="0.25" height="19" rx="2"/><text x="27.76" y="262"></text></g>
+<g class="nfl-f nfl-w30" data-x="27" data-w="2" data-d="11" data-n="unixWrite" data-m="speedtest1"><rect x="22.76" y="228" width="0.25" height="19" rx="2"/><text x="27.76" y="242"></text></g>
+<g class="nfl-f nfl-w31" data-x="27" data-w="2" data-d="12" data-n="seekAndWriteFd" data-m="speedtest1"><rect x="22.76" y="208" width="0.25" height="19" rx="2"/><text x="27.76" y="222"></text></g>
+<g class="nfl-f nfl-w40" data-x="27" data-w="2" data-d="13" data-n="lseek" data-m="libc.so.6"><rect x="22.76" y="188" width="0.25" height="19" rx="2"/><text x="27.76" y="202"></text></g>
+<g class="nfl-f nfl-w42" data-x="27" data-w="2" data-d="14" data-n="MsgSend" data-m="libc.so.6"><rect x="22.76" y="168" width="0.25" height="19" rx="2"/><text x="27.76" y="182"></text></g>
+<g class="nfl-f nfl-w32" data-x="29" data-w="17" data-d="8" data-n="sqlite3BtreeIndexMoveto" data-m="speedtest1"><rect x="23.26" y="288" width="3.25" height="19" rx="2"/><text x="28.26" y="302"></text></g>
+<g class="nfl-f nfl-w31" data-x="29" data-w="1" data-d="9" data-n="getAndInitPage" data-m="speedtest1"><rect x="23.26" y="268" width="0.13" height="19" rx="2"/><text x="28.26" y="282"></text></g>
+<g class="nfl-f nfl-w30" data-x="29" data-w="1" data-d="10" data-n="getPageNormal" data-m="speedtest1"><rect x="23.26" y="248" width="0.13" height="19" rx="2"/><text x="28.26" y="262"></text></g>
+<g class="nfl-f nfl-w32" data-x="30" data-w="1" data-d="9" data-n="moveToRoot" data-m="speedtest1"><rect x="23.51" y="268" width="0.13" height="19" rx="2"/><text x="28.51" y="282"></text></g>
+<g class="nfl-f nfl-w30" data-x="30" data-w="1" data-d="10" data-n="pcacheManageDirtyList" data-m="speedtest1"><rect x="23.51" y="248" width="0.13" height="19" rx="2"/><text x="28.51" y="262"></text></g>
+<g class="nfl-f nfl-w31" data-x="31" data-w="1" data-d="9" data-n="sqlite3VdbeRecordCompareWithSkip" data-m="speedtest1"><rect x="23.76" y="268" width="0.13" height="19" rx="2"/><text x="28.76" y="282"></text></g>
+<g class="nfl-f nfl-w41" data-x="31" data-w="1" data-d="10" data-n="memcmp" data-m="libc.so.6"><rect x="23.76" y="248" width="0.13" height="19" rx="2"/><text x="28.76" y="262"></text></g>
+<g class="nfl-f nfl-w32" data-x="32" data-w="4" data-d="9" data-n="vdbeRecordCompareInt" data-m="speedtest1"><rect x="24.01" y="268" width="0.5" height="19" rx="2"/><text x="29.01" y="282"></text></g>
+<g class="nfl-f nfl-w30" data-x="36" data-w="1" data-d="9" data-n="vdbeRecordCompareString" data-m="speedtest1"><rect x="25.01" y="268" width="0.13" height="19" rx="2"/><text x="30.01" y="282"></text></g>
+<g class="nfl-f nfl-w41" data-x="36" data-w="1" data-d="10" data-n="memcmp" data-m="libc.so.6"><rect x="25.01" y="248" width="0.13" height="19" rx="2"/><text x="30.01" y="262"></text></g>
+<g class="nfl-f nfl-w31" data-x="46" data-w="113" data-d="8" data-n="sqlite3BtreeInsert" data-m="speedtest1"><rect x="27.51" y="288" width="27.28" height="19" rx="2"/><text x="32.51" y="302"></text></g>
+<g class="nfl-f nfl-w30" data-x="46" data-w="53" data-d="9" data-n="balance" data-m="speedtest1"><rect x="27.51" y="268" width="12.26" height="19" rx="2"/><text x="32.51" y="282"></text></g>
+<g class="nfl-f nfl-w30" data-x="46" data-w="5" data-d="10" data-n="allocateBtreePage" data-m="speedtest1"><rect x="27.51" y="248" width="0.63" height="19" rx="2"/><text x="32.51" y="262"></text></g>
+<g class="nfl-f nfl-w31" data-x="46" data-w="2" data-d="11" data-n="btreeGetUnusedPage" data-m="speedtest1"><rect x="27.51" y="228" width="0.25" height="19" rx="2"/><text x="32.51" y="242"></text></g>
+<g class="nfl-f nfl-w30" data-x="46" data-w="2" data-d="12" data-n="getPageNormal" data-m="speedtest1"><rect x="27.51" y="208" width="0.25" height="19" rx="2"/><text x="32.51" y="222"></text></g>
+<g class="nfl-f nfl-w30" data-x="46" data-w="1" data-d="13" data-n="pcache1Fetch" data-m="speedtest1"><rect x="27.51" y="188" width="0.13" height="19" rx="2"/><text x="32.51" y="202"></text></g>
+<g class="nfl-f nfl-w32" data-x="47" data-w="1" data-d="13" data-n="pcache1FetchStage2" data-m="speedtest1"><rect x="27.76" y="188" width="0.13" height="19" rx="2"/><text x="32.76" y="202"></text></g>
+<g class="nfl-f nfl-w30" data-x="48" data-w="3" data-d="11" data-n="pager_write" data-m="speedtest1"><rect x="28.01" y="228" width="0.38" height="19" rx="2"/><text x="33.01" y="242"></text></g>
+<g class="nfl-f nfl-w30" data-x="48" data-w="3" data-d="12" data-n="pagerAddPageToRollbackJournal" data-m="speedtest1"><rect x="28.01" y="208" width="0.38" height="19" rx="2"/><text x="33.01" y="222"></text></g>
+<g class="nfl-f nfl-w30" data-x="48" data-w="3" data-d="13" data-n="unixWrite" data-m="speedtest1"><rect x="28.01" y="188" width="0.38" height="19" rx="2"/><text x="33.01" y="202"></text></g>
+<g class="nfl-f nfl-w31" data-x="48" data-w="3" data-d="14" data-n="seekAndWriteFd" data-m="speedtest1"><rect x="28.01" y="168" width="0.38" height="19" rx="2"/><text x="33.01" y="182"></text></g>
+<g class="nfl-f nfl-w40" data-x="48" data-w="2" data-d="15" data-n="lseek" data-m="libc.so.6"><rect x="28.01" y="148" width="0.25" height="19" rx="2"/><text x="33.01" y="162"></text></g>
+<g class="nfl-f nfl-w42" data-x="48" data-w="2" data-d="16" data-n="MsgSend" data-m="libc.so.6"><rect x="28.01" y="128" width="0.25" height="19" rx="2"/><text x="33.01" y="142"></text></g>
+<g class="nfl-f nfl-w42" data-x="50" data-w="1" data-d="15" data-n="write" data-m="libc.so.6"><rect x="28.51" y="148" width="0.13" height="19" rx="2"/><text x="33.51" y="162"></text></g>
+<g class="nfl-f nfl-w42" data-x="50" data-w="1" data-d="16" data-n="MsgSendv" data-m="libc.so.6"><rect x="28.51" y="128" width="0.13" height="19" rx="2"/><text x="33.51" y="142"></text></g>
+<g class="nfl-f nfl-w30" data-x="51" data-w="42" data-d="10" data-n="balance_nonroot" data-m="speedtest1"><rect x="28.76" y="248" width="9.51" height="19" rx="2"/><text x="33.76" y="262"></text></g>
+<g class="nfl-f nfl-w30" data-x="51" data-w="4" data-d="11" data-n="allocateBtreePage" data-m="speedtest1"><rect x="28.76" y="228" width="0.5" height="19" rx="2"/><text x="33.76" y="242"></text></g>
+<g class="nfl-f nfl-w30" data-x="51" data-w="2" data-d="12" data-n="pager_write" data-m="speedtest1"><rect x="28.76" y="208" width="0.25" height="19" rx="2"/><text x="33.76" y="222"></text></g>
+<g class="nfl-f nfl-w30" data-x="51" data-w="2" data-d="13" data-n="pagerAddPageToRollbackJournal" data-m="speedtest1"><rect x="28.76" y="188" width="0.25" height="19" rx="2"/><text x="33.76" y="202"></text></g>
+<g class="nfl-f nfl-w30" data-x="51" data-w="2" data-d="14" data-n="unixWrite" data-m="speedtest1"><rect x="28.76" y="168" width="0.25" height="19" rx="2"/><text x="33.76" y="182"></text></g>
+<g class="nfl-f nfl-w31" data-x="51" data-w="2" data-d="15" data-n="seekAndWriteFd" data-m="speedtest1"><rect x="28.76" y="148" width="0.25" height="19" rx="2"/><text x="33.76" y="162"></text></g>
+<g class="nfl-f nfl-w42" data-x="51" data-w="2" data-d="16" data-n="write" data-m="libc.so.6"><rect x="28.76" y="128" width="0.25" height="19" rx="2"/><text x="33.76" y="142"></text></g>
+<g class="nfl-f nfl-w42" data-x="51" data-w="2" data-d="17" data-n="MsgSendv" data-m="libc.so.6"><rect x="28.76" y="108" width="0.25" height="19" rx="2"/><text x="33.76" y="122"></text></g>
+<g class="nfl-f nfl-w32" data-x="55" data-w="1" data-d="11" data-n="computeCellSize" data-m="speedtest1"><rect x="29.76" y="228" width="0.13" height="19" rx="2"/><text x="34.76" y="242"></text></g>
+<g class="nfl-f nfl-w31" data-x="56" data-w="1" data-d="11" data-n="insertCell" data-m="speedtest1"><rect x="30.01" y="228" width="0.13" height="19" rx="2"/><text x="35.01" y="242"></text></g>
+<g class="nfl-f nfl-w41" data-x="56" data-w="1" data-d="12" data-n="memmove" data-m="libc.so.6"><rect x="30.01" y="208" width="0.13" height="19" rx="2"/><text x="35.01" y="222"></text></g>
+<g class="nfl-f nfl-w41" data-x="57" data-w="1" data-d="11" data-n="memmove" data-m="libc.so.6"><rect x="30.27" y="228" width="0.13" height="19" rx="2"/><text x="35.27" y="242"></text></g>
+<g class="nfl-f nfl-w30" data-x="58" data-w="4" data-d="11" data-n="pageFreeArray" data-m="speedtest1"><rect x="30.52" y="228" width="0.5" height="19" rx="2"/><text x="35.52" y="242"></text></g>
+<g class="nfl-f nfl-w31" data-x="58" data-w="1" data-d="12" data-n="freeSpace" data-m="speedtest1"><rect x="30.52" y="208" width="0.13" height="19" rx="2"/><text x="35.52" y="222"></text></g>
+<g class="nfl-f nfl-w30" data-x="62" data-w="3" data-d="11" data-n="pageInsertArray" data-m="speedtest1"><rect x="31.52" y="228" width="0.38" height="19" rx="2"/><text x="36.52" y="242"></text></g>
+<g class="nfl-f nfl-w41" data-x="62" data-w="3" data-d="12" data-n="memcpy" data-m="libc.so.6"><rect x="31.52" y="208" width="0.38" height="19" rx="2"/><text x="36.52" y="222"></text></g>
+<g class="nfl-f nfl-w30" data-x="65" data-w="21" data-d="11" data-n="pager_write" data-m="speedtest1"><rect x="32.27" y="228" width="4.26" height="19" rx="2"/><text x="37.27" y="242"></text></g>
+<g class="nfl-f nfl-w30" data-x="65" data-w="21" data-d="12" data-n="pagerAddPageToRollbackJournal" data-m="speedtest1"><rect x="32.27" y="208" width="4.26" height="19" rx="2"/><text x="37.27" y="222"></text></g>
+<g class="nfl-f nfl-w30" data-x="65" data-w="21" data-d="13" data-n="unixWrite" data-m="speedtest1"><rect x="32.27" y="188" width="4.26" height="19" rx="2"/><text x="37.27" y="202"></text></g>
+<g class="nfl-f nfl-w31" data-x="65" data-w="21" data-d="14" data-n="seekAndWriteFd" data-m="speedtest1"><rect x="32.27" y="168" width="4.26" height="19" rx="2"/><text x="37.27" y="182"></text></g>
+<g class="nfl-f nfl-w40" data-x="65" data-w="11" data-d="15" data-n="lseek" data-m="libc.so.6"><rect x="32.27" y="148" width="1.75" height="19" rx="2"/><text x="37.27" y="162"></text></g>
+<g class="nfl-f nfl-w42" data-x="65" data-w="11" data-d="16" data-n="MsgSend" data-m="libc.so.6"><rect x="32.27" y="128" width="1.75" height="19" rx="2"/><text x="37.27" y="142"></text></g>
+<g class="nfl-f nfl-w42" data-x="76" data-w="10" data-d="15" data-n="write" data-m="libc.so.6"><rect x="35.02" y="148" width="1.5" height="19" rx="2"/><text x="40.02" y="162"></text></g>
+<g class="nfl-f nfl-w42" data-x="76" data-w="10" data-d="16" data-n="MsgSendv" data-m="libc.so.6"><rect x="35.02" y="128" width="1.5" height="19" rx="2"/><text x="40.02" y="142"></text></g>
+<g class="nfl-f nfl-w30" data-x="86" data-w="1" data-d="11" data-n="pcacheManageDirtyList" data-m="speedtest1"><rect x="37.52" y="228" width="0.13" height="19" rx="2"/><text x="42.52" y="242"></text></g>
+<g class="nfl-f nfl-w30" data-x="87" data-w="1" data-d="11" data-n="rebuildPage" data-m="speedtest1"><rect x="37.77" y="228" width="0.13" height="19" rx="2"/><text x="42.77" y="242"></text></g>
+<g class="nfl-f nfl-w41" data-x="87" data-w="1" data-d="12" data-n="memcpy" data-m="libc.so.6"><rect x="37.77" y="208" width="0.13" height="19" rx="2"/><text x="42.77" y="222"></text></g>
+<g class="nfl-f nfl-w32" data-x="88" data-w="1" data-d="11" data-n="sqlite3Malloc" data-m="speedtest1"><rect x="38.02" y="228" width="0.13" height="19" rx="2"/><text x="43.02" y="242"></text></g>
+<g class="nfl-f nfl-w32" data-x="88" data-w="1" data-d="12" data-n="sqlite3MemMalloc" data-m="speedtest1"><rect x="38.02" y="208" width="0.13" height="19" rx="2"/><text x="43.02" y="222"></text></g>
+<g class="nfl-f nfl-w42" data-x="88" data-w="1" data-d="13" data-n="malloc" data-m="libc.so.6"><rect x="38.02" y="188" width="0.13" height="19" rx="2"/><text x="43.02" y="202"></text></g>
+<g class="nfl-f nfl-w42" data-x="88" data-w="1" data-d="14" data-n="pthread_mutex_unlock" data-m="libc.so.6"><rect x="38.02" y="168" width="0.13" height="19" rx="2"/><text x="43.02" y="182"></text></g>
+<g class="nfl-f nfl-w40" data-x="93" data-w="1" data-d="10" data-n="free" data-m="libc.so.6"><rect x="39.27" y="248" width="0.13" height="19" rx="2"/><text x="44.27" y="262"></text></g>
+<g class="nfl-f nfl-w41" data-x="93" data-w="1" data-d="11" data-n="pthread_mutex_lock" data-m="libc.so.6"><rect x="39.27" y="228" width="0.13" height="19" rx="2"/><text x="44.27" y="242"></text></g>
+<g class="nfl-f nfl-w31" data-x="94" data-w="3" data-d="10" data-n="pcache1Alloc" data-m="speedtest1"><rect x="39.53" y="248" width="0.38" height="19" rx="2"/><text x="44.53" y="262"></text></g>
+<g class="nfl-f nfl-w32" data-x="94" data-w="2" data-d="11" data-n="sqlite3Malloc" data-m="speedtest1"><rect x="39.53" y="228" width="0.25" height="19" rx="2"/><text x="44.53" y="242"></text></g>
+<g class="nfl-f nfl-w32" data-x="94" data-w="2" data-d="12" data-n="sqlite3MemMalloc" data-m="speedtest1"><rect x="39.53" y="208" width="0.25" height="19" rx="2"/><text x="44.53" y="222"></text></g>
+<g class="nfl-f nfl-w42" data-x="94" data-w="2" data-d="13" data-n="malloc" data-m="libc.so.6"><rect x="39.53" y="188" width="0.25" height="19" rx="2"/><text x="44.53" y="202"></text></g>
+<g class="nfl-f nfl-w41" data-x="94" data-w="1" data-d="14" data-n="mspace_malloc" data-m="libc.so.6"><rect x="39.53" y="168" width="0.13" height="19" rx="2"/><text x="44.53" y="182"></text></g>
+<g class="nfl-f nfl-w42" data-x="95" data-w="1" data-d="14" data-n="pthread_mutex_unlock" data-m="libc.so.6"><rect x="39.78" y="168" width="0.13" height="19" rx="2"/><text x="44.78" y="182"></text></g>
+<g class="nfl-f nfl-w30" data-x="97" data-w="1" data-d="10" data-n="rebuildPage" data-m="speedtest1"><rect x="40.28" y="248" width="0.13" height="19" rx="2"/><text x="45.28" y="262"></text></g>
+<g class="nfl-f nfl-w31" data-x="99" data-w="5" data-d="9" data-n="defragmentPage" data-m="speedtest1"><rect x="40.78" y="268" width="0.63" height="19" rx="2"/><text x="45.78" y="282"></text></g>
+<g class="nfl-f nfl-w32" data-x="99" data-w="2" data-d="10" data-n="cellSizePtrIdxLeaf" data-m="speedtest1"><rect x="40.78" y="248" width="0.25" height="19" rx="2"/><text x="45.78" y="262"></text></g>
+<g class="nfl-f nfl-w41" data-x="101" data-w="2" data-d="10" data-n="memmove" data-m="libc.so.6"><rect x="41.28" y="248" width="0.25" height="19" rx="2"/><text x="46.28" y="262"></text></g>
+<g class="nfl-f nfl-w41" data-x="104" data-w="3" data-d="9" data-n="memcpy" data-m="libc.so.6"><rect x="42.03" y="268" width="0.38" height="19" rx="2"/><text x="47.03" y="282"></text></g>
+<g class="nfl-f nfl-w41" data-x="107" data-w="6" data-d="9" data-n="memmove" data-m="libc.so.6"><rect x="42.78" y="268" width="0.75" height="19" rx="2"/><text x="47.78" y="282"></text></g>
+<g class="nfl-f nfl-w41" data-x="113" data-w="2" data-d="9" data-n="memset" data-m="libc.so.6"><rect x="44.28" y="268" width="0.25" height="19" rx="2"/><text x="49.28" y="282"></text></g>
+<g class="nfl-f nfl-w32" data-x="115" data-w="2" data-d="9" data-n="pageFindSlot" data-m="speedtest1"><rect x="44.78" y="268" width="0.25" height="19" rx="2"/><text x="49.78" y="282"></text></g>
+<g class="nfl-f nfl-w30" data-x="117" data-w="8" data-d="9" data-n="pager_write" data-m="speedtest1"><rect x="45.28" y="268" width="1" height="19" rx="2"/><text x="50.28" y="282"></text></g>
+<g class="nfl-f nfl-w30" data-x="117" data-w="8" data-d="10" data-n="pagerAddPageToRollbackJournal" data-m="speedtest1"><rect x="45.28" y="248" width="1" height="19" rx="2"/><text x="50.28" y="262"></text></g>
+<g class="nfl-f nfl-w30" data-x="117" data-w="8" data-d="11" data-n="unixWrite" data-m="speedtest1"><rect x="45.28" y="228" width="1" height="19" rx="2"/><text x="50.28" y="242"></text></g>
+<g class="nfl-f nfl-w31" data-x="117" data-w="8" data-d="12" data-n="seekAndWriteFd" data-m="speedtest1"><rect x="45.28" y="208" width="1" height="19" rx="2"/><text x="50.28" y="222"></text></g>
+<g class="nfl-f nfl-w40" data-x="117" data-w="5" data-d="13" data-n="lseek" data-m="libc.so.6"><rect x="45.28" y="188" width="0.63" height="19" rx="2"/><text x="50.28" y="202"></text></g>
+<g class="nfl-f nfl-w42" data-x="117" data-w="5" data-d="14" data-n="MsgSend" data-m="libc.so.6"><rect x="45.28" y="168" width="0.63" height="19" rx="2"/><text x="50.28" y="182"></text></g>
+<g class="nfl-f nfl-w42" data-x="122" data-w="3" data-d="13" data-n="write" data-m="libc.so.6"><rect x="46.53" y="188" width="0.38" height="19" rx="2"/><text x="51.53" y="202"></text></g>
+<g class="nfl-f nfl-w42" data-x="122" data-w="3" data-d="14" data-n="MsgSendv" data-m="libc.so.6"><rect x="46.53" y="168" width="0.38" height="19" rx="2"/><text x="51.53" y="182"></text></g>
+<g class="nfl-f nfl-w32" data-x="125" data-w="28" data-d="9" data-n="sqlite3BtreeIndexMoveto" data-m="speedtest1"><rect x="47.28" y="268" width="6.01" height="19" rx="2"/><text x="52.28" y="282"></text></g>
+<g class="nfl-f nfl-w31" data-x="125" data-w="4" data-d="10" data-n="getAndInitPage" data-m="speedtest1"><rect x="47.28" y="248" width="0.5" height="19" rx="2"/><text x="52.28" y="262"></text></g>
+<g class="nfl-f nfl-w30" data-x="125" data-w="4" data-d="11" data-n="getPageNormal" data-m="speedtest1"><rect x="47.28" y="228" width="0.5" height="19" rx="2"/><text x="52.28" y="242"></text></g>
+<g class="nfl-f nfl-w30" data-x="125" data-w="3" data-d="12" data-n="pcache1Fetch" data-m="speedtest1"><rect x="47.28" y="208" width="0.38" height="19" rx="2"/><text x="52.28" y="222"></text></g>
+<g class="nfl-f nfl-w32" data-x="129" data-w="2" data-d="10" data-n="vdbeRecordCompareInt" data-m="speedtest1"><rect x="48.28" y="248" width="0.25" height="19" rx="2"/><text x="53.28" y="262"></text></g>
+<g class="nfl-f nfl-w30" data-x="131" data-w="13" data-d="10" data-n="vdbeRecordCompareString" data-m="speedtest1"><rect x="48.79" y="248" width="2.25" height="19" rx="2"/><text x="53.79" y="262"></text></g>
+<g class="nfl-f nfl-w41" data-x="131" data-w="10" data-d="11" data-n="memcmp" data-m="libc.so.6"><rect x="48.79" y="228" width="1.5" height="19" rx="2"/><text x="53.79" y="242"></text></g>
+<g class="nfl-f nfl-w32" data-x="159" data-w="1" data-d="8" data-n="sqlite3BtreeTableMoveto" data-m="speedtest1"><rect x="55.79" y="288" width="0.13" height="19" rx="2"/><text x="60.79" y="302"></text></g>
+<g class="nfl-f nfl-w32" data-x="159" data-w="1" data-d="9" data-n="moveToChild" data-m="speedtest1"><rect x="55.79" y="268" width="0.13" height="19" rx="2"/><text x="60.79" y="282"></text></g>
+<g class="nfl-f nfl-w31" data-x="159" data-w="1" data-d="10" data-n="getAndInitPage" data-m="speedtest1"><rect x="55.79" y="248" width="0.13" height="19" rx="2"/><text x="60.79" y="262"></text></g>
+<g class="nfl-f nfl-w30" data-x="159" data-w="1" data-d="11" data-n="getPageNormal" data-m="speedtest1"><rect x="55.79" y="228" width="0.13" height="19" rx="2"/><text x="60.79" y="242"></text></g>
+<g class="nfl-f nfl-w32" data-x="160" data-w="41" data-d="8" data-n="sqlite3VdbeHalt" data-m="speedtest1"><rect x="56.04" y="288" width="9.26" height="19" rx="2"/><text x="61.04" y="302"></text></g>
+<g class="nfl-f nfl-w32" data-x="160" data-w="3" data-d="9" data-n="sqlite3BtreeCommitPhaseTwo" data-m="speedtest1"><rect x="56.04" y="268" width="0.38" height="19" rx="2"/><text x="61.04" y="282"></text></g>
+<g class="nfl-f nfl-w31" data-x="160" data-w="3" data-d="10" data-n="pager_end_transaction" data-m="speedtest1"><rect x="56.04" y="248" width="0.38" height="19" rx="2"/><text x="61.04" y="262"></text></g>
+<g class="nfl-f nfl-w32" data-x="160" data-w="3" data-d="11" data-n="pcache1Truncate" data-m="speedtest1"><rect x="56.04" y="228" width="0.38" height="19" rx="2"/><text x="61.04" y="242"></text></g>
+<g class="nfl-f nfl-w31" data-x="160" data-w="3" data-d="12" data-n="pcache1TruncateUnsafe" data-m="speedtest1"><rect x="56.04" y="208" width="0.38" height="19" rx="2"/><text x="61.04" y="222"></text></g>
+<g class="nfl-f nfl-w32" data-x="163" data-w="38" data-d="9" data-n="sqlite3PagerCommitPhaseOne.part.0" data-m="speedtest1"><rect x="56.79" y="268" width="8.51" height="19" rx="2"/><text x="61.79" y="282"></text></g>
+<g class="nfl-f nfl-w30" data-x="163" data-w="37" data-d="10" data-n="pager_write_pagelist" data-m="speedtest1"><rect x="56.79" y="248" width="8.26" height="19" rx="2"/><text x="61.79" y="262"></text></g>
+<g class="nfl-f nfl-w30" data-x="163" data-w="37" data-d="11" data-n="unixWrite" data-m="speedtest1"><rect x="56.79" y="228" width="8.26" height="19" rx="2"/><text x="61.79" y="242"></text></g>
+<g class="nfl-f nfl-w31" data-x="163" data-w="37" data-d="12" data-n="seekAndWriteFd" data-m="speedtest1"><rect x="56.79" y="208" width="8.26" height="19" rx="2"/><text x="61.79" y="222"></text></g>
+<g class="nfl-f nfl-w40" data-x="163" data-w="24" data-d="13" data-n="lseek" data-m="libc.so.6"><rect x="56.79" y="188" width="5.01" height="19" rx="2"/><text x="61.79" y="202"></text></g>
+<g class="nfl-f nfl-w42" data-x="163" data-w="24" data-d="14" data-n="MsgSend" data-m="libc.so.6"><rect x="56.79" y="168" width="5.01" height="19" rx="2"/><text x="61.79" y="182"></text></g>
+<g class="nfl-f nfl-w42" data-x="187" data-w="13" data-d="13" data-n="write" data-m="libc.so.6"><rect x="62.8" y="188" width="2.25" height="19" rx="2"/><text x="67.8" y="202"></text></g>
+<g class="nfl-f nfl-w42" data-x="187" data-w="13" data-d="14" data-n="MsgSendv" data-m="libc.so.6"><rect x="62.8" y="168" width="2.25" height="19" rx="2"/><text x="67.8" y="182"></text></g>
+<g class="nfl-f nfl-w32" data-x="200" data-w="1" data-d="10" data-n="sqlite3PcacheMakeClean" data-m="speedtest1"><rect x="66.05" y="248" width="0.13" height="19" rx="2"/><text x="71.05" y="262"></text></g>
+<g class="nfl-f nfl-w30" data-x="200" data-w="1" data-d="11" data-n="pcacheManageDirtyList" data-m="speedtest1"><rect x="66.05" y="228" width="0.13" height="19" rx="2"/><text x="71.05" y="242"></text></g>
+<g class="nfl-f nfl-w30" data-x="217" data-w="9" data-d="4" data-n="speedtest1_numbername" data-m="speedtest1"><rect x="70.31" y="368" width="1.25" height="19" rx="2"/><text x="75.31" y="382"></text></g>
+<g class="nfl-f nfl-w30" data-x="217" data-w="3" data-d="5" data-n="speedtest1_numbername" data-m="speedtest1"><rect x="70.31" y="348" width="0.38" height="19" rx="2"/><text x="75.31" y="362"></text></g>
+<g class="nfl-f nfl-w31" data-x="217" data-w="3" data-d="6" data-n="sqlite3_snprintf" data-m="speedtest1"><rect x="70.31" y="328" width="0.38" height="19" rx="2"/><text x="75.31" y="342"></text></g>
+<g class="nfl-f nfl-w30" data-x="217" data-w="2" data-d="7" data-n="sqlite3_str_vappendf" data-m="speedtest1"><rect x="70.31" y="308" width="0.25" height="19" rx="2"/><text x="75.31" y="322"></text></g>
+<g class="nfl-f nfl-w31" data-x="220" data-w="6" data-d="5" data-n="sqlite3_snprintf" data-m="speedtest1"><rect x="71.06" y="348" width="0.75" height="19" rx="2"/><text x="76.06" y="362"></text></g>
+<g class="nfl-f nfl-w30" data-x="220" data-w="6" data-d="6" data-n="sqlite3_str_vappendf" data-m="speedtest1"><rect x="71.06" y="328" width="0.75" height="19" rx="2"/><text x="76.06" y="342"></text></g>
+<g class="nfl-f nfl-w32" data-x="226" data-w="4436" data-d="4" data-n="speedtest1_run.part.0" data-m="speedtest1"><rect x="72.56" y="368" width="1109.19" height="19" rx="2"/><text x="77.56" y="382">speedtest1_run.part.0</text></g>
+<g class="nfl-f nfl-w41" data-x="226" data-w="2" data-d="5" data-n="memcpy" data-m="libc.so.6"><rect x="72.56" y="348" width="0.25" height="19" rx="2"/><text x="77.56" y="362"></text></g>
+<g class="nfl-f nfl-w32" data-x="228" data-w="4432" data-d="5" data-n="sqlite3_step" data-m="speedtest1"><rect x="73.06" y="348" width="1108.19" height="19" rx="2"/><text x="78.06" y="362">sqlite3_step</text></g>
+<g class="nfl-f nfl-w30" data-x="228" data-w="4429" data-d="6" data-n="sqlite3VdbeExec" data-m="speedtest1"><rect x="73.06" y="328" width="1107.44" height="19" rx="2"/><text x="78.06" y="342">sqlite3VdbeExec</text></g>
+<g class="nfl-f nfl-w30" data-x="228" data-w="2" data-d="7" data-n="allocateCursor" data-m="speedtest1"><rect x="73.06" y="308" width="0.25" height="19" rx="2"/><text x="78.06" y="322"></text></g>
+<g class="nfl-f nfl-w32" data-x="230" data-w="3773" data-d="7" data-n="btreeBeginTrans" data-m="speedtest1"><rect x="73.56" y="308" width="943.26" height="19" rx="2"/><text x="78.56" y="322">btreeBeginTrans</text></g>
+<g class="nfl-f nfl-w31" data-x="230" data-w="3773" data-d="8" data-n="sqlite3PagerSharedLock" data-m="speedtest1"><rect x="73.56" y="288" width="943.26" height="19" rx="2"/><text x="78.56" y="302">sqlite3PagerSharedLock</text></g>
+<g class="nfl-f nfl-w30" data-x="230" data-w="113" data-d="9" data-n="pagerPagecount" data-m="speedtest1"><rect x="73.56" y="268" width="27.28" height="19" rx="2"/><text x="78.56" y="282"></text></g>
+<g class="nfl-f nfl-w32" data-x="230" data-w="113" data-d="10" data-n="unixFileSize" data-m="speedtest1"><rect x="73.56" y="248" width="27.28" height="19" rx="2"/><text x="78.56" y="262"></text></g>
+<g class="nfl-f nfl-w41" data-x="230" data-w="113" data-d="11" data-n="fstat" data-m="libc.so.6"><rect x="73.56" y="228" width="27.28" height="19" rx="2"/><text x="78.56" y="242"></text></g>
+<g class="nfl-f nfl-w41" data-x="230" data-w="113" data-d="12" data-n="MsgSendnc" data-m="libc.so.6"><rect x="73.56" y="208" width="27.28" height="19" rx="2"/><text x="78.56" y="222"></text></g>
+<g class="nfl-f nfl-w32" data-x="343" data-w="904" data-d="9" data-n="pager_wait_on_lock" data-m="speedtest1"><rect x="101.84" y="268" width="225.24" height="19" rx="2"/><text x="106.84" y="282">pager_wait_on_lock</text></g>
+<g class="nfl-f nfl-w32" data-x="343" data-w="904" data-d="10" data-n="unixLock" data-m="speedtest1"><rect x="101.84" y="248" width="225.24" height="19" rx="2"/><text x="106.84" y="262">unixLock</text></g>
+<g class="nfl-f nfl-w40" data-x="343" data-w="904" data-d="11" data-n="fcntl" data-m="libc.so.6"><rect x="101.84" y="228" width="225.24" height="19" rx="2"/><text x="106.84" y="242">fcntl</text></g>
+<g class="nfl-f nfl-w42" data-x="343" data-w="904" data-d="12" data-n="MsgSendv" data-m="libc.so.6"><rect x="101.84" y="208" width="225.24" height="19" rx="2"/><text x="106.84" y="222">MsgSendv</text></g>
+<g class="nfl-f nfl-w30" data-x="1247" data-w="2410" data-d="9" data-n="unixAccess" data-m="speedtest1"><rect x="328.08" y="268" width="602.15" height="19" rx="2"/><text x="333.08" y="282">unixAccess</text></g>
+<g class="nfl-f nfl-w40" data-x="1247" data-w="2410" data-d="10" data-n="_stat" data-m="libc.so.6"><rect x="328.08" y="248" width="602.15" height="19" rx="2"/><text x="333.08" y="262">_stat</text></g>
+<g class="nfl-f nfl-w40" data-x="1247" data-w="2410" data-d="11" data-n="_connect_ctrl" data-m="libc.so.6"><rect x="328.08" y="228" width="602.15" height="19" rx="2"/><text x="333.08" y="242">_connect_ctrl</text></g>
+<g class="nfl-f nfl-w41" data-x="1247" data-w="313" data-d="12" data-n="ConnectAttach" data-m="libc.so.6"><rect x="328.08" y="208" width="77.33" height="19" rx="2"/><text x="333.08" y="222">ConnectA…</text></g>
+<g class="nfl-f nfl-w42" data-x="1560" data-w="835" data-d="12" data-n="ConnectDetach" data-m="libc.so.6"><rect x="406.42" y="208" width="207.97" height="19" rx="2"/><text x="411.42" y="222">ConnectDetach</text></g>
+<g class="nfl-f nfl-w41" data-x="2395" data-w="1262" data-d="12" data-n="MsgSendvnc" data-m="libc.so.6"><rect x="615.39" y="208" width="314.84" height="19" rx="2"/><text x="620.39" y="222">MsgSendvnc</text></g>
+<g class="nfl-f nfl-w30" data-x="3657" data-w="346" data-d="9" data-n="unixRead" data-m="speedtest1"><rect x="931.23" y="268" width="85.59" height="19" rx="2"/><text x="936.23" y="282">unixRead</text></g>
+<g class="nfl-f nfl-w40" data-x="3657" data-w="132" data-d="10" data-n="lseek" data-m="libc.so.6"><rect x="931.23" y="248" width="32.04" height="19" rx="2"/><text x="936.23" y="262"></text></g>
+<g class="nfl-f nfl-w42" data-x="3657" data-w="132" data-d="11" data-n="MsgSend" data-m="libc.so.6"><rect x="931.23" y="228" width="32.04" height="19" rx="2"/><text x="936.23" y="242"></text></g>
+<g class="nfl-f nfl-w40" data-x="3789" data-w="214" data-d="10" data-n="read" data-m="libc.so.6"><rect x="964.26" y="248" width="52.56" height="19" rx="2"/><text x="969.26" y="262">read</text></g>
+<g class="nfl-f nfl-w42" data-x="3789" data-w="214" data-d="11" data-n="MsgSend" data-m="libc.so.6"><rect x="964.26" y="228" width="52.56" height="19" rx="2"/><text x="969.26" y="242">MsgS…</text></g>
+<g class="nfl-f nfl-w32" data-x="4003" data-w="10" data-d="7" data-n="btreeParseCellPtr" data-m="speedtest1"><rect x="1017.82" y="308" width="1.5" height="19" rx="2"/><text x="1022.82" y="322"></text></g>
+<g class="nfl-f nfl-w31" data-x="4013" data-w="11" data-d="7" data-n="getCellInfo" data-m="speedtest1"><rect x="1020.32" y="308" width="1.75" height="19" rx="2"/><text x="1025.32" y="322"></text></g>
+<g class="nfl-f nfl-w41" data-x="4024" data-w="1" data-d="7" data-n="memcpy" data-m="libc.so.6"><rect x="1023.08" y="308" width="0.13" height="19" rx="2"/><text x="1028.08" y="322"></text></g>
+<g class="nfl-f nfl-w31" data-x="4025" data-w="1" data-d="7" data-n="sqlite3BtreeBeginTrans" data-m="speedtest1"><rect x="1023.33" y="308" width="0.13" height="19" rx="2"/><text x="1028.33" y="322"></text></g>
+<g class="nfl-f nfl-w32" data-x="4026" data-w="55" data-d="7" data-n="sqlite3BtreeDelete" data-m="speedtest1"><rect x="1023.58" y="308" width="12.76" height="19" rx="2"/><text x="1028.58" y="322"></text></g>
+<g class="nfl-f nfl-w30" data-x="4026" data-w="1" data-d="8" data-n="balance" data-m="speedtest1"><rect x="1023.58" y="288" width="0.13" height="19" rx="2"/><text x="1028.58" y="302"></text></g>
+<g class="nfl-f nfl-w30" data-x="4026" data-w="1" data-d="9" data-n="balance_nonroot" data-m="speedtest1"><rect x="1023.58" y="268" width="0.13" height="19" rx="2"/><text x="1028.58" y="282"></text></g>
+<g class="nfl-f nfl-w30" data-x="4026" data-w="1" data-d="10" data-n="pager_write" data-m="speedtest1"><rect x="1023.58" y="248" width="0.13" height="19" rx="2"/><text x="1028.58" y="262"></text></g>
+<g class="nfl-f nfl-w30" data-x="4026" data-w="1" data-d="11" data-n="pagerAddPageToRollbackJournal" data-m="speedtest1"><rect x="1023.58" y="228" width="0.13" height="19" rx="2"/><text x="1028.58" y="242"></text></g>
+<g class="nfl-f nfl-w30" data-x="4026" data-w="1" data-d="12" data-n="unixWrite" data-m="speedtest1"><rect x="1023.58" y="208" width="0.13" height="19" rx="2"/><text x="1028.58" y="222"></text></g>
+<g class="nfl-f nfl-w31" data-x="4026" data-w="1" data-d="13" data-n="seekAndWriteFd" data-m="speedtest1"><rect x="1023.58" y="188" width="0.13" height="19" rx="2"/><text x="1028.58" y="202"></text></g>
+<g class="nfl-f nfl-w40" data-x="4026" data-w="1" data-d="14" data-n="lseek" data-m="libc.so.6"><rect x="1023.58" y="168" width="0.13" height="19" rx="2"/><text x="1028.58" y="182"></text></g>
+<g class="nfl-f nfl-w42" data-x="4026" data-w="1" data-d="15" data-n="MsgSend" data-m="libc.so.6"><rect x="1023.58" y="148" width="0.13" height="19" rx="2"/><text x="1028.58" y="162"></text></g>
+<g class="nfl-f nfl-w31" data-x="4027" data-w="1" data-d="8" data-n="btreeReleaseAllCursorPages.part.0" data-m="speedtest1"><rect x="1023.83" y="288" width="0.13" height="19" rx="2"/><text x="1028.83" y="302"></text></g>
+<g class="nfl-f nfl-w30" data-x="4027" data-w="1" data-d="9" data-n="pcacheManageDirtyList" data-m="speedtest1"><rect x="1023.83" y="268" width="0.13" height="19" rx="2"/><text x="1028.83" y="282"></text></g>
+<g class="nfl-f nfl-w31" data-x="4028" data-w="10" data-d="8" data-n="dropCell.part.0" data-m="speedtest1"><rect x="1024.08" y="288" width="1.5" height="19" rx="2"/><text x="1029.08" y="302"></text></g>
+<g class="nfl-f nfl-w31" data-x="4028" data-w="8" data-d="9" data-n="freeSpace" data-m="speedtest1"><rect x="1024.08" y="268" width="1" height="19" rx="2"/><text x="1029.08" y="282"></text></g>
+<g class="nfl-f nfl-w41" data-x="4036" data-w="2" data-d="9" data-n="memmove" data-m="libc.so.6"><rect x="1026.08" y="268" width="0.25" height="19" rx="2"/><text x="1031.08" y="282"></text></g>
+<g class="nfl-f nfl-w30" data-x="4038" data-w="42" data-d="8" data-n="pager_write" data-m="speedtest1"><rect x="1026.58" y="288" width="9.51" height="19" rx="2"/><text x="1031.58" y="302"></text></g>
+<g class="nfl-f nfl-w30" data-x="4038" data-w="41" data-d="9" data-n="pagerAddPageToRollbackJournal" data-m="speedtest1"><rect x="1026.58" y="268" width="9.26" height="19" rx="2"/><text x="1031.58" y="282"></text></g>
+<g class="nfl-f nfl-w30" data-x="4038" data-w="41" data-d="10" data-n="unixWrite" data-m="speedtest1"><rect x="1026.58" y="248" width="9.26" height="19" rx="2"/><text x="1031.58" y="262"></text></g>
+<g class="nfl-f nfl-w31" data-x="4038" data-w="41" data-d="11" data-n="seekAndWriteFd" data-m="speedtest1"><rect x="1026.58" y="228" width="9.26" height="19" rx="2"/><text x="1031.58" y="242"></text></g>
+<g class="nfl-f nfl-w40" data-x="4038" data-w="23" data-d="12" data-n="lseek" data-m="libc.so.6"><rect x="1026.58" y="208" width="4.76" height="19" rx="2"/><text x="1031.58" y="222"></text></g>
+<g class="nfl-f nfl-w42" data-x="4038" data-w="23" data-d="13" data-n="MsgSend" data-m="libc.so.6"><rect x="1026.58" y="188" width="4.76" height="19" rx="2"/><text x="1031.58" y="202"></text></g>
+<g class="nfl-f nfl-w42" data-x="4061" data-w="18" data-d="12" data-n="write" data-m="libc.so.6"><rect x="1032.34" y="208" width="3.5" height="19" rx="2"/><text x="1037.34" y="222"></text></g>
+<g class="nfl-f nfl-w42" data-x="4061" data-w="18" data-d="13" data-n="MsgSendv" data-m="libc.so.6"><rect x="1032.34" y="188" width="3.5" height="19" rx="2"/><text x="1037.34" y="202"></text></g>
+<g class="nfl-f nfl-w32" data-x="4081" data-w="56" data-d="7" data-n="sqlite3BtreeIndexMoveto" data-m="speedtest1"><rect x="1037.34" y="308" width="13.01" height="19" rx="2"/><text x="1042.34" y="322"></text></g>
+<g class="nfl-f nfl-w31" data-x="4081" data-w="8" data-d="8" data-n="getAndInitPage" data-m="speedtest1"><rect x="1037.34" y="288" width="1" height="19" rx="2"/><text x="1042.34" y="302"></text></g>
+<g class="nfl-f nfl-w30" data-x="4081" data-w="7" data-d="9" data-n="getPageNormal" data-m="speedtest1"><rect x="1037.34" y="268" width="0.88" height="19" rx="2"/><text x="1042.34" y="282"></text></g>
+<g class="nfl-f nfl-w30" data-x="4081" data-w="5" data-d="10" data-n="pcache1Fetch" data-m="speedtest1"><rect x="1037.34" y="248" width="0.63" height="19" rx="2"/><text x="1042.34" y="262"></text></g>
+<g class="nfl-f nfl-w32" data-x="4089" data-w="4" data-d="8" data-n="moveToRoot" data-m="speedtest1"><rect x="1039.35" y="288" width="0.5" height="19" rx="2"/><text x="1044.35" y="302"></text></g>
+<g class="nfl-f nfl-w32" data-x="4089" data-w="3" data-d="9" data-n="sqlite3PcacheRelease" data-m="speedtest1"><rect x="1039.35" y="268" width="0.38" height="19" rx="2"/><text x="1044.35" y="282"></text></g>
+<g class="nfl-f nfl-w31" data-x="4093" data-w="3" data-d="8" data-n="sqlite3VdbeRecordCompareWithSkip" data-m="speedtest1"><rect x="1040.35" y="288" width="0.38" height="19" rx="2"/><text x="1045.35" y="302"></text></g>
+<g class="nfl-f nfl-w32" data-x="4096" data-w="9" data-d="8" data-n="vdbeRecordCompareInt" data-m="speedtest1"><rect x="1041.1" y="288" width="1.25" height="19" rx="2"/><text x="1046.1" y="302"></text></g>
+<g class="nfl-f nfl-w30" data-x="4105" data-w="10" data-d="8" data-n="vdbeRecordCompareString" data-m="speedtest1"><rect x="1043.35" y="288" width="1.5" height="19" rx="2"/><text x="1048.35" y="302"></text></g>
+<g class="nfl-f nfl-w41" data-x="4105" data-w="4" data-d="9" data-n="memcmp" data-m="libc.so.6"><rect x="1043.35" y="268" width="0.5" height="19" rx="2"/><text x="1048.35" y="282"></text></g>
+<g class="nfl-f nfl-w30" data-x="4109" data-w="2" data-d="9" data-n="pagerAddPageToRollbackJournal" data-m="speedtest1"><rect x="1044.35" y="268" width="0.25" height="19" rx="2"/><text x="1049.35" y="282"></text></g>
+<g class="nfl-f nfl-w30" data-x="4109" data-w="2" data-d="10" data-n="unixWrite" data-m="speedtest1"><rect x="1044.35" y="248" width="0.25" height="19" rx="2"/><text x="1049.35" y="262"></text></g>
+<g class="nfl-f nfl-w31" data-x="4109" data-w="2" data-d="11" data-n="seekAndWriteFd" data-m="speedtest1"><rect x="1044.35" y="228" width="0.25" height="19" rx="2"/><text x="1049.35" y="242"></text></g>
+<g class="nfl-f nfl-w42" data-x="4109" data-w="2" data-d="12" data-n="write" data-m="libc.so.6"><rect x="1044.35" y="208" width="0.25" height="19" rx="2"/><text x="1049.35" y="222"></text></g>
+<g class="nfl-f nfl-w42" data-x="4109" data-w="2" data-d="13" data-n="MsgSendv" data-m="libc.so.6"><rect x="1044.35" y="188" width="0.25" height="19" rx="2"/><text x="1049.35" y="202"></text></g>
+<g class="nfl-f nfl-unres" data-x="4111" data-w="1" data-d="9" data-n="speedtest1+0x8000" data-m="speedtest1"><rect x="1044.85" y="268" width="0.13" height="19" rx="2"/><text x="1049.85" y="282"></text></g>
+<g class="nfl-f nfl-w31" data-x="4137" data-w="36" data-d="7" data-n="sqlite3BtreeInsert" data-m="speedtest1"><rect x="1051.36" y="308" width="8.01" height="19" rx="2"/><text x="1056.36" y="322"></text></g>
+<g class="nfl-f nfl-w30" data-x="4137" data-w="15" data-d="8" data-n="balance" data-m="speedtest1"><rect x="1051.36" y="288" width="2.75" height="19" rx="2"/><text x="1056.36" y="302"></text></g>
+<g class="nfl-f nfl-w30" data-x="4137" data-w="13" data-d="9" data-n="balance_nonroot" data-m="speedtest1"><rect x="1051.36" y="268" width="2.25" height="19" rx="2"/><text x="1056.36" y="282"></text></g>
+<g class="nfl-f nfl-w32" data-x="4137" data-w="1" data-d="10" data-n="cellSizePtrIdxLeaf" data-m="speedtest1"><rect x="1051.36" y="248" width="0.13" height="19" rx="2"/><text x="1056.36" y="262"></text></g>
+<g class="nfl-f nfl-w31" data-x="4138" data-w="2" data-d="10" data-n="dropCell.part.0" data-m="speedtest1"><rect x="1051.61" y="248" width="0.25" height="19" rx="2"/><text x="1056.61" y="262"></text></g>
+<g class="nfl-f nfl-w31" data-x="4138" data-w="2" data-d="11" data-n="freeSpace" data-m="speedtest1"><rect x="1051.61" y="228" width="0.25" height="19" rx="2"/><text x="1056.61" y="242"></text></g>
+<g class="nfl-f nfl-w40" data-x="4140" data-w="1" data-d="10" data-n="free" data-m="libc.so.6"><rect x="1052.11" y="248" width="0.13" height="19" rx="2"/><text x="1057.11" y="262"></text></g>
+<g class="nfl-f nfl-w41" data-x="4140" data-w="1" data-d="11" data-n="pthread_mutex_lock" data-m="libc.so.6"><rect x="1052.11" y="228" width="0.13" height="19" rx="2"/><text x="1057.11" y="242"></text></g>
+<g class="nfl-f nfl-w31" data-x="4141" data-w="1" data-d="10" data-n="insertCell" data-m="speedtest1"><rect x="1052.36" y="248" width="0.13" height="19" rx="2"/><text x="1057.36" y="262"></text></g>
+<g class="nfl-f nfl-w41" data-x="4141" data-w="1" data-d="11" data-n="memmove" data-m="libc.so.6"><rect x="1052.36" y="228" width="0.13" height="19" rx="2"/><text x="1057.36" y="242"></text></g>
+<g class="nfl-f nfl-w41" data-x="4142" data-w="1" data-d="10" data-n="memmove" data-m="libc.so.6"><rect x="1052.61" y="248" width="0.13" height="19" rx="2"/><text x="1057.61" y="262"></text></g>
+<g class="nfl-f nfl-w41" data-x="4143" data-w="2" data-d="10" data-n="memset" data-m="libc.so.6"><rect x="1052.86" y="248" width="0.25" height="19" rx="2"/><text x="1057.86" y="262"></text></g>
+<g class="nfl-f nfl-w30" data-x="4145" data-w="1" data-d="10" data-n="pcacheManageDirtyList" data-m="speedtest1"><rect x="1053.36" y="248" width="0.13" height="19" rx="2"/><text x="1058.36" y="262"></text></g>
+<g class="nfl-f nfl-w30" data-x="4146" data-w="2" data-d="10" data-n="rebuildPage" data-m="speedtest1"><rect x="1053.61" y="248" width="0.25" height="19" rx="2"/><text x="1058.61" y="262"></text></g>
+<g class="nfl-f nfl-unres" data-x="4146" data-w="1" data-d="11" data-n="speedtest1+0x7ec0" data-m="speedtest1"><rect x="1053.61" y="228" width="0.13" height="19" rx="2"/><text x="1058.61" y="242"></text></g>
+<g class="nfl-f nfl-w31" data-x="4150" data-w="2" data-d="9" data-n="pcache1Alloc" data-m="speedtest1"><rect x="1054.61" y="268" width="0.25" height="19" rx="2"/><text x="1059.61" y="282"></text></g>
+<g class="nfl-f nfl-w32" data-x="4150" data-w="2" data-d="10" data-n="sqlite3Malloc" data-m="speedtest1"><rect x="1054.61" y="248" width="0.25" height="19" rx="2"/><text x="1059.61" y="262"></text></g>
+<g class="nfl-f nfl-w32" data-x="4150" data-w="2" data-d="11" data-n="sqlite3MemMalloc" data-m="speedtest1"><rect x="1054.61" y="228" width="0.25" height="19" rx="2"/><text x="1059.61" y="242"></text></g>
+<g class="nfl-f nfl-w42" data-x="4150" data-w="2" data-d="12" data-n="malloc" data-m="libc.so.6"><rect x="1054.61" y="208" width="0.25" height="19" rx="2"/><text x="1059.61" y="222"></text></g>
+<g class="nfl-f nfl-w41" data-x="4150" data-w="1" data-d="13" data-n="mspace_malloc" data-m="libc.so.6"><rect x="1054.61" y="188" width="0.13" height="19" rx="2"/><text x="1059.61" y="202"></text></g>
+<g class="nfl-f nfl-w40" data-x="4150" data-w="1" data-d="14" data-n="unlink_large_chunk" data-m="libc.so.6"><rect x="1054.61" y="168" width="0.13" height="19" rx="2"/><text x="1059.61" y="182"></text></g>
+<g class="nfl-f nfl-w42" data-x="4151" data-w="1" data-d="13" data-n="pthread_mutex_unlock" data-m="libc.so.6"><rect x="1054.86" y="188" width="0.13" height="19" rx="2"/><text x="1059.86" y="202"></text></g>
+<g class="nfl-f nfl-w32" data-x="4152" data-w="1" data-d="8" data-n="btreeParseCellPtrIndex" data-m="speedtest1"><rect x="1055.11" y="288" width="0.13" height="19" rx="2"/><text x="1060.11" y="302"></text></g>
+<g class="nfl-f nfl-w31" data-x="4153" data-w="6" data-d="8" data-n="defragmentPage" data-m="speedtest1"><rect x="1055.36" y="288" width="0.75" height="19" rx="2"/><text x="1060.36" y="302"></text></g>
+<g class="nfl-f nfl-w30" data-x="4153" data-w="2" data-d="9" data-n="cellSizePtrTableLeaf" data-m="speedtest1"><rect x="1055.36" y="268" width="0.25" height="19" rx="2"/><text x="1060.36" y="282"></text></g>
+<g class="nfl-f nfl-w41" data-x="4155" data-w="1" data-d="9" data-n="memcpy" data-m="libc.so.6"><rect x="1055.86" y="268" width="0.13" height="19" rx="2"/><text x="1060.86" y="282"></text></g>
+<g class="nfl-f nfl-w41" data-x="4156" data-w="1" data-d="9" data-n="memmove" data-m="libc.so.6"><rect x="1056.11" y="268" width="0.13" height="19" rx="2"/><text x="1061.11" y="282"></text></g>
+<g class="nfl-f nfl-w31" data-x="4159" data-w="2" data-d="8" data-n="dropCell.part.0" data-m="speedtest1"><rect x="1056.86" y="288" width="0.25" height="19" rx="2"/><text x="1061.86" y="302"></text></g>
+<g class="nfl-f nfl-w31" data-x="4159" data-w="2" data-d="9" data-n="freeSpace" data-m="speedtest1"><rect x="1056.86" y="268" width="0.25" height="19" rx="2"/><text x="1061.86" y="282"></text></g>
+<g class="nfl-f nfl-w41" data-x="4161" data-w="1" data-d="8" data-n="memcpy" data-m="libc.so.6"><rect x="1057.36" y="288" width="0.13" height="19" rx="2"/><text x="1062.36" y="302"></text></g>
+<g class="nfl-f nfl-w41" data-x="4162" data-w="1" data-d="8" data-n="memmove" data-m="libc.so.6"><rect x="1057.61" y="288" width="0.13" height="19" rx="2"/><text x="1062.61" y="302"></text></g>
+<g class="nfl-f nfl-w32" data-x="4163" data-w="1" data-d="8" data-n="pageFindSlot" data-m="speedtest1"><rect x="1057.87" y="288" width="0.13" height="19" rx="2"/><text x="1062.87" y="302"></text></g>
+<g class="nfl-f nfl-w32" data-x="4164" data-w="7" data-d="8" data-n="sqlite3BtreeIndexMoveto" data-m="speedtest1"><rect x="1058.12" y="288" width="0.88" height="19" rx="2"/><text x="1063.12" y="302"></text></g>
+<g class="nfl-f nfl-w31" data-x="4164" data-w="1" data-d="9" data-n="getAndInitPage" data-m="speedtest1"><rect x="1058.12" y="268" width="0.13" height="19" rx="2"/><text x="1063.12" y="282"></text></g>
+<g class="nfl-f nfl-w30" data-x="4164" data-w="1" data-d="10" data-n="getPageNormal" data-m="speedtest1"><rect x="1058.12" y="248" width="0.13" height="19" rx="2"/><text x="1063.12" y="262"></text></g>
+<g class="nfl-f nfl-w30" data-x="4164" data-w="1" data-d="11" data-n="pcache1Fetch" data-m="speedtest1"><rect x="1058.12" y="228" width="0.13" height="19" rx="2"/><text x="1063.12" y="242"></text></g>
+<g class="nfl-f nfl-w30" data-x="4165" data-w="1" data-d="9" data-n="vdbeRecordCompareString" data-m="speedtest1"><rect x="1058.37" y="268" width="0.13" height="19" rx="2"/><text x="1063.37" y="282"></text></g>
+<g class="nfl-f nfl-w31" data-x="4173" data-w="3" data-d="7" data-n="sqlite3BtreeNext.constprop.0" data-m="speedtest1"><rect x="1060.37" y="308" width="0.38" height="19" rx="2"/><text x="1065.37" y="322"></text></g>
+<g class="nfl-f nfl-w32" data-x="4176" data-w="5" data-d="7" data-n="sqlite3BtreeTableMoveto" data-m="speedtest1"><rect x="1061.12" y="308" width="0.63" height="19" rx="2"/><text x="1066.12" y="322"></text></g>
+<g class="nfl-f nfl-w32" data-x="4181" data-w="24" data-d="7" data-n="sqlite3VdbeFinishMoveto" data-m="speedtest1"><rect x="1062.37" y="308" width="5.01" height="19" rx="2"/><text x="1067.37" y="322"></text></g>
+<g class="nfl-f nfl-w32" data-x="4181" data-w="23" data-d="8" data-n="sqlite3BtreeTableMoveto" data-m="speedtest1"><rect x="1062.37" y="288" width="4.76" height="19" rx="2"/><text x="1067.37" y="302"></text></g>
+<g class="nfl-f nfl-w32" data-x="4181" data-w="4" data-d="9" data-n="moveToChild" data-m="speedtest1"><rect x="1062.37" y="268" width="0.5" height="19" rx="2"/><text x="1067.37" y="282"></text></g>
+<g class="nfl-f nfl-w31" data-x="4181" data-w="4" data-d="10" data-n="getAndInitPage" data-m="speedtest1"><rect x="1062.37" y="248" width="0.5" height="19" rx="2"/><text x="1067.37" y="262"></text></g>
+<g class="nfl-f nfl-w30" data-x="4181" data-w="4" data-d="11" data-n="getPageNormal" data-m="speedtest1"><rect x="1062.37" y="228" width="0.5" height="19" rx="2"/><text x="1067.37" y="242"></text></g>
+<g class="nfl-f nfl-w30" data-x="4181" data-w="4" data-d="12" data-n="pcache1Fetch" data-m="speedtest1"><rect x="1062.37" y="208" width="0.5" height="19" rx="2"/><text x="1067.37" y="222"></text></g>
+<g class="nfl-f nfl-w32" data-x="4185" data-w="3" data-d="9" data-n="moveToRoot" data-m="speedtest1"><rect x="1063.37" y="268" width="0.38" height="19" rx="2"/><text x="1068.37" y="282"></text></g>
+<g class="nfl-f nfl-w32" data-x="4185" data-w="2" data-d="10" data-n="sqlite3PcacheRelease" data-m="speedtest1"><rect x="1063.37" y="248" width="0.25" height="19" rx="2"/><text x="1068.37" y="262"></text></g>
+<g class="nfl-f nfl-w32" data-x="4205" data-w="404" data-d="7" data-n="sqlite3VdbeHalt" data-m="speedtest1"><rect x="1068.38" y="308" width="100.11" height="19" rx="2"/><text x="1073.38" y="322">sqlite3Vdbe…</text></g>
+<g class="nfl-f nfl-w32" data-x="4205" data-w="401" data-d="8" data-n="sqlite3BtreeCommitPhaseTwo" data-m="speedtest1"><rect x="1068.38" y="288" width="99.36" height="19" rx="2"/><text x="1073.38" y="302">sqlite3Btre…</text></g>
+<g class="nfl-f nfl-w31" data-x="4205" data-w="401" data-d="9" data-n="pager_unlock" data-m="speedtest1"><rect x="1068.38" y="268" width="99.36" height="19" rx="2"/><text x="1073.38" y="282">pager_unlock</text></g>
+<g class="nfl-f nfl-w30" data-x="4205" data-w="401" data-d="10" data-n="posixUnlock.constprop.0" data-m="speedtest1"><rect x="1068.38" y="248" width="99.36" height="19" rx="2"/><text x="1073.38" y="262">posixUnlock…</text></g>
+<g class="nfl-f nfl-w40" data-x="4205" data-w="401" data-d="11" data-n="fcntl" data-m="libc.so.6"><rect x="1068.38" y="228" width="99.36" height="19" rx="2"/><text x="1073.38" y="242">fcntl</text></g>
+<g class="nfl-f nfl-w42" data-x="4205" data-w="401" data-d="12" data-n="MsgSendv" data-m="libc.so.6"><rect x="1068.38" y="208" width="99.36" height="19" rx="2"/><text x="1073.38" y="222">MsgSendv</text></g>
+<g class="nfl-f nfl-w32" data-x="4606" data-w="3" data-d="8" data-n="sqlite3VdbeFreeCursorNN" data-m="speedtest1"><rect x="1168.73" y="288" width="0.38" height="19" rx="2"/><text x="1173.73" y="302"></text></g>
+<g class="nfl-f nfl-w31" data-x="4606" data-w="1" data-d="9" data-n="btreeReleaseAllCursorPages.part.0" data-m="speedtest1"><rect x="1168.73" y="268" width="0.13" height="19" rx="2"/><text x="1173.73" y="282"></text></g>
+<g class="nfl-f nfl-w30" data-x="4607" data-w="1" data-d="9" data-n="sqlite3_free" data-m="speedtest1"><rect x="1168.98" y="268" width="0.13" height="19" rx="2"/><text x="1173.98" y="282"></text></g>
+<g class="nfl-f nfl-w30" data-x="4609" data-w="1" data-d="7" data-n="sqlite3VdbeIdxRowid" data-m="speedtest1"><rect x="1169.48" y="308" width="0.13" height="19" rx="2"/><text x="1174.48" y="322"></text></g>
+<g class="nfl-f nfl-w31" data-x="4609" data-w="1" data-d="8" data-n="getCellInfo" data-m="speedtest1"><rect x="1169.48" y="288" width="0.13" height="19" rx="2"/><text x="1174.48" y="302"></text></g>
+<g class="nfl-f nfl-w31" data-x="4610" data-w="1" data-d="7" data-n="sqlite3VdbeRecordCompareWithSkip" data-m="speedtest1"><rect x="1169.73" y="308" width="0.13" height="19" rx="2"/><text x="1174.73" y="322"></text></g>
+<g class="nfl-f nfl-w41" data-x="4610" data-w="1" data-d="8" data-n="memcmp" data-m="libc.so.6"><rect x="1169.73" y="288" width="0.13" height="19" rx="2"/><text x="1174.73" y="302"></text></g>
+<g class="nfl-f nfl-w32" data-x="4662" data-w="1" data-d="1" data-n="btreeGetPage" data-m="speedtest1"><rect x="1182.75" y="428" width="0.13" height="19" rx="2"/><text x="1187.75" y="442"></text></g>
+<g class="nfl-f nfl-w41" data-x="4662" data-w="1" data-d="2" data-n="memcpy" data-m="libc.so.6"><rect x="1182.75" y="408" width="0.13" height="19" rx="2"/><text x="1187.75" y="422"></text></g>
+<g class="nfl-f nfl-w31" data-x="4663" data-w="2" data-d="1" data-n="freeSpace" data-m="speedtest1"><rect x="1183" y="428" width="0.25" height="19" rx="2"/><text x="1188" y="442"></text></g>
+<g class="nfl-f nfl-w31" data-x="4665" data-w="1" data-d="1" data-n="getAndInitPage" data-m="speedtest1"><rect x="1183.5" y="428" width="0.13" height="19" rx="2"/><text x="1188.5" y="442"></text></g>
+<g class="nfl-f nfl-w30" data-x="4665" data-w="1" data-d="2" data-n="pagerAddPageToRollbackJournal" data-m="speedtest1"><rect x="1183.5" y="408" width="0.13" height="19" rx="2"/><text x="1188.5" y="422"></text></g>
+<g class="nfl-f nfl-w30" data-x="4665" data-w="1" data-d="3" data-n="unixWrite" data-m="speedtest1"><rect x="1183.5" y="388" width="0.13" height="19" rx="2"/><text x="1188.5" y="402"></text></g>
+<g class="nfl-f nfl-w31" data-x="4665" data-w="1" data-d="4" data-n="seekAndWriteFd" data-m="speedtest1"><rect x="1183.5" y="368" width="0.13" height="19" rx="2"/><text x="1188.5" y="382"></text></g>
+<g class="nfl-f nfl-w42" data-x="4665" data-w="1" data-d="5" data-n="write" data-m="libc.so.6"><rect x="1183.5" y="348" width="0.13" height="19" rx="2"/><text x="1188.5" y="362"></text></g>
+<g class="nfl-f nfl-w42" data-x="4665" data-w="1" data-d="6" data-n="MsgSendv" data-m="libc.so.6"><rect x="1183.5" y="328" width="0.13" height="19" rx="2"/><text x="1188.5" y="342"></text></g>
+<g class="nfl-f nfl-w30" data-x="4666" data-w="1" data-d="1" data-n="pcacheManageDirtyList" data-m="speedtest1"><rect x="1183.75" y="428" width="0.13" height="19" rx="2"/><text x="1188.75" y="442"></text></g>
+</g>
+<g class="nfl-legend"><g class="nfl-lg" transform="translate(16 482)"><g class="nfl-w41"><rect width="12" height="12" rx="2"/></g><text x="18" y="10">libc.so.6</text></g><g class="nfl-lg" transform="translate(115 482)"><g class="nfl-w31"><rect width="12" height="12" rx="2"/></g><text x="18" y="10">speedtest1</text></g><g class="nfl-lg" transform="translate(221 482)"><g class="nfl-unres"><rect width="12" height="12" rx="2"/></g><text x="18" y="10">No symbol name</text></g></g>
+<script type="text/javascript"><![CDATA[(function () {
+  'use strict';
+  var C = {"width":1200,"minWidth":240,"pad":16,"rowH":20,"gap":1,"font":12,"charEm":0.62,"labelPad":5,"minChars":3,"narrow":720,"searchW":220,"resetW":96,"top":108,"topNarrow":154,"baseline":14,"legendGap":14,"legendRow":20,"swatch":12,"bottom":12};
+  var me = document.currentScript;
+  var svg = (me && me.ownerSVGElement) || document.documentElement;
+  var q = function (s) { return svg.querySelector(s); };
+  var total = +svg.getAttribute('data-total'), rows = +svg.getAttribute('data-rows');
+  var title = q('.nfl-title'), sub = q('.nfl-sub'), d1 = q('.nfl-d1'), d2 = q('.nfl-d2');
+  var fo = q('.nfl-fo'), input = q('.nfl-q'), matchEl = q('.nfl-match'), resetEl = q('.nfl-reset');
+  var legend = [].slice.call(svg.querySelectorAll('.nfl-lg'));
+  var frames = [].slice.call(svg.querySelectorAll('.nfl-f')).map(function (g) {
+    var f = {
+      g: g, r: g.firstChild, t: g.lastChild,
+      x: +g.getAttribute('data-x'), w: +g.getAttribute('data-w'), d: +g.getAttribute('data-d'),
+      n: g.getAttribute('data-n') || '', m: g.getAttribute('data-m') || '', on: true
+    };
+    g._f = f;
+    return f;
+  });
+  var titleFull = title.textContent, subFull = sub.textContent, staticHint = d1.textContent;
+  var zoom = null, hover = null, query = '', W = C.width, narrow = false;
+  var charW = C.font * C.charEm;
+
+  function pct(part, whole) { return (whole ? part / whole * 100 : 0).toFixed(1) + '%'; }
+  function num(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, ','); }
+  function has(f, c) { return f.g.classList.contains(c); }
+
+  // Sets the text, then shortens it until it fits: real measurement, because the header uses
+  // a proportional font.
+  function fit(el, s, avail) {
+    el.textContent = s;
+    var n = s.length, len = el.getComputedTextLength();
+    while (n > 1 && len > avail) {
+      n = Math.max(1, Math.min(n - 1, Math.floor(n * avail / len)));
+      el.textContent = s.slice(0, n) + '…';
+      len = el.getComputedTextLength();
+    }
+  }
+
+  function layout() {
+    W = Math.max(svg.getBoundingClientRect().width || C.width, C.minWidth);
+    narrow = W < C.narrow;
+    var inner = W - 2 * C.pad, top = narrow ? C.topNarrow : C.top, dy = top - C.top;
+    // Narrow: the search box gets its own row (with the reset button beside it) and the match
+    // count a line below; wide: both sit on the title row.
+    var sw = narrow ? Math.min(C.searchW, inner - C.resetW - 10) : C.searchW;
+    fit(title, titleFull, narrow ? inner : inner - sw - 170);
+    fit(sub, subFull, narrow ? inner : inner - sw - 16);
+    fo.setAttribute('width', sw);
+    fo.setAttribute('x', narrow ? C.pad : W - C.pad - sw);
+    fo.setAttribute('y', narrow ? 62 : 12);
+    matchEl.setAttribute('text-anchor', narrow ? 'start' : 'end');
+    matchEl.setAttribute('x', narrow ? C.pad : W - C.pad - sw - 12);
+    matchEl.setAttribute('y', narrow ? 106 : 31);
+    d1.setAttribute('y', 78 + dy);
+    d2.setAttribute('y', 95 + dy);
+    resetEl.setAttribute('transform', 'translate(' + (W - C.pad - C.resetW) + ' ' + (narrow ? 63 : 70) + ')');
+
+    var z0 = zoom ? zoom.x : 0, zw = zoom ? zoom.w : total;
+    frames.forEach(function (f) {
+      var anc = zoom !== null && f.d < zoom.d && f.x <= z0 && f.x + f.w >= z0 + zw;
+      var inside = f.x >= z0 && f.x + f.w <= z0 + zw && (zoom === null || f.d >= zoom.d);
+      f.on = anc || inside;
+      f.g.style.display = f.on ? '' : 'none';
+      if (!f.on) return;
+      var px = anc ? 0 : (f.x - z0) / zw * inner, pw = anc ? inner : f.w / zw * inner;
+      var rw = Math.max(pw - C.gap, pw / 2), y = top + (rows - 1 - f.d) * C.rowH;
+      f.g.classList.toggle('nfl-anc', anc);
+      f.r.setAttribute('x', (C.pad + px).toFixed(2));
+      f.r.setAttribute('y', y);
+      f.r.setAttribute('width', rw.toFixed(2));
+      var chars = Math.floor((rw - 2 * C.labelPad) / charW);
+      f.t.textContent = chars >= f.n.length ? f.n : chars >= C.minChars ? f.n.slice(0, chars - 1) + '…' : '';
+      f.t.setAttribute('x', (C.pad + px + C.labelPad).toFixed(2));
+      f.t.setAttribute('y', y + C.baseline);
+    });
+
+    var lx = C.pad, ly = top + rows * C.rowH + C.legendGap;
+    legend.forEach(function (g) {
+      var w = g.lastChild.getComputedTextLength() + (g.firstChild === g.lastChild ? 0 : C.swatch + 6);
+      if (lx > C.pad && lx + w > W - C.pad) { lx = C.pad; ly += C.legendRow; }
+      g.setAttribute('transform', 'translate(' + lx.toFixed(1) + ' ' + ly + ')');
+      lx += w + 18;
+    });
+    svg.setAttribute('height', ly + (legend.length ? C.legendRow : 0) + C.bottom);
+  }
+
+  function describe(f) {
+    var s = num(f.w) + (f.w === 1 ? ' sample' : ' samples') + ' · ' + pct(f.w, total) + ' of all samples';
+    if (zoom && f !== zoom && f.d > zoom.d) s += ' · ' + pct(f.w, zoom.w) + ' of the zoomed box';
+    if (has(f, 'nfl-wait')) return 'Blocked, not using a CPU · ' + s;
+    if (has(f, 'nfl-unres')) return 'Address with no symbol name' + (f.m ? ' in ' + f.m : '') + ' · ' + s;
+    if (has(f, 'nfl-thread')) return 'One thread · ' + s;
+    if (has(f, 'nfl-root')) return 'Every sample in this profile · ' + s;
+    return (f.m ? 'in ' + f.m + ' · ' : '') + s;
+  }
+
+  function show() {
+    var f = hover || zoom, avail = W - 2 * C.pad - (zoom && !narrow ? C.resetW + 12 : 0);
+    d1.setAttribute('class', f ? 'nfl-d1 nfl-name' : 'nfl-d1 nfl-hint');
+    if (f) {
+      fit(d1, f.n, avail);
+      fit(d2, (hover ? '' : 'Zoomed in · ') + describe(f), avail);
+    } else if (!total) {
+      fit(d1, staticHint, avail);
+      d2.textContent = '';
+    } else {
+      fit(d1, narrow ? 'Wider box = more samples. Callers sit below.' : staticHint, avail);
+      fit(d2, narrow ? 'Tap a box to zoom in.' : 'Hover a box for details. Click it to zoom in. Press / to search.', avail);
+    }
+  }
+
+  function setZoom(f) {
+    zoom = f;
+    svg.classList.toggle('nfl-zoomed', zoom !== null);
+    layout();
+    show();
+  }
+
+  function search(text) {
+    query = text.trim().toLowerCase();
+    var spans = [];
+    frames.forEach(function (f) {
+      var hit = query !== '' && !has(f, 'nfl-root') && (f.n + ' ' + f.m).toLowerCase().indexOf(query) >= 0;
+      f.g.classList.toggle('nfl-hit', hit);
+      if (hit) spans.push([f.x, f.x + f.w]);
+    });
+    // A match inside another match must not count twice: add up the union of the ranges.
+    spans.sort(function (a, b) { return a[0] - b[0] || b[1] - a[1]; });
+    var covered = 0, end = 0;
+    spans.forEach(function (s) {
+      if (s[1] > end) { covered += s[1] - Math.max(s[0], end); end = s[1]; }
+    });
+    svg.classList.toggle('nfl-searching', query !== '');
+    matchEl.textContent = query === '' ? '' : spans.length ? pct(covered, total) + ' of samples match' : 'No match';
+  }
+
+  function frameOf(e) {
+    var g = e.target && e.target.closest ? e.target.closest('.nfl-f') : null;
+    return g ? g._f : null;
+  }
+
+  svg.addEventListener('mouseover', function (e) { hover = frameOf(e); show(); });
+  svg.addEventListener('mouseleave', function () { hover = null; show(); });
+  svg.addEventListener('click', function (e) {
+    if (e.target && e.target.closest && e.target.closest('.nfl-reset')) { setZoom(null); return; }
+    var f = frameOf(e);
+    if (f && f !== zoom) setZoom(f.d === 0 ? null : f);
+  });
+  resetEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setZoom(null); }
+  });
+  input.addEventListener('input', function () { search(input.value); });
+  document.addEventListener('keydown', function (e) {
+    var typing = /^(input|textarea|select)$/i.test((e.target && e.target.tagName) || '');
+    if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      input.focus();
+      input.select();
+    } else if (e.key === 'Escape') {
+      if (query !== '') { input.value = ''; search(''); }
+      else if (zoom) setZoom(null);
+      input.blur();
+    }
+  });
+
+  svg.classList.add('nfl-on');
+  svg.removeAttribute('viewBox');
+  svg.setAttribute('width', '100%');
+  // Measure the real label font once; the built-in estimate only has to be safe, not exact.
+  var probe = q('.nfl-probe'), probeLen = probe ? probe.getComputedTextLength() : 0;
+  if (probeLen > 0) charW = probeLen / probe.textContent.length * 1.02;
+  layout();
+  show();
+  window.addEventListener('resize', function () { layout(); show(); });
+})();]]></script>
+</svg></div>
+<p class="intro">The whole recording in one picture. Warm boxes are code running on a CPU, colored by the module it belongs to. Hatched blue-gray boxes are time a thread spent blocked, drawn on top of the call that was waiting.</p>
+</section>
+<section class="card" id="total">
+<h2>Top functions by total time</h2>
+<p class="intro"><strong>Total</strong>: share of samples where this function was anywhere on the stack, so it includes everything it called. Start here to find the expensive parts of the program.</p>
+<dl class="how">
+<div><dt>Share</dt><dd>Percent of all samples. The bar shows the same number.</dd></div>
+<div><dt>95% range</dt><dd>If the program were recorded again, the true share would fall inside this range about 19 times out of 20. A wide range means too few samples to be sure. The small mark near the end of each bar shows it.</dd></div>
+<div><dt>Samples</dt><dd>The raw count behind the share.</dd></div>
+</dl><table class="shares"><colgroup><col><col class="c-share"><col class="c-range"><col class="c-num"></colgroup><thead><tr><th scope="col">Function</th><th scope="col">Total</th><th scope="col">95% range</th><th scope="col" class="num">Samples</th></tr></thead><tbody>
+<tr><th scope="row"><span class="name mono">_start</span><span class="sub">speedtest1</span></th><td class="wide"><div class="share"><span class="pct">99.9%</span><span class="bar warm"><i style="width:99.9%"></i><b style="left:99.7%;width:0.2%"></b></span></div></td><td class="range">99.7% to 99.9%</td><td class="num count">4,661</td></tr>
+<tr><th scope="row"><span class="name mono">main</span><span class="sub">speedtest1</span></th><td class="wide"><div class="share"><span class="pct">99.9%</span><span class="bar warm"><i style="width:99.9%"></i><b style="left:99.7%;width:0.2%"></b></span></div></td><td class="range">99.7% to 99.9%</td><td class="num count">4,661</td></tr>
+<tr><th scope="row"><span class="name mono">testset_main</span><span class="sub">speedtest1</span></th><td class="wide"><div class="share"><span class="pct">99.9%</span><span class="bar warm"><i style="width:99.9%"></i><b style="left:99.7%;width:0.2%"></b></span></div></td><td class="range">99.7% to 99.9%</td><td class="num count">4,661</td></tr>
+<tr><th scope="row"><span class="name mono">sqlite3_step</span><span class="sub">speedtest1</span></th><td class="wide"><div class="share"><span class="pct">99.6%</span><span class="bar warm"><i style="width:99.6%"></i><b style="left:99.3%;width:0.4%"></b></span></div></td><td class="range">99.3% to 99.7%</td><td class="num count">4,646</td></tr>
+<tr><th scope="row"><span class="name mono">sqlite3VdbeExec</span><span class="sub">speedtest1</span></th><td class="wide"><div class="share"><span class="pct">99.5%</span><span class="bar warm"><i style="width:99.5%"></i><b style="left:99.2%;width:0.4%"></b></span></div></td><td class="range">99.2% to 99.7%</td><td class="num count">4,643</td></tr>
+<tr><th scope="row"><span class="name mono">speedtest1_run.part.0</span><span class="sub">speedtest1</span></th><td class="wide"><div class="share"><span class="pct">95.1%</span><span class="bar warm"><i style="width:95.1%"></i><b style="left:94.4%;width:1.2%"></b></span></div></td><td class="range">94.4% to 95.6%</td><td class="num count">4,436</td></tr>
+<tr><th scope="row"><span class="name mono">btreeBeginTrans</span><span class="sub">speedtest1</span></th><td class="wide"><div class="share"><span class="pct">80.8%</span><span class="bar warm"><i style="width:80.8%"></i><b style="left:79.7%;width:2.3%"></b></span></div></td><td class="range">79.7% to 81.9%</td><td class="num count">3,773</td></tr>
+<tr><th scope="row"><span class="name mono">sqlite3PagerSharedLock</span><span class="sub">speedtest1</span></th><td class="wide"><div class="share"><span class="pct">80.8%</span><span class="bar warm"><i style="width:80.8%"></i><b style="left:79.7%;width:2.3%"></b></span></div></td><td class="range">79.7% to 81.9%</td><td class="num count">3,773</td></tr>
+<tr><th scope="row"><span class="name mono">_connect_ctrl</span><span class="sub">libc.so.6</span></th><td class="wide"><div class="share"><span class="pct">51.7%</span><span class="bar warm"><i style="width:51.7%"></i><b style="left:50.2%;width:2.9%"></b></span></div></td><td class="range">50.2% to 53.1%</td><td class="num count">2,411</td></tr>
+<tr><th scope="row"><span class="name mono">_stat</span><span class="sub">libc.so.6</span></th><td class="wide"><div class="share"><span class="pct">51.7%</span><span class="bar warm"><i style="width:51.7%"></i><b style="left:50.2%;width:2.9%"></b></span></div></td><td class="range">50.2% to 53.1%</td><td class="num count">2,411</td></tr>
+<tr><th scope="row"><span class="name mono">unixAccess</span><span class="sub">speedtest1</span></th><td class="wide"><div class="share"><span class="pct">51.6%</span><span class="bar warm"><i style="width:51.6%"></i><b style="left:50.2%;width:2.9%"></b></span></div></td><td class="range">50.2% to 53.1%</td><td class="num count">2,410</td></tr>
+<tr><th scope="row"><span class="name mono">MsgSendv</span><span class="sub">libc.so.6</span></th><td class="wide"><div class="share"><span class="pct">29.1%</span><span class="bar warm"><i style="width:29.1%"></i><b style="left:27.9%;width:2.6%"></b></span></div></td><td class="range">27.9% to 30.5%</td><td class="num count">1,360</td></tr>
+<tr><th scope="row"><span class="name mono">fcntl</span><span class="sub">libc.so.6</span></th><td class="wide"><div class="share"><span class="pct">28.0%</span><span class="bar warm"><i style="width:28.0%"></i><b style="left:26.7%;width:2.6%"></b></span></div></td><td class="range">26.7% to 29.3%</td><td class="num count">1,305</td></tr>
+<tr><th scope="row"><span class="name mono">MsgSendvnc</span><span class="sub">libc.so.6</span></th><td class="wide"><div class="share"><span class="pct">27.1%</span><span class="bar warm"><i style="width:27.1%"></i><b style="left:25.8%;width:2.5%"></b></span></div></td><td class="range">25.8% to 28.4%</td><td class="num count">1,263</td></tr>
+<tr><th scope="row"><span class="name mono">pager_wait_on_lock</span><span class="sub">speedtest1</span></th><td class="wide"><div class="share"><span class="pct">19.4%</span><span class="bar warm"><i style="width:19.4%"></i><b style="left:18.3%;width:2.3%"></b></span></div></td><td class="range">18.3% to 20.5%</td><td class="num count">904</td></tr>
+<tr><th scope="row"><span class="name mono">unixLock</span><span class="sub">speedtest1</span></th><td class="wide"><div class="share"><span class="pct">19.4%</span><span class="bar warm"><i style="width:19.4%"></i><b style="left:18.3%;width:2.3%"></b></span></div></td><td class="range">18.3% to 20.5%</td><td class="num count">904</td></tr>
+<tr><th scope="row"><span class="name mono">ConnectDetach</span><span class="sub">libc.so.6</span></th><td class="wide"><div class="share"><span class="pct">17.9%</span><span class="bar warm"><i style="width:17.9%"></i><b style="left:16.8%;width:2.2%"></b></span></div></td><td class="range">16.8% to 19.0%</td><td class="num count">835</td></tr>
+<tr><th scope="row"><span class="name mono">sqlite3VdbeHalt</span><span class="sub">speedtest1</span></th><td class="wide"><div class="share"><span class="pct">9.5%</span><span class="bar warm"><i style="width:9.5%"></i><b style="left:8.7%;width:1.7%"></b></span></div></td><td class="range">8.7% to 10.4%</td><td class="num count">445</td></tr>
+<tr><th scope="row"><span class="name mono">MsgSend</span><span class="sub">libc.so.6</span></th><td class="wide"><div class="share"><span class="pct">9.1%</span><span class="bar warm"><i style="width:9.1%"></i><b style="left:8.3%;width:1.6%"></b></span></div></td><td class="range">8.3% to 9.9%</td><td class="num count">424</td></tr>
+<tr><th scope="row"><span class="name mono">sqlite3BtreeCommitPhaseTwo</span><span class="sub">speedtest1</span></th><td class="wide"><div class="share"><span class="pct">8.7%</span><span class="bar warm"><i style="width:8.7%"></i><b style="left:7.9%;width:1.6%"></b></span></div></td><td class="range">7.9% to 9.5%</td><td class="num count">404</td></tr>
+</tbody></table>
+</section>
+<section class="card" id="self">
+<h2>Top functions by self time</h2>
+<p class="intro"><strong>Self</strong>: share of samples where this function was the innermost one, either running its own code or waiting in a call it made. This is where the time is actually spent.</p>
+<table class="shares"><colgroup><col><col class="c-share"><col class="c-range"><col class="c-num"></colgroup><thead><tr><th scope="col">Function</th><th scope="col">Self</th><th scope="col">95% range</th><th scope="col" class="num">Samples</th></tr></thead><tbody>
+<tr><th scope="row"><span class="name mono">MsgSendv</span><span class="sub">libc.so.6</span></th><td class="wide"><div class="share"><span class="pct">29.1%</span><span class="bar warm"><i style="width:29.1%"></i><b style="left:27.9%;width:2.6%"></b></span></div></td><td class="range">27.9% to 30.5%</td><td class="num count">1,360</td></tr>
+<tr><th scope="row"><span class="name mono">MsgSendvnc</span><span class="sub">libc.so.6</span></th><td class="wide"><div class="share"><span class="pct">27.1%</span><span class="bar warm"><i style="width:27.1%"></i><b style="left:25.8%;width:2.5%"></b></span></div></td><td class="range">25.8% to 28.4%</td><td class="num count">1,263</td></tr>
+<tr><th scope="row"><span class="name mono">ConnectDetach</span><span class="sub">libc.so.6</span></th><td class="wide"><div class="share"><span class="pct">17.9%</span><span class="bar warm"><i style="width:17.9%"></i><b style="left:16.8%;width:2.2%"></b></span></div></td><td class="range">16.8% to 19.0%</td><td class="num count">835</td></tr>
+<tr><th scope="row"><span class="name mono">MsgSend</span><span class="sub">libc.so.6</span></th><td class="wide"><div class="share"><span class="pct">9.1%</span><span class="bar warm"><i style="width:9.1%"></i><b style="left:8.3%;width:1.6%"></b></span></div></td><td class="range">8.3% to 9.9%</td><td class="num count">424</td></tr>
+<tr><th scope="row"><span class="name mono">ConnectAttach</span><span class="sub">libc.so.6</span></th><td class="wide"><div class="share"><span class="pct">6.7%</span><span class="bar warm"><i style="width:6.7%"></i><b style="left:6.0%;width:1.4%"></b></span></div></td><td class="range">6.0% to 7.5%</td><td class="num count">313</td></tr>
+<tr><th scope="row"><span class="name mono">MsgSendnc</span><span class="sub">libc.so.6</span></th><td class="wide"><div class="share"><span class="pct">2.4%</span><span class="bar warm"><i style="width:2.4%"></i><b style="left:2.0%;width:0.9%"></b></span></div></td><td class="range">2.0% to 2.9%</td><td class="num count">113</td></tr>
+<tr><th scope="row"><span class="name mono">sqlite3VdbeExec</span><span class="sub">speedtest1</span></th><td class="wide"><div class="share"><span class="pct">1.3%</span><span class="bar warm"><i style="width:1.3%"></i><b style="left:1.0%;width:0.7%"></b></span></div></td><td class="range">1.0% to 1.7%</td><td class="num count">62</td></tr>
+<tr><th scope="row"><span class="name mono">sqlite3BtreeIndexMoveto</span><span class="sub">speedtest1</span></th><td class="wide"><div class="share"><span class="pct">1.0%</span><span class="bar warm"><i style="width:1.0%"></i><b style="left:0.7%;width:0.6%"></b></span></div></td><td class="range">0.7% to 1.3%</td><td class="num count">45</td></tr>
+<tr><th scope="row"><span class="name mono">sqlite3BtreeTableMoveto</span><span class="sub">speedtest1</span></th><td class="wide"><div class="share"><span class="pct">0.4%</span><span class="bar warm"><i style="width:0.4%"></i><b style="left:0.3%;width:0.4%"></b></span></div></td><td class="range">0.3% to 0.7%</td><td class="num count">21</td></tr>
+<tr><th scope="row"><span class="name mono">memmove</span><span class="sub">libc.so.6</span></th><td class="wide"><div class="share"><span class="pct">0.4%</span><span class="bar warm"><i style="width:0.4%"></i><b style="left:0.3%;width:0.4%"></b></span></div></td><td class="range">0.3% to 0.6%</td><td class="num count">19</td></tr>
+<tr><th scope="row"><span class="name mono">memcmp</span><span class="sub">libc.so.6</span></th><td class="wide"><div class="share"><span class="pct">0.4%</span><span class="bar warm"><i style="width:0.4%"></i><b style="left:0.2%;width:0.4%"></b></span></div></td><td class="range">0.2% to 0.6%</td><td class="num count">17</td></tr>
+<tr><th scope="row"><span class="name mono">freeSpace</span><span class="sub">speedtest1</span></th><td class="wide"><div class="share"><span class="pct">0.3%</span><span class="bar warm"><i style="width:0.3%"></i><b style="left:0.2%;width:0.3%"></b></span></div></td><td class="range">0.2% to 0.6%</td><td class="num count">16</td></tr>
+<tr><th scope="row"><span class="name mono">vdbeRecordCompareInt</span><span class="sub">speedtest1</span></th><td class="wide"><div class="share"><span class="pct">0.3%</span><span class="bar warm"><i style="width:0.3%"></i><b style="left:0.2%;width:0.3%"></b></span></div></td><td class="range">0.2% to 0.5%</td><td class="num count">15</td></tr>
+<tr><th scope="row"><span class="name mono">memcpy</span><span class="sub">libc.so.6</span></th><td class="wide"><div class="share"><span class="pct">0.3%</span><span class="bar warm"><i style="width:0.3%"></i><b style="left:0.2%;width:0.3%"></b></span></div></td><td class="range">0.2% to 0.5%</td><td class="num count">14</td></tr>
+<tr><th scope="row"><span class="name mono">pcache1Fetch</span><span class="sub">speedtest1</span></th><td class="wide"><div class="share"><span class="pct">0.3%</span><span class="bar warm"><i style="width:0.3%"></i><b style="left:0.2%;width:0.3%"></b></span></div></td><td class="range">0.2% to 0.5%</td><td class="num count">14</td></tr>
+<tr><th scope="row"><span class="name mono">getCellInfo</span><span class="sub">speedtest1</span></th><td class="wide"><div class="share"><span class="pct">0.3%</span><span class="bar warm"><i style="width:0.3%"></i><b style="left:0.2%;width:0.3%"></b></span></div></td><td class="range">0.2% to 0.5%</td><td class="num count">13</td></tr>
+<tr><th scope="row"><span class="name mono">btreeParseCellPtr</span><span class="sub">speedtest1</span></th><td class="wide"><div class="share"><span class="pct">0.2%</span><span class="bar warm"><i style="width:0.2%"></i><b style="left:0.1%;width:0.3%"></b></span></div></td><td class="range">0.1% to 0.4%</td><td class="num count">10</td></tr>
+<tr><th scope="row"><span class="name mono">sqlite3BtreeInsert</span><span class="sub">speedtest1</span></th><td class="wide"><div class="share"><span class="pct">0.2%</span><span class="bar warm"><i style="width:0.2%"></i><b style="left:0.1%;width:0.3%"></b></span></div></td><td class="range">0.1% to 0.3%</td><td class="num count">8</td></tr>
+<tr><th scope="row"><span class="name mono">sqlite3_str_vappendf</span><span class="sub">speedtest1</span></th><td class="wide"><div class="share"><span class="pct">0.2%</span><span class="bar warm"><i style="width:0.2%"></i><b style="left:0.1%;width:0.3%"></b></span></div></td><td class="range">0.1% to 0.3%</td><td class="num count">8</td></tr>
+<tr><th scope="row"><span class="name mono">balance_nonroot</span><span class="sub">speedtest1</span></th><td class="wide"><div class="share"><span class="pct">0.1%</span><span class="bar warm"><i style="width:0.1%"></i><b style="left:0.1%;width:0.2%"></b></span></div></td><td class="range">0.1% to 0.3%</td><td class="num count">7</td></tr>
+</tbody></table>
+</section>
+<section class="card" id="waiting">
+<h2>Time spent waiting</h2>
+<p class="intro">This was a CPU-only recording, which skips threads that are blocked. Record in wall-clock mode to see where a program waits.</p>
+<p class="empty">Nothing to show.</p>
+</section>
+<section class="card" id="states">
+<h2>What the threads were doing</h2>
+<p class="intro">Share of samples spent in each thread state. A state is what the QNX kernel says a thread is doing at that moment.</p>
+<table class="shares"><colgroup><col><col class="c-share"><col class="c-range"><col class="c-num"></colgroup><thead><tr><th scope="col">State</th><th scope="col">Share</th><th scope="col">95% range</th><th scope="col" class="num">Samples</th></tr></thead><tbody>
+<tr><th scope="row"><span class="name">RUNNING</span><span class="sub">Running on a CPU</span></th><td class="wide"><div class="share"><span class="pct">100.0%</span><span class="bar warm"><i style="width:100.0%"></i><b style="left:99.9%;width:0.1%"></b></span></div></td><td class="range">99.9% to 100.0%</td><td class="num count">4,667</td></tr>
+</tbody></table>
+</section>
+<section class="card" id="threads">
+<h2>Threads</h2>
+<p class="intro">How many samples came from each thread, and its share of all samples.</p>
+<table class="shares"><colgroup><col><col class="c-share"><col class="c-range"><col class="c-num"></colgroup><thead><tr><th scope="col">Thread</th><th scope="col">Share</th><td></td><th scope="col" class="num">Samples</th></tr></thead><tbody>
+<tr><th scope="row"><span class="name">thread 1</span></th><td class="wide"><div class="share"><span class="pct">100.0%</span><span class="bar warm"><i style="width:100.0%"></i></span></div></td><td></td><td class="num count">4,667</td></tr>
+</tbody></table>
+</section>
+<section class="card" id="modules">
+<h2>Modules and function names</h2>
+<p class="intro">A module is the program itself or a shared library it loaded. Function names come from a copy of each module on this machine, and only if it is the same build that ran on the target.</p>
+<table class="mods"><colgroup><col style="width:42%"><col></colgroup><thead><tr><th scope="col">Module</th><th scope="col">Function names</th></tr></thead><tbody>
+<tr><th scope="row"><span class="name mono">ldqnx-64.so.2</span><span class="sub mono">/proc/boot/ldqnx-64.so.2</span></th><td class="wide"><span class="pill ok">Names found</span><span class="sub">The local file is the same build that ran on the target.</span><span class="sub mono">Local file: /home/arvind/qnx800/target/qnx/x86_64/usr/lib/ldqnx-64.so.2</span></td></tr>
+<tr><th scope="row"><span class="name mono">libm.so.3</span><span class="sub mono">/proc/boot/libm.so.3</span></th><td class="wide"><span class="pill ok">Names found</span><span class="sub">The local file is the same build that ran on the target.</span><span class="sub mono">Local file: /home/arvind/qnx800/target/qnx/x86_64/lib/libm.so.3</span></td></tr>
+<tr><th scope="row"><span class="name mono">libc.so.6</span><span class="sub mono">/proc/boot/libc.so.6</span></th><td class="wide"><span class="pill ok">Names found</span><span class="sub">The local file is the same build that ran on the target.</span><span class="sub mono">Local file: /home/arvind/qnx800/target/qnx/x86_64/lib/libc.so.6</span></td></tr>
+<tr><th scope="row"><span class="name mono">libgcc_s.so.1</span><span class="sub mono">/proc/boot/libgcc_s.so.1</span></th><td class="wide"><span class="pill ok">Names found</span><span class="sub">The local file is the same build that ran on the target.</span><span class="sub mono">Local file: /home/arvind/qnx800/target/qnx/x86_64/lib/libgcc_s.so.1</span></td></tr>
+<tr><th scope="row"><span class="name mono">speedtest1</span><span class="sub mono">/data/nf/speedtest1</span></th><td class="wide"><span class="pill ok">Names found</span><span class="sub">The local file is the same build that ran on the target.</span><span class="sub mono">Local file: build/qnx/speedtest1</span></td></tr>
+</tbody></table>
+</section>
+<section class="card" id="recording">
+<h2>How the recording went</h2>
+<p class="intro">Facts about the run itself, so you can judge how far to trust the numbers above.</p>
+<dl class="facts">
+<dt>Finished</dt><dd>Yes, cleanly.</dd>
+<dt>Planned rate</dt><dd>About 499 samples per second for each thread.</dd>
+<dt>Dropped samples</dt><dd>42 planned samples were skipped (0.4% of all planned samples), usually because the sampler fell behind.</dd>
+<dt>Sampler cost</dt><dd>The sampler itself used 0.9% of one CPU.</dd>
+<dt>Stack note</dt><dd>6 samples had a stack cut short, so outer callers may be missing.</dd>
+<dt>Stack note</dt><dd>4,445 samples had one caller guessed from the top of the stack (used for leaf functions).</dd>
+<dt>Stack note</dt><dd>4,656 samples were taken while the thread was paused briefly, for an exact read.</dd>
+</dl>
+</section>
+<footer>Made by ntoflame. This page is one file with nothing to download, so it works offline.</footer>
+</main>
+</body>
+</html>

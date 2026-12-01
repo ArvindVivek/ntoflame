@@ -1,0 +1,713 @@
+{
+  "source": "st1-cpu.nfl",
+  "mode": "cpu",
+  "pid": 24285206,
+  "hz": 499,
+  "samples": 4667,
+  "durationS": 19.999373759,
+  "truncated": false,
+  "dropped": 42,
+  "dropShare": 0.004212215424731722,
+  "samplerCpuShare": 0.008628746383738206,
+  "flagCounts": {
+    "held": 4656,
+    "reused": 0,
+    "truncated": 6,
+    "bridged": 4445,
+    "scanned": 0,
+    "ipinval": 0
+  },
+  "threads": [
+    {
+      "tid": 1,
+      "name": "",
+      "samples": 4667
+    }
+  ],
+  "states": [
+    {
+      "state": "RUNNING",
+      "samples": 4667,
+      "share": {
+        "est": 1,
+        "lo": 0.9991775357999725,
+        "hi": 1
+      }
+    }
+  ],
+  "topSelf": [
+    {
+      "name": "MsgSendv",
+      "module": "libc.so.6",
+      "self": 1360,
+      "total": 1360,
+      "selfShare": {
+        "est": 0.29140775658881507,
+        "lo": 0.2785463016283451,
+        "hi": 0.3046123308545034
+      },
+      "totalShare": {
+        "est": 0.29140775658881507,
+        "lo": 0.2785463016283451,
+        "hi": 0.3046123308545034
+      }
+    },
+    {
+      "name": "MsgSendvnc",
+      "module": "libc.so.6",
+      "self": 1263,
+      "total": 1263,
+      "selfShare": {
+        "est": 0.2706235268909364,
+        "lo": 0.2580693842161092,
+        "hi": 0.2835549774406852
+      },
+      "totalShare": {
+        "est": 0.2706235268909364,
+        "lo": 0.2580693842161092,
+        "hi": 0.2835549774406852
+      }
+    },
+    {
+      "name": "ConnectDetach",
+      "module": "libc.so.6",
+      "self": 835,
+      "total": 835,
+      "selfShare": {
+        "est": 0.1789157917291622,
+        "lo": 0.16818470100535926,
+        "hi": 0.1901750429859591
+      },
+      "totalShare": {
+        "est": 0.1789157917291622,
+        "lo": 0.16818470100535926,
+        "hi": 0.1901750429859591
+      }
+    },
+    {
+      "name": "MsgSend",
+      "module": "libc.so.6",
+      "self": 424,
+      "total": 424,
+      "selfShare": {
+        "est": 0.09085065352474823,
+        "lo": 0.08293815454199328,
+        "hi": 0.09943617388738442
+      },
+      "totalShare": {
+        "est": 0.09085065352474823,
+        "lo": 0.08293815454199328,
+        "hi": 0.09943617388738442
+      }
+    },
+    {
+      "name": "ConnectAttach",
+      "module": "libc.so.6",
+      "self": 313,
+      "total": 313,
+      "selfShare": {
+        "est": 0.06706663809727877,
+        "lo": 0.06024027987721292,
+        "hi": 0.07460514069966986
+      },
+      "totalShare": {
+        "est": 0.06706663809727877,
+        "lo": 0.06024027987721292,
+        "hi": 0.07460514069966986
+      }
+    },
+    {
+      "name": "MsgSendnc",
+      "module": "libc.so.6",
+      "self": 113,
+      "total": 113,
+      "selfShare": {
+        "est": 0.02421255624598243,
+        "lo": 0.020178388796567276,
+        "hi": 0.0290293599740183
+      },
+      "totalShare": {
+        "est": 0.02421255624598243,
+        "lo": 0.020178388796567276,
+        "hi": 0.0290293599740183
+      }
+    },
+    {
+      "name": "sqlite3VdbeExec",
+      "module": "speedtest1",
+      "self": 62,
+      "total": 4643,
+      "selfShare": {
+        "est": 0.013284765373901865,
+        "lo": 0.01037730217558969,
+        "hi": 0.016992840284390114
+      },
+      "totalShare": {
+        "est": 0.9948575101778444,
+        "lo": 0.9923592365304167,
+        "hi": 0.9965417786528
+      }
+    },
+    {
+      "name": "sqlite3BtreeIndexMoveto",
+      "module": "speedtest1",
+      "self": 45,
+      "total": 108,
+      "selfShare": {
+        "est": 0.009642168416541676,
+        "lo": 0.007214123327974411,
+        "hi": 0.012876817028470131
+      },
+      "totalShare": {
+        "est": 0.023141204199700022,
+        "lo": 0.01920371642138692,
+        "hi": 0.027863090554041237
+      }
+    },
+    {
+      "name": "sqlite3BtreeTableMoveto",
+      "module": "speedtest1",
+      "self": 21,
+      "total": 29,
+      "selfShare": {
+        "est": 0.004499678594386115,
+        "lo": 0.002945003516028382,
+        "hi": 0.006869416223660499
+      },
+      "totalShare": {
+        "est": 0.006213841868437969,
+        "lo": 0.004330020019566941,
+        "hi": 0.008909906592373826
+      }
+    },
+    {
+      "name": "memmove",
+      "module": "libc.so.6",
+      "self": 19,
+      "total": 19,
+      "selfShare": {
+        "est": 0.004071137775873152,
+        "lo": 0.002607898169147822,
+        "hi": 0.006350144852478088
+      },
+      "totalShare": {
+        "est": 0.004071137775873152,
+        "lo": 0.002607898169147822,
+        "hi": 0.006350144852478088
+      }
+    },
+    {
+      "name": "memcmp",
+      "module": "libc.so.6",
+      "self": 17,
+      "total": 17,
+      "selfShare": {
+        "est": 0.0036425969573601886,
+        "lo": 0.002275544581886963,
+        "hi": 0.005826121721675974
+      },
+      "totalShare": {
+        "est": 0.0036425969573601886,
+        "lo": 0.002275544581886963,
+        "hi": 0.005826121721675974
+      }
+    },
+    {
+      "name": "freeSpace",
+      "module": "speedtest1",
+      "self": 16,
+      "total": 16,
+      "selfShare": {
+        "est": 0.0034283265481037067,
+        "lo": 0.002111395588921465,
+        "hi": 0.005562082355609987
+      },
+      "totalShare": {
+        "est": 0.0034283265481037067,
+        "lo": 0.002111395588921465,
+        "hi": 0.005562082355609987
+      }
+    },
+    {
+      "name": "vdbeRecordCompareInt",
+      "module": "speedtest1",
+      "self": 15,
+      "total": 15,
+      "selfShare": {
+        "est": 0.0032140561388472252,
+        "lo": 0.0019487587109098638,
+        "hi": 0.005296530874590102
+      },
+      "totalShare": {
+        "est": 0.0032140561388472252,
+        "lo": 0.0019487587109098638,
+        "hi": 0.005296530874590102
+      }
+    },
+    {
+      "name": "memcpy",
+      "module": "libc.so.6",
+      "self": 14,
+      "total": 14,
+      "selfShare": {
+        "est": 0.0029997857295907433,
+        "lo": 0.0017877779641613323,
+        "hi": 0.005029323262307148
+      },
+      "totalShare": {
+        "est": 0.0029997857295907433,
+        "lo": 0.0017877779641613323,
+        "hi": 0.005029323262307148
+      }
+    },
+    {
+      "name": "pcache1Fetch",
+      "module": "speedtest1",
+      "self": 14,
+      "total": 14,
+      "selfShare": {
+        "est": 0.0029997857295907433,
+        "lo": 0.0017877779641613323,
+        "hi": 0.005029323262307148
+      },
+      "totalShare": {
+        "est": 0.0029997857295907433,
+        "lo": 0.0017877779641613323,
+        "hi": 0.005029323262307148
+      }
+    },
+    {
+      "name": "getCellInfo",
+      "module": "speedtest1",
+      "self": 13,
+      "total": 13,
+      "selfShare": {
+        "est": 0.002785515320334262,
+        "lo": 0.0016286218685539469,
+        "hi": 0.004760290998883048
+      },
+      "totalShare": {
+        "est": 0.002785515320334262,
+        "lo": 0.0016286218685539469,
+        "hi": 0.004760290998883048
+      }
+    },
+    {
+      "name": "btreeParseCellPtr",
+      "module": "speedtest1",
+      "self": 10,
+      "total": 10,
+      "selfShare": {
+        "est": 0.002142704092564817,
+        "lo": 0.0011643025593599137,
+        "hi": 0.003940045230982623
+      },
+      "totalShare": {
+        "est": 0.002142704092564817,
+        "lo": 0.0011643025593599137,
+        "hi": 0.003940045230982623
+      }
+    },
+    {
+      "name": "sqlite3BtreeInsert",
+      "module": "speedtest1",
+      "self": 8,
+      "total": 149,
+      "selfShare": {
+        "est": 0.0017141632740518534,
+        "lo": 0.0008688458944991441,
+        "hi": 0.0033791251777804208
+      },
+      "totalShare": {
+        "est": 0.03192629097921577,
+        "lo": 0.027254773147649826,
+        "hi": 0.03736775654806924
+      }
+    },
+    {
+      "name": "sqlite3_str_vappendf",
+      "module": "speedtest1",
+      "self": 8,
+      "total": 8,
+      "selfShare": {
+        "est": 0.0017141632740518534,
+        "lo": 0.0008688458944991441,
+        "hi": 0.0033791251777804208
+      },
+      "totalShare": {
+        "est": 0.0017141632740518534,
+        "lo": 0.0008688458944991441,
+        "hi": 0.0033791251777804208
+      }
+    },
+    {
+      "name": "balance_nonroot",
+      "module": "speedtest1",
+      "self": 7,
+      "total": 74,
+      "selfShare": {
+        "est": 0.0014998928647953717,
+        "lo": 0.0007267359702279675,
+        "hi": 0.003093046743020112
+      },
+      "totalShare": {
+        "est": 0.015856010284979644,
+        "lo": 0.012649651658747901,
+        "hi": 0.019858751109609732
+      }
+    }
+  ],
+  "topTotal": [
+    {
+      "name": "_start",
+      "module": "speedtest1",
+      "self": 0,
+      "total": 4661,
+      "selfShare": {
+        "est": 0,
+        "lo": 0,
+        "hi": 0.000822464200027678
+      },
+      "totalShare": {
+        "est": 0.9987143775444611,
+        "lo": 0.9971977389250737,
+        "hi": 0.9994106667207099
+      }
+    },
+    {
+      "name": "main",
+      "module": "speedtest1",
+      "self": 0,
+      "total": 4661,
+      "selfShare": {
+        "est": 0,
+        "lo": 0,
+        "hi": 0.000822464200027678
+      },
+      "totalShare": {
+        "est": 0.9987143775444611,
+        "lo": 0.9971977389250737,
+        "hi": 0.9994106667207099
+      }
+    },
+    {
+      "name": "testset_main",
+      "module": "speedtest1",
+      "self": 0,
+      "total": 4661,
+      "selfShare": {
+        "est": 0,
+        "lo": 0,
+        "hi": 0.000822464200027678
+      },
+      "totalShare": {
+        "est": 0.9987143775444611,
+        "lo": 0.9971977389250737,
+        "hi": 0.9994106667207099
+      }
+    },
+    {
+      "name": "sqlite3_step",
+      "module": "speedtest1",
+      "self": 3,
+      "total": 4646,
+      "selfShare": {
+        "est": 0.0006428112277694451,
+        "lo": 0.00021863340959251733,
+        "hi": 0.0018883958675296186
+      },
+      "totalShare": {
+        "est": 0.9955003214056138,
+        "lo": 0.9931305837763394,
+        "hi": 0.9970549964839716
+      }
+    },
+    {
+      "name": "sqlite3VdbeExec",
+      "module": "speedtest1",
+      "self": 62,
+      "total": 4643,
+      "selfShare": {
+        "est": 0.013284765373901865,
+        "lo": 0.01037730217558969,
+        "hi": 0.016992840284390114
+      },
+      "totalShare": {
+        "est": 0.9948575101778444,
+        "lo": 0.9923592365304167,
+        "hi": 0.9965417786528
+      }
+    },
+    {
+      "name": "speedtest1_run.part.0",
+      "module": "speedtest1",
+      "self": 2,
+      "total": 4436,
+      "selfShare": {
+        "est": 0.00042854081851296334,
+        "lo": 0.00011752675689327783,
+        "hi": 0.001561314161197372
+      },
+      "totalShare": {
+        "est": 0.9505035354617527,
+        "lo": 0.943901527666465,
+        "hi": 0.9563644971972342
+      }
+    },
+    {
+      "name": "btreeBeginTrans",
+      "module": "speedtest1",
+      "self": 0,
+      "total": 3773,
+      "selfShare": {
+        "est": 0,
+        "lo": 0,
+        "hi": 0.000822464200027678
+      },
+      "totalShare": {
+        "est": 0.8084422541247054,
+        "lo": 0.7968999072994238,
+        "hi": 0.8194772355264002
+      }
+    },
+    {
+      "name": "sqlite3PagerSharedLock",
+      "module": "speedtest1",
+      "self": 0,
+      "total": 3773,
+      "selfShare": {
+        "est": 0,
+        "lo": 0,
+        "hi": 0.000822464200027678
+      },
+      "totalShare": {
+        "est": 0.8084422541247054,
+        "lo": 0.7968999072994238,
+        "hi": 0.8194772355264002
+      }
+    },
+    {
+      "name": "_connect_ctrl",
+      "module": "libc.so.6",
+      "self": 0,
+      "total": 2411,
+      "selfShare": {
+        "est": 0,
+        "lo": 0,
+        "hi": 0.000822464200027678
+      },
+      "totalShare": {
+        "est": 0.5166059567173773,
+        "lo": 0.5022608846198955,
+        "hi": 0.5309237132050446
+      }
+    },
+    {
+      "name": "_stat",
+      "module": "libc.so.6",
+      "self": 0,
+      "total": 2411,
+      "selfShare": {
+        "est": 0,
+        "lo": 0,
+        "hi": 0.000822464200027678
+      },
+      "totalShare": {
+        "est": 0.5166059567173773,
+        "lo": 0.5022608846198955,
+        "hi": 0.5309237132050446
+      }
+    },
+    {
+      "name": "unixAccess",
+      "module": "speedtest1",
+      "self": 0,
+      "total": 2410,
+      "selfShare": {
+        "est": 0,
+        "lo": 0,
+        "hi": 0.000822464200027678
+      },
+      "totalShare": {
+        "est": 0.5163916863081208,
+        "lo": 0.5020465877268827,
+        "hi": 0.5307098217390258
+      }
+    },
+    {
+      "name": "MsgSendv",
+      "module": "libc.so.6",
+      "self": 1360,
+      "total": 1360,
+      "selfShare": {
+        "est": 0.29140775658881507,
+        "lo": 0.2785463016283451,
+        "hi": 0.3046123308545034
+      },
+      "totalShare": {
+        "est": 0.29140775658881507,
+        "lo": 0.2785463016283451,
+        "hi": 0.3046123308545034
+      }
+    },
+    {
+      "name": "fcntl",
+      "module": "libc.so.6",
+      "self": 0,
+      "total": 1305,
+      "selfShare": {
+        "est": 0,
+        "lo": 0,
+        "hi": 0.000822464200027678
+      },
+      "totalShare": {
+        "est": 0.2796228840797086,
+        "lo": 0.2669314891718337,
+        "hi": 0.2926767835642831
+      }
+    },
+    {
+      "name": "MsgSendvnc",
+      "module": "libc.so.6",
+      "self": 1263,
+      "total": 1263,
+      "selfShare": {
+        "est": 0.2706235268909364,
+        "lo": 0.2580693842161092,
+        "hi": 0.2835549774406852
+      },
+      "totalShare": {
+        "est": 0.2706235268909364,
+        "lo": 0.2580693842161092,
+        "hi": 0.2835549774406852
+      }
+    },
+    {
+      "name": "pager_wait_on_lock",
+      "module": "speedtest1",
+      "self": 0,
+      "total": 904,
+      "selfShare": {
+        "est": 0,
+        "lo": 0,
+        "hi": 0.000822464200027678
+      },
+      "totalShare": {
+        "est": 0.19370044996785943,
+        "lo": 0.1826158627925265,
+        "hi": 0.20528887797196438
+      }
+    },
+    {
+      "name": "unixLock",
+      "module": "speedtest1",
+      "self": 0,
+      "total": 904,
+      "selfShare": {
+        "est": 0,
+        "lo": 0,
+        "hi": 0.000822464200027678
+      },
+      "totalShare": {
+        "est": 0.19370044996785943,
+        "lo": 0.1826158627925265,
+        "hi": 0.20528887797196438
+      }
+    },
+    {
+      "name": "ConnectDetach",
+      "module": "libc.so.6",
+      "self": 835,
+      "total": 835,
+      "selfShare": {
+        "est": 0.1789157917291622,
+        "lo": 0.16818470100535926,
+        "hi": 0.1901750429859591
+      },
+      "totalShare": {
+        "est": 0.1789157917291622,
+        "lo": 0.16818470100535926,
+        "hi": 0.1901750429859591
+      }
+    },
+    {
+      "name": "sqlite3VdbeHalt",
+      "module": "speedtest1",
+      "self": 0,
+      "total": 445,
+      "selfShare": {
+        "est": 0,
+        "lo": 0,
+        "hi": 0.000822464200027678
+      },
+      "totalShare": {
+        "est": 0.09535033211913435,
+        "lo": 0.08725370481956829,
+        "hi": 0.10411257914947064
+      }
+    },
+    {
+      "name": "MsgSend",
+      "module": "libc.so.6",
+      "self": 424,
+      "total": 424,
+      "selfShare": {
+        "est": 0.09085065352474823,
+        "lo": 0.08293815454199328,
+        "hi": 0.09943617388738442
+      },
+      "totalShare": {
+        "est": 0.09085065352474823,
+        "lo": 0.08293815454199328,
+        "hi": 0.09943617388738442
+      }
+    },
+    {
+      "name": "sqlite3BtreeCommitPhaseTwo",
+      "module": "speedtest1",
+      "self": 0,
+      "total": 404,
+      "selfShare": {
+        "est": 0,
+        "lo": 0,
+        "hi": 0.000822464200027678
+      },
+      "totalShare": {
+        "est": 0.0865652453396186,
+        "lo": 0.0788337708849832,
+        "hi": 0.0949767903637648
+      }
+    }
+  ],
+  "waits": [],
+  "modules": [
+    {
+      "path": "/proc/boot/ldqnx-64.so.2",
+      "file": "/home/arvind/qnx800/target/qnx/x86_64/usr/lib/ldqnx-64.so.2",
+      "status": "ok"
+    },
+    {
+      "path": "/proc/boot/libm.so.3",
+      "file": "/home/arvind/qnx800/target/qnx/x86_64/lib/libm.so.3",
+      "status": "ok"
+    },
+    {
+      "path": "/proc/boot/libc.so.6",
+      "file": "/home/arvind/qnx800/target/qnx/x86_64/lib/libc.so.6",
+      "status": "ok"
+    },
+    {
+      "path": "/proc/boot/libgcc_s.so.1",
+      "file": "/home/arvind/qnx800/target/qnx/x86_64/lib/libgcc_s.so.1",
+      "status": "ok"
+    },
+    {
+      "path": "/data/nf/speedtest1",
+      "file": "build/qnx/speedtest1",
+      "status": "ok"
+    }
+  ],
+  "warnings": [
+    "This run counts only time on the CPU, so time spent blocked or waiting is not shown."
+  ]
+}

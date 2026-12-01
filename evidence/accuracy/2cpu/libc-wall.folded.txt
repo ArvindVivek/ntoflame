@@ -1,0 +1,35 @@
+tid 1;_start;main;timer_timeout;TimerTimeout;[SLEEP] 9473
+tid 3;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r;[MUTEX: waiting for a lock] 5006
+tid 2;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r;[MUTEX: waiting for a lock] 4704
+tid 2;__thread_entry;worker_main;libc_work;write;MsgSendv;[READY: preempted] 3335
+tid 3;__thread_entry;worker_main;libc_work;write;MsgSendv;[READY: preempted] 2411
+tid 3;__thread_entry;worker_main;libc_work;write;MsgSendv;[REPLY: waiting on procnto-smp-instr] 1045
+tid 2;__thread_entry;worker_main;libc_work;write;MsgSendv;[REPLY: waiting on procnto-smp-instr] 721
+tid 3;__thread_entry;worker_main;libc_work;write;MsgSendv 630
+tid 2;__thread_entry;worker_main;libc_work;write;MsgSendv 390
+tid 3;__thread_entry;worker_main;libc_work;write;MsgSendv;[MUTEX: waiting for a lock] 198
+tid 2;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r;[READY: preempted] 189
+tid 3;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r;[READY: preempted] 156
+tid 2;__thread_entry;worker_main;libc_work;write;MsgSendv;[MUTEX: waiting for a lock] 147
+tid 1;_start;main;timer_timeout;TimerTimeout;[READY: preempted] 66
+tid 3;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r 47
+tid 3;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r;[REPLY: waiting on procnto-smp-instr] 34
+tid 2;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r;[REPLY: waiting on procnto-smp-instr] 27
+tid 2;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r 23
+tid 1;_start;main;timer_timeout;TimerTimeout 19
+tid 3;__thread_entry;worker_main;libc_work;SyncMutexUnlock_r 12
+tid 3;__thread_entry;worker_main;libc_work;SyncMutexUnlock_r;[READY: preempted] 8
+tid 2;__thread_entry;worker_main;libc_work;SyncMutexUnlock_r;[READY: preempted] 7
+tid 3;__thread_entry;worker_main;libc_work;SyncMutexUnlock_r;[REPLY: waiting on procnto-smp-instr] 5
+tid 2;__thread_entry;worker_main;libc_work;SyncMutexUnlock_r 4
+tid 2;__thread_entry;worker_main;libc_work;SyncMutexUnlock_r;[REPLY: waiting on procnto-smp-instr] 4
+tid 2;__thread_entry;worker_main;libc_work;[READY: preempted] 2
+tid 2;__thread_entry;worker_main;libc_work;write;[READY: preempted] 2
+tid 3;__thread_entry;worker_main;libc_work;write 2
+tid 2;__thread_entry;worker_main;libc_work 1
+tid 2;__thread_entry;worker_main;libc_work;write 1
+tid 2;__thread_entry;worker_main;libc_work;write;libc.so.6+0x25b30;[READY: preempted] 1
+tid 3;__thread_entry;worker_main;libc_work 1
+tid 3;__thread_entry;worker_main;libc_work;[READY: preempted] 1
+tid 3;__thread_entry;worker_main;libc_work;write;[READY: preempted] 1
+tid 3;__thread_entry;worker_main;libc_work;write;[REPLY: waiting on procnto-smp-instr] 1

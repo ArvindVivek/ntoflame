@@ -1,0 +1,3 @@
+tid 2;__thread_entry;worker_main;spin_a 6950
+tid 2;__thread_entry;worker_main;spin_b 2971
+tid 1;_start;main;timer_timeout;TimerTimeout 2

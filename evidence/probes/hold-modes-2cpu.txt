@@ -1,0 +1,19 @@
+Hold modes compared on one workload (2026-11-30, 2 vCPUs, development run on a busy PC)
+
+Workload: speedtest1 --size 100 /data/nf/st1.db on the QNX 8.0 guest, a fresh run per
+recording. Agent built from commit 703b895, where --hold auto still meant "hold RUNNING
+threads only". Each recording: ntoflame record ... -d 10 --mode wall --hold <mode>.
+The lines are the agent's own summaries, copied from the terminal.
+
+== hold always
+recorded 4983 samples of process 17444886 over 10.0 s at 499 per second (4983 ticks, 0 skipped because the agent fell behind, 0.0%); 4702 threads paused for their sample, 0 pauses failed, 281 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address
+== hold auto (RUNNING threads only, as it was then)
+recorded 4986 samples of process 17793046 over 10.0 s at 499 per second (4986 ticks, 0 skipped because the agent fell behind, 0.0%); 1898 threads paused for their sample, 0 pauses failed, 280 idle stacks reused, 558 stacks cut short, 0 with no valid instruction address
+== hold never
+recorded 4985 samples of process 18141206 over 10.0 s at 499 per second (4985 ticks, 0 skipped because the agent fell behind, 0.0%); 0 threads paused for their sample, 0 pauses failed, 283 idle stacks reused, 842 stacks cut short, 0 with no valid instruction address
+
+Decision (commit 227d361): --hold auto holds for every fresh stack read. The old
+RUNNING-only behavior no longer exists in the agent, so the middle line cannot be
+reproduced with the current build; "always" and "never" can:
+
+  ntoflame record root@127.0.0.1 --port 2301 -p <pid of speedtest1> -d 10 --mode wall --hold never

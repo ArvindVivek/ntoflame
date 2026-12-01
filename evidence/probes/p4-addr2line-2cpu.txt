@@ -1,0 +1,3 @@
+$ ntox86_64-addr2line -f -e build/qnx/nftarget 0x1073
+spin_a
+??:?

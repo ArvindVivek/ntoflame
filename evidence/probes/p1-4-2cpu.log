@@ -1,0 +1,17 @@
+nfprobe: pid 20639766 cmd basic ctl_writable=1 cycles_per_sec=3187274865 ncpu=2
+  thread tid=1 state=NANOSLEEP prio=10 last_cpu=1 ip=0x1e119ab98a sp=0x36a9c47ac8 stkbase=0x36a9bc7000 stksize=528384 flags=0x10000 blocked.pid=-1
+  thread tid=2 state=RUNNING prio=10 last_cpu=1 ip=0x421e9580b5 sp=0x36a9c89cc0 stkbase=0x36a9c49000 stksize=266240 flags=0x10000 blocked.pid=-1
+RESULT P1 PASS threads=2 info_threads_found=1/1 ipinval=0
+  tid=1 rip=0x1e119ab98a rsp=0x36a9c47ac8 rbp=0x36a9c47b10 (state NANOSLEEP)
+  tid=2 rip=0x421e9580b5 rsp=0x36a9c89cc0 rbp=0x36a9c89cc0 (state RUNNING)
+RESULT P2 PASS getgreg_ok=2/2 rip_eq_tidstatus=2 rsp_eq_tidstatus=2 (running threads may differ)
+  tid=1 [rbp]=0x36a9c47c20 [rbp+8]=0x421e958b1b (return address in text)
+  tid=2 [rbp]=0x36a9c89cf0 [rbp+8]=0x421e9582b9 (return address in text)
+RESULT P3 PASS valid_saved_frames=2/2
+  map vaddr=0x1e1191f000 size=0x38000 off=0x362000 flags=0x10531 /proc/boot/ldqnx-64.so.2
+  map vaddr=0x1e1195b000 size=0xa7000 off=0x2b5000 flags=0x10531 /proc/boot/libc.so.6
+  map vaddr=0x1e11a0e000 size=0x1c000 off=0x39d000 flags=0x10531 /proc/boot/libgcc_s.so.1
+  map vaddr=0x421e957000 size=0x3000 off=0x0 flags=0x1000531 /data/nf/nftarget
+  CHECK on host: ntox86_64-addr2line -f -e nftarget 0x1073   (expect: spin_a)
+  MAPDEBUG_BASE vaddr=0x421e957000 path=./nftarget
+RESULT P4 PASS exec_maps=4 with_path=4 target_text_located=1 base_ok=1

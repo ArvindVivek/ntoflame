@@ -1,0 +1,442 @@
+{
+  "source": "reply-wall.nfl",
+  "mode": "wall",
+  "pid": 22421526,
+  "hz": 499,
+  "samples": 29943,
+  "durationS": 19.999925575,
+  "truncated": false,
+  "dropped": 6,
+  "dropShare": 0.0006007810153199159,
+  "samplerCpuShare": 0.011931638050608095,
+  "flagCounts": {
+    "held": 3966,
+    "reused": 25977,
+    "truncated": 0,
+    "bridged": 29943,
+    "scanned": 0,
+    "ipinval": 0
+  },
+  "threads": [
+    {
+      "tid": 1,
+      "name": "",
+      "samples": 9981
+    },
+    {
+      "tid": 2,
+      "name": "",
+      "samples": 9981
+    },
+    {
+      "tid": 3,
+      "name": "",
+      "samples": 9981
+    }
+  ],
+  "states": [
+    {
+      "state": "SLEEP",
+      "samples": 19742,
+      "share": {
+        "est": 0.6593193734762716,
+        "lo": 0.6539310244269609,
+        "hi": 0.6646668473432626
+      }
+    },
+    {
+      "state": "REPLY",
+      "samples": 9959,
+      "share": {
+        "est": 0.3325986040142938,
+        "lo": 0.32728380780610133,
+        "hi": 0.3379563489388423
+      }
+    },
+    {
+      "state": "READY",
+      "samples": 114,
+      "share": {
+        "est": 0.0038072337441138163,
+        "lo": 0.0031704668545139455,
+        "hi": 0.004571304484738071
+      }
+    },
+    {
+      "state": "RUNNING",
+      "samples": 112,
+      "share": {
+        "est": 0.003740440169655679,
+        "lo": 0.0031097780037306543,
+        "hi": 0.004498423323250018
+      }
+    },
+    {
+      "state": "RECEIVE",
+      "samples": 10,
+      "share": {
+        "est": 0.00033396787229068566,
+        "lo": 0.0001814186535618351,
+        "hi": 0.0006147120475802848
+      }
+    },
+    {
+      "state": "SEND",
+      "samples": 6,
+      "share": {
+        "est": 0.00020038072337441137,
+        "lo": 0.00009183816218997611,
+        "hi": 0.00043715251440945536
+      }
+    }
+  ],
+  "topSelf": [
+    {
+      "name": "TimerTimeout",
+      "module": "libc.so.6",
+      "self": 19929,
+      "total": 19929,
+      "selfShare": {
+        "est": 0.6655645726881074,
+        "lo": 0.6601997181523149,
+        "hi": 0.6708869497652794
+      },
+      "totalShare": {
+        "est": 0.6655645726881074,
+        "lo": 0.6601997181523149,
+        "hi": 0.6708869497652794
+      }
+    },
+    {
+      "name": "MsgSend",
+      "module": "libc.so.6",
+      "self": 9981,
+      "total": 9981,
+      "selfShare": {
+        "est": 0.3333333333333333,
+        "lo": 0.32801549383873413,
+        "hi": 0.3386939330411943
+      },
+      "totalShare": {
+        "est": 0.3333333333333333,
+        "lo": 0.32801549383873413,
+        "hi": 0.3386939330411943
+      }
+    },
+    {
+      "name": "MsgReply",
+      "module": "libc.so.6",
+      "self": 21,
+      "total": 21,
+      "selfShare": {
+        "est": 0.0007013325318104398,
+        "lo": 0.000458777704183778,
+        "hi": 0.0010719880644507347
+      },
+      "totalShare": {
+        "est": 0.0007013325318104398,
+        "lo": 0.000458777704183778,
+        "hi": 0.0010719880644507347
+      }
+    },
+    {
+      "name": "MsgReceive",
+      "module": "libc.so.6",
+      "self": 12,
+      "total": 12,
+      "selfShare": {
+        "est": 0.00040076144674882274,
+        "lo": 0.000229272938327953,
+        "hi": 0.000700427775085511
+      },
+      "totalShare": {
+        "est": 0.00040076144674882274,
+        "lo": 0.000229272938327953,
+        "hi": 0.000700427775085511
+      }
+    }
+  ],
+  "topTotal": [
+    {
+      "name": "__thread_entry",
+      "module": "libc.so.6",
+      "self": 0,
+      "total": 19962,
+      "selfShare": {
+        "est": 0,
+        "lo": 1.3552527156068805e-20,
+        "hi": 0.0001282806397853989
+      },
+      "totalShare": {
+        "est": 0.6666666666666666,
+        "lo": 0.6613060669588057,
+        "hi": 0.6719845061612658
+      }
+    },
+    {
+      "name": "TimerTimeout",
+      "module": "libc.so.6",
+      "self": 19929,
+      "total": 19929,
+      "selfShare": {
+        "est": 0.6655645726881074,
+        "lo": 0.6601997181523149,
+        "hi": 0.6708869497652794
+      },
+      "totalShare": {
+        "est": 0.6655645726881074,
+        "lo": 0.6601997181523149,
+        "hi": 0.6708869497652794
+      }
+    },
+    {
+      "name": "timer_timeout",
+      "module": "libc.so.6",
+      "self": 0,
+      "total": 19929,
+      "selfShare": {
+        "est": 0,
+        "lo": 1.3552527156068805e-20,
+        "hi": 0.0001282806397853989
+      },
+      "totalShare": {
+        "est": 0.6655645726881074,
+        "lo": 0.6601997181523149,
+        "hi": 0.6708869497652794
+      }
+    },
+    {
+      "name": "MsgSend",
+      "module": "libc.so.6",
+      "self": 9981,
+      "total": 9981,
+      "selfShare": {
+        "est": 0.3333333333333333,
+        "lo": 0.32801549383873413,
+        "hi": 0.3386939330411943
+      },
+      "totalShare": {
+        "est": 0.3333333333333333,
+        "lo": 0.32801549383873413,
+        "hi": 0.3386939330411943
+      }
+    },
+    {
+      "name": "_start",
+      "module": "nftarget",
+      "self": 0,
+      "total": 9981,
+      "selfShare": {
+        "est": 0,
+        "lo": 1.3552527156068805e-20,
+        "hi": 0.0001282806397853989
+      },
+      "totalShare": {
+        "est": 0.3333333333333333,
+        "lo": 0.32801549383873413,
+        "hi": 0.3386939330411943
+      }
+    },
+    {
+      "name": "client_call",
+      "module": "nftarget",
+      "self": 0,
+      "total": 9981,
+      "selfShare": {
+        "est": 0,
+        "lo": 1.3552527156068805e-20,
+        "hi": 0.0001282806397853989
+      },
+      "totalShare": {
+        "est": 0.3333333333333333,
+        "lo": 0.32801549383873413,
+        "hi": 0.3386939330411943
+      }
+    },
+    {
+      "name": "main",
+      "module": "nftarget",
+      "self": 0,
+      "total": 9981,
+      "selfShare": {
+        "est": 0,
+        "lo": 1.3552527156068805e-20,
+        "hi": 0.0001282806397853989
+      },
+      "totalShare": {
+        "est": 0.3333333333333333,
+        "lo": 0.32801549383873413,
+        "hi": 0.3386939330411943
+      }
+    },
+    {
+      "name": "server_main",
+      "module": "nftarget",
+      "self": 0,
+      "total": 9981,
+      "selfShare": {
+        "est": 0,
+        "lo": 1.3552527156068805e-20,
+        "hi": 0.0001282806397853989
+      },
+      "totalShare": {
+        "est": 0.3333333333333333,
+        "lo": 0.32801549383873413,
+        "hi": 0.3386939330411943
+      }
+    },
+    {
+      "name": "worker_main",
+      "module": "nftarget",
+      "self": 0,
+      "total": 9981,
+      "selfShare": {
+        "est": 0,
+        "lo": 1.3552527156068805e-20,
+        "hi": 0.0001282806397853989
+      },
+      "totalShare": {
+        "est": 0.3333333333333333,
+        "lo": 0.32801549383873413,
+        "hi": 0.3386939330411943
+      }
+    },
+    {
+      "name": "MsgReply",
+      "module": "libc.so.6",
+      "self": 21,
+      "total": 21,
+      "selfShare": {
+        "est": 0.0007013325318104398,
+        "lo": 0.000458777704183778,
+        "hi": 0.0010719880644507347
+      },
+      "totalShare": {
+        "est": 0.0007013325318104398,
+        "lo": 0.000458777704183778,
+        "hi": 0.0010719880644507347
+      }
+    },
+    {
+      "name": "MsgReceive",
+      "module": "libc.so.6",
+      "self": 12,
+      "total": 12,
+      "selfShare": {
+        "est": 0.00040076144674882274,
+        "lo": 0.000229272938327953,
+        "hi": 0.000700427775085511
+      },
+      "totalShare": {
+        "est": 0.00040076144674882274,
+        "lo": 0.000229272938327953,
+        "hi": 0.000700427775085511
+      }
+    }
+  ],
+  "waits": [
+    {
+      "label": "[SLEEP]",
+      "caller": "TimerTimeout",
+      "samples": 19742,
+      "share": {
+        "est": 0.6593193734762716,
+        "lo": 0.6539310244269609,
+        "hi": 0.6646668473432626
+      }
+    },
+    {
+      "label": "[REPLY: waiting on nftarget]",
+      "caller": "MsgSend",
+      "samples": 9959,
+      "share": {
+        "est": 0.3325986040142938,
+        "lo": 0.32728380780610133,
+        "hi": 0.3379563489388423
+      }
+    },
+    {
+      "label": "[READY: preempted]",
+      "caller": "TimerTimeout",
+      "samples": 96,
+      "share": {
+        "est": 0.003206091573990582,
+        "lo": 0.0026263749918040884,
+        "hi": 0.00391326623700583
+      }
+    },
+    {
+      "label": "[READY: preempted]",
+      "caller": "MsgSend",
+      "samples": 13,
+      "share": {
+        "est": 0.00043415823397789134,
+        "lo": 0.00025375000663585014,
+        "hi": 0.0007427357129132859
+      }
+    },
+    {
+      "label": "[RECEIVE: idle, waiting for a message]",
+      "caller": "TimerTimeout",
+      "samples": 6,
+      "share": {
+        "est": 0.00020038072337441137,
+        "lo": 0.00009183816218997611,
+        "hi": 0.00043715251440945536
+      }
+    },
+    {
+      "label": "[SEND: waiting for nftarget to receive]",
+      "caller": "MsgSend",
+      "samples": 6,
+      "share": {
+        "est": 0.00020038072337441137,
+        "lo": 0.00009183816218997611,
+        "hi": 0.00043715251440945536
+      }
+    },
+    {
+      "label": "[READY: preempted]",
+      "caller": "MsgReply",
+      "samples": 5,
+      "share": {
+        "est": 0.00016698393614534283,
+        "lo": 0.00007132654646489826,
+        "hi": 0.00039087912399886116
+      }
+    },
+    {
+      "label": "[RECEIVE: idle, waiting for a message]",
+      "caller": "MsgReceive",
+      "samples": 4,
+      "share": {
+        "est": 0.00013358714891627426,
+        "lo": 0.000051949780832842097,
+        "hi": 0.0003434708834952452
+      }
+    }
+  ],
+  "modules": [
+    {
+      "path": "/data/nf/nftarget",
+      "file": "build/qnx/nftarget",
+      "status": "ok"
+    },
+    {
+      "path": "/proc/boot/ldqnx-64.so.2",
+      "file": "/home/arvind/qnx800/target/qnx/x86_64/usr/lib/ldqnx-64.so.2",
+      "status": "ok"
+    },
+    {
+      "path": "/proc/boot/libc.so.6",
+      "file": "/home/arvind/qnx800/target/qnx/x86_64/lib/libc.so.6",
+      "status": "ok"
+    },
+    {
+      "path": "/proc/boot/libgcc_s.so.1",
+      "file": "/home/arvind/qnx800/target/qnx/x86_64/lib/libgcc_s.so.1",
+      "status": "ok"
+    }
+  ],
+  "warnings": []
+}

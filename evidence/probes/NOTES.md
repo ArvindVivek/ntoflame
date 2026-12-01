@@ -1,0 +1,109 @@
+# Probe notes (Day 0, 2026-11-30)
+
+What the probes in `docs/qnx-probes.md` found on a real QNX 8.0 guest, and what was decided
+from each result. Every line below was seen by running it; nothing here is inferred unless
+it says so.
+
+## Setup
+
+- Guest: QNX 8.0.0 x86_64 (`uname -a` in `guest-info-<n>cpu.txt`), built with `mkqnximage
+  --type=qemu` (all options in `mkqnximage-options.txt`; the non-default ones are
+  `--data-size=400`, `--secure-procfs=no`, the hostname and the ssh key).
+- It runs under QEMU 10.2.1 with KVM, inside WSL2 (Ubuntu) on Windows 11. KVM in WSL2 is
+  nested under Hyper-V. There is no VMware and no QNX hardware anywhere in this project.
+- The runs were taken while four other QNX guests were building and testing on the same
+  PC. Treat every number here as a development number. The command for a run on a quiet
+  machine is in `docs/windows-runbook.md` section 7.
+- Produced by `scripts/qnx-probes.sh`, once per CPU count. Files are named
+  `<check>-<n>cpu.log`.
+
+## Results
+
+| Check | 2 vCPUs | 1 vCPU | File |
+|---|---|---|---|
+| P1 thread list | PASS | PASS | `p1-4-*.log` |
+| P2 registers | PASS | PASS | `p1-4-*.log` |
+| P3 stack read and saved frames | PASS | PASS | `p1-4-*.log` |
+| P4 mappings and load base | PASS, and `addr2line` on the host names `spin_a` | PASS | `p1-4-*.log`, `p4-addr2line-*.txt` |
+| P5-A other CPU, no hold | **FAIL**, `phase_agree` 0.798 | cannot run | `p5-nohold-2cpu.log`, `.csv` |
+| P5-B other CPU, hold only | **FAIL**, `phase_agree` 0.807 | cannot run | `p5-hold-2cpu.log`, `.csv` |
+| P5-B other CPU, hold then wait until stopped | PASS, `phase_agree` 1.000, `greg_agree` 1.000 | cannot run | `p5-hold-2cpu.log` |
+| P5-C same CPU, probe at higher priority | PASS, 1.000 | PASS, 1.000 | `p5-samecpu-*.log`, `.csv` |
+| P6 frame-pointer walk out of libc | PASS, `reach_root` 1.000 | PASS, `reach_root` 1.000 | `p6-*.log`, `.csv` |
+| P8 libunwind-nto | FAIL, 0 stacks | FAIL, 0 stacks | `p8-unwind-*.log` |
+| P9 libbacktrace | FAIL, 0 stacks | FAIL, 0 stacks | `p9-bt-*.log` |
+| P10 reply: server is our own process | PASS | PASS | `p10-reply-*.log` |
+| P10 fsync: server name | `/proc/boot/devb-eide` | `/proc/boot/devb-eide` | `p10-fsync-*.log` |
+| P11 as `qnxuser` | own process PASS; root's processes refused | same | `p11-*.log` |
+
+P7 (cost per operation) is internal and stays in `evidence/raw/` (gitignored), with the
+`cost_us` fields removed from the logs here (`docs/design.md` section 9).
+
+## What each result decided
+
+**P5: a running thread on another CPU must be stopped before it is read.** Without a hold,
+about one sample in five reports a stale instruction pointer (the phase the target says it
+is in disagrees with the address read). A hold alone is not enough either: the hold devctl
+returns before the thread has left its CPU, so the registers read straight after it are
+still stale about as often. Holding and then polling the thread's status until it is no
+longer RUNNING gives 2,000 of 2,000 in agreement, after 2 to 3 polls on average. The agent
+does exactly that (`target/qnx/procfs.c`). On one CPU the question does not arise: the
+probe cannot run while the target does.
+
+**The default hold mode is wider than the probes alone suggested.** `docs/qnx-probes.md`
+planned "hold RUNNING threads only", on the reasoning that a blocked thread cannot change.
+That is true only while it stays blocked. Recording SQLite's speedtest1 showed threads
+that block on the disk driver for a fraction of a millisecond, get their reply, and run on
+between the agent's register read and its stack read. See `hold-modes-2cpu.txt`: with no
+holds 842 of 4,985 wall-mode stacks were cut short, with RUNNING-only holds 558 of 4,986,
+with every read held 0 of 4,983. `--hold auto` now holds for every fresh stack read. A
+thread that stays blocked in one place is read once and then reused, so it is held once.
+
+**P6: frame pointers are enough; no unwinder is needed.** Every stack out of libc's mutex
+code reached `worker_main`. QNX's libc is built with frame pointers on x86_64 (checked by
+disassembling `read`, `write`, `lseek`, `fsync` from the SDP's `libc.so.6`), except the
+kernel-call stubs (`MsgSend`, `MsgSendv` and the like), which are a few instructions with
+no frame. The walker's "bridge" covers those: the return address is still at `[sp]`.
+
+**P8 and P9: not used.** Both libraries link from the SDP, but the default image does not
+ship them. Pushed to the guest and loaded with `LD_LIBRARY_PATH`, each returned 0 stacks
+for another process. We did not look into why, because P6 passed.
+
+**P10: the server name works.** A thread blocked in `fsync()` is in state REPLY with
+`blocked.pid` naming the disk driver, and `/proc/<pid>/exefile` gives
+`/proc/boot/devb-eide`. The flame graph leaf is therefore `[REPLY: waiting on devb-eide]`.
+
+**P11: non-root works for your own processes only.** As `qnxuser`, P1 to P4 pass on the
+user's own process. Opening `/proc/<pid>/as` of a root process fails with "Operation not
+permitted", and the agent exits with status 3 and a message naming the abilities that
+would be needed (`PROCMGR_AID_XPROCESS_DEBUG`, `PROCMGR_AID_XPROCESS_MEM_READ`).
+
+## Things QNX did differently from what the Mac-side code assumed
+
+Each of these was a bug or a wrong guess found on the guest, with the commit that fixed it.
+
+1. **gcc 12.2 from the SDP drops the frame of a leaf function even with
+   `-fno-omit-frame-pointer`.** P5's frame check failed in every variant until the probe
+   target forced a frame in its two spin functions (`9b28afd`). The agent does not depend
+   on this: the bridge handles frameless leaves.
+2. **A pthread's entry frame does not end in a zero frame pointer.** libc's
+   `__thread_entry` leaves a non-zero value there, so every thread sample was flagged "cut
+   short". The walker now treats a bad link within 4,096 bytes of the stack top as the end
+   of the chain; the entry frame was measured 1,952 bytes below the top (`9c13a5d`).
+3. **Libraries in `/proc/boot` run in place from the boot image.** Their mapping offset is
+   an offset into the image, not into the ELF file (`libc.so.6` text at offset 0x2b5000),
+   so libc frames did not resolve. The symbolizer now recognizes that case (`dbc84bf`).
+4. **The guest has no `sha256sum`, and QNX's `sh` exits 126, not 127, for a missing
+   command.** `record` now verifies the pushed agent with `openssl dgst -sha256`, which the
+   image does have, and says so plainly if neither tool exists (`182d6c2`, `f2f9c27`).
+5. **Writing the recording every tick stalls behind a busy filesystem server.** Recording
+   the fsync workload, the agent skipped 72.4% of its ticks; with a memory buffer in front
+   of the file, 0.1% (`703b895`). Both agent summary lines are in
+   `sink-buffer-2cpu.txt`.
+6. **`stop` is an alias in QNX's `sh`**, so a shell function of that name is a syntax
+   error (`b18f71b`).
+
+Guest facts that shaped the scripts: the root filesystem is read-only, `/tmp` is a link to
+`/data/var/tmp`, and `/data` is the only place with room (hence `--data-size=400`). The
+image has `openssl`, `mktemp`, `tar`, `slay`, `on` and `pidin`. Logging in as `qnxuser`
+with the root ssh key does not work, so P11 runs through `su - qnxuser`.

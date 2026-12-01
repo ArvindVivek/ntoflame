@@ -1,0 +1,15 @@
+tid 3;__thread_entry;worker_main;client_call;MsgSend;[REPLY: waiting on nftarget] 9959
+tid 2;__thread_entry;server_main;timer_timeout;TimerTimeout;[SLEEP] 9911
+tid 1;_start;main;timer_timeout;TimerTimeout;[SLEEP] 9831
+tid 1;_start;main;timer_timeout;TimerTimeout;[READY: preempted] 76
+tid 1;_start;main;timer_timeout;TimerTimeout 74
+tid 2;__thread_entry;server_main;timer_timeout;TimerTimeout;[READY: preempted] 20
+tid 2;__thread_entry;server_main;MsgReply 16
+tid 3;__thread_entry;worker_main;client_call;MsgSend;[READY: preempted] 13
+tid 2;__thread_entry;server_main;timer_timeout;TimerTimeout 11
+tid 2;__thread_entry;server_main;MsgReceive 8
+tid 2;__thread_entry;server_main;timer_timeout;TimerTimeout;[RECEIVE: idle, waiting for a message] 6
+tid 3;__thread_entry;worker_main;client_call;MsgSend;[SEND: waiting for nftarget to receive] 6
+tid 2;__thread_entry;server_main;MsgReply;[READY: preempted] 5
+tid 2;__thread_entry;server_main;MsgReceive;[RECEIVE: idle, waiting for a message] 4
+tid 3;__thread_entry;worker_main;client_call;MsgSend 3

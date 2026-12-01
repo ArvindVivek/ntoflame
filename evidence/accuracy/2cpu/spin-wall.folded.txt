@@ -1,0 +1,7 @@
+tid 1;_start;main;timer_timeout;TimerTimeout;[SLEEP] 8780
+tid 2;__thread_entry;worker_main;spin_a 7009
+tid 2;__thread_entry;worker_main;spin_b 2900
+tid 1;_start;main;timer_timeout;TimerTimeout;[READY: preempted] 1185
+tid 2;__thread_entry;worker_main;spin_a;[READY: preempted] 52
+tid 2;__thread_entry;worker_main;spin_b;[READY: preempted] 14
+tid 1;_start;main;timer_timeout;TimerTimeout 10
