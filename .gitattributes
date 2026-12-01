@@ -1,0 +1,6 @@
+# Every text file is LF in the working tree on every OS. The golden files, the
+# prompt (its bytes are hashed to find the recorded AI reply) and the shell
+# scripts all break if Git for Windows checks them out with CRLF.
+* text=auto eol=lf
+*.o binary
+*.nfl binary
