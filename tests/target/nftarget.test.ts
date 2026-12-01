@@ -92,3 +92,23 @@ test("libc, fsync and sleep modes run and exit cleanly", () => {
 test("unknown mode prints usage and fails", () => {
   assert.throws(() => run(["bogus"]), /usage: nftarget/);
 });
+
+// contend and contend3 print each worker's own CPU share. On a multi-core host the
+// workers do not compete, so only the shape of the line and the range are checked
+// here; on one QNX CPU the shares are about 0.5 and 0.33 (evidence/accuracy/1cpu).
+test("contend modes print one share per worker, each between 0 and 1", () => {
+  const two = /truth contend running_1 ([\d.]+) running_2 ([\d.]+) running_both ([\d.]+) ready_both ([\d.]+)/.exec(
+    run(["contend", "-t", "0.3"]),
+  );
+  assert.ok(two, "no truth line for contend");
+  for (const x of two.slice(1).map(Number)) assert.ok(x >= 0 && x <= 1.0001, `share out of range: ${x}`);
+  const three =
+    /truth contend3 running_1 ([\d.]+) running_2 ([\d.]+) running_3 ([\d.]+) running_all ([\d.]+) ready_all ([\d.]+)/.exec(
+      run(["contend3", "-t", "0.3"]),
+    );
+  assert.ok(three, "no truth line for contend3");
+  const v = three.slice(1).map(Number) as number[];
+  for (const x of v) assert.ok(x >= 0 && x <= 1.0001, `share out of range: ${x}`);
+  assert.ok(Math.abs((v[0]! + v[1]! + v[2]!) / 3 - v[3]!) < 0.001, "running_all is not the mean of the three");
+  assert.ok(Math.abs(v[3]! + v[4]! - 1) < 0.001, "running_all and ready_all do not add up to 1");
+});

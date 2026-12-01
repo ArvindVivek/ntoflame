@@ -18,6 +18,8 @@
  *          each is RUNNING half the time and READY the other half. Each
  *          keeps storing its number in g_cur, a live record of which one
  *          ran last, and reports its own CPU time when it stops.
+ *   contend3  the same with three workers: each is on the CPU a third of
+ *          the time.
  *
  * It writes an info file with its pid, thread ids and the address ranges of
  * the functions the probe grades against. Builds on macOS (for the Mac smoke
@@ -163,7 +165,7 @@ NOINLINE void fsync_work(void)
 
 enum role { ROLE_SPIN, ROLE_LIBC, ROLE_CLIENT, ROLE_FSYNC, ROLE_CONTEND };
 
-/* contend mode: the number (1 or 2) of the worker that stored last, which is
+/* contend mode: the number (1 to 3) of the worker that stored last, which is
  * the worker on the CPU now, or the one just pushed off it. */
 volatile int g_cur;
 struct worker;
@@ -178,7 +180,7 @@ struct worker {
     uint64_t cycles;      /* completed spin_a + spin_b rounds */
     uint64_t min_a;       /* shortest single spin_a and spin_b phase: the */
     uint64_t min_b;       /* quanta as coded, free of scheduling delays */
-    int id;               /* contend mode: 1 or 2 */
+    int id;               /* contend modes: 1, 2 or 3 */
     double cpu_s;         /* contend mode: this thread's CPU time and the */
     double wall_s;        /* wall time it covers, from the thread itself */
 };
@@ -290,7 +292,7 @@ static void on_signal(int sig)
 static void usage(void)
 {
     fprintf(stderr,
-            "usage: nftarget spin|libc|reply|fsync|sleep|contend [-t secs] [-o infofile] [-f datafile]\n"
+            "usage: nftarget spin|libc|reply|fsync|sleep|contend|contend3 [-t secs] [-o infofile] [-f datafile]\n"
             "  -t secs     run time; 0 means until SIGINT/SIGTERM (default 0)\n"
             "  -o file     write pid, thread ids and function ranges here\n"
             "  -f file     data file for fsync mode (default /tmp/nftarget.dat)\n");
@@ -356,16 +358,17 @@ int main(int argc, char **argv)
     signal(SIGINT, on_signal);
     signal(SIGTERM, on_signal);
 
-    struct worker ws[2];
+    struct worker ws[3];
     memset(ws, 0, sizeof ws);
     int nw = 0;
     if (strcmp(mode, "spin") == 0) {
         ws[nw++].role = ROLE_SPIN;
-    } else if (strcmp(mode, "contend") == 0) {
-        ws[nw].id = 1;
-        ws[nw++].role = ROLE_CONTEND;
-        ws[nw].id = 2;
-        ws[nw++].role = ROLE_CONTEND;
+    } else if (strcmp(mode, "contend") == 0 || strcmp(mode, "contend3") == 0) {
+        int n = strcmp(mode, "contend") == 0 ? 2 : 3;
+        for (int k = 1; k <= n; k++) {
+            ws[nw].id = k;
+            ws[nw++].role = ROLE_CONTEND;
+        }
     } else if (strcmp(mode, "libc") == 0) {
         g_devnull = open("/dev/null", O_WRONLY);
         ws[nw++].role = ROLE_LIBC;
@@ -459,6 +462,14 @@ int main(int argc, char **argv)
         double r2 = ws[1].wall_s > 0 ? ws[1].cpu_s / ws[1].wall_s : 0.0;
         printf("truth contend running_1 %.4f running_2 %.4f running_both %.4f ready_both %.4f\n",
                r1, r2, (r1 + r2) / 2.0, 1.0 - (r1 + r2) / 2.0);
+    } else if (strcmp(mode, "contend3") == 0) {
+        double r[3], sum = 0.0;
+        for (int i = 0; i < 3; i++) {
+            r[i] = ws[i].wall_s > 0 ? ws[i].cpu_s / ws[i].wall_s : 0.0;
+            sum += r[i];
+        }
+        printf("truth contend3 running_1 %.4f running_2 %.4f running_3 %.4f running_all %.4f ready_all %.4f\n",
+               r[0], r[1], r[2], sum / 3.0, 1.0 - sum / 3.0);
     }
     fn_end_marker();
     return 0;

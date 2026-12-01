@@ -16,9 +16,10 @@ on Windows 11). The probes in `probes/nfprobe.c` settled every open question bel
 they found, and the three places where the result changed this design, are in
 `evidence/probes/NOTES.md`. In short: `--hold auto` holds for every fresh stack read, not
 only for RUNNING threads (section 4); the agent raises its own priority above the
-target's on a one-CPU system; and CPU mode records a thread the agent itself pushed off a CPU as RUNNING (it
-shows as READY, with CPU time that moved since the last sample), which on one CPU is the
-only way a target thread is ever seen.
+target's on a one-CPU system; and the one thread the agent itself pushed off a CPU is
+recorded as RUNNING (/proc shows it as READY, so the agent picks it by its CPU time; see
+the table in section 7 and probe P12), which on one CPU is the only way a target thread is
+ever seen running.
 
 ## 1. Architecture
 
@@ -174,8 +175,8 @@ links are QNX SDP 8.0 docs unless marked. Base for the `prog` pages:
 | `on -C cpu`, `on -p prio` | Pin target and probe to CPUs; set priority | `8.0/com.qnx.doc.neutrino.utilities/topic/o/on.html` |
 | `pidin` | Cross-check thread states and last CPU by hand | `8.0/com.qnx.doc.neutrino.utilities/topic/p/pidin.html` |
 | Tickless kernel, `procnto -C` | Timer resolution (1 ms default tick; `ClockPeriod` can no longer set it) | `8.0/com.qnx.doc.qnxsdp.migration/topic/kernel.html`, `8.0/com.qnx.doc.neutrino.utilities/topic/p/procnto.html` |
-| libunwind-nto (`unw_nto_create`, `unw_nto_accessors`) | Fallback unwinder (section 5) | upstream `libunwind/libunwind`: `include/api/libunwind-nto.h`, `doc/libunwind-nto.tex` |
-| libbacktrace (`bt_init_accessor(BT_PROCESS)`, `bt_get_backtrace`) | Rejected (section 5); probed only if present | `8.0/com.qnx.doc.neutrino.technotes/topic/backtrace_Another_process.html`; discontinued: `relnotes8.0/com.qnx.doc.discontinuation_notice/topic/API.html` |
+| libunwind-nto (`unw_nto_create`, `unw_nto_accessors`) | Probed (P8); not used by the agent (section 5) | upstream `libunwind/libunwind`: `include/api/libunwind-nto.h`, `doc/libunwind-nto.tex` |
+| libbacktrace (`bt_init_accessor(BT_PROCESS)`, `bt_get_backtrace`) | Probed (P9); not used by the agent (section 5) | `8.0/com.qnx.doc.neutrino.technotes/topic/backtrace_Another_process.html`; discontinued: `relnotes8.0/com.qnx.doc.discontinuation_notice/topic/API.html` |
 
 Documented facts the design relies on:
 
@@ -331,14 +332,25 @@ short. `--hold auto` therefore holds every thread whose stack is read fresh, blo
 not, and waits until it has stopped. A thread that stays blocked in one place is read
 once and reused, so it is held once.
 
-## 5. Stack walking: our walker first, libunwind-nto as fallback
+## 5. Stack walking: our own frame-pointer walker
+
+Result of the probes (`evidence/probes/NOTES.md`, "P8 and P9", and
+`evidence/probes/unwind-check-2cpu.txt`): both libraries work on QNX 8.0 and walk every
+stack of another process to the thread's entry function (300 of 300 each) when the caller
+leaves the one write open of `/proc/<pid>/as` to the library. The agent needs that open
+itself to pause threads, so it cannot also call them, and neither library is on the
+default image. The agent therefore keeps its own walker. What the walker cannot do is
+unwind code built without frame pointers: on the same workload built with
+`-O2 -fomit-frame-pointer` it reached the entry function in 0 of 300 stacks (average
+depth 2), against 300 of 300 for both libraries. Users build with
+`-fno-omit-frame-pointer`. The options as they were considered before the probes:
 
 Options considered:
 
 | Option | Verdict |
 |---|---|
-| QNX libbacktrace (`bt_init_accessor(&acc, BT_PROCESS, pid, tid)`, `bt_get_backtrace`) | Rejected as primary. All nine `bt_*` functions are listed as discontinued in QNX 8.0 with libunwind as the alternative, and the 8.0.2 release notes removed their docs. The technote calls it best-effort unwinding by guessing that can SIGSEGV on a corrupt stack. By default it stops the thread for each backtrace. Probed (P9) only if the library is still present. |
-| libunwind-nto (upstream libunwind) | Fallback. Uses DWARF CFI, so it walks through code built without frame pointers, including libc. But its stock accessors issue CURTHREAD plus GETGREG for every register and open, seek and read `/proc/<pid>/as` for every word, and `unw_nto_create` holds the thread for the whole unwind. We would write our own accessors (cached fd, one stack-window read). Probed (P8). |
+| QNX libbacktrace (`bt_init_accessor(&acc, BT_PROCESS, pid, tid)`, `bt_get_backtrace`) | Not used. All nine `bt_*` functions are listed as discontinued in QNX 8.0 with libunwind as the alternative, and the 8.0.2 release notes removed their docs. The technote calls it best-effort unwinding by guessing that can SIGSEGV on a corrupt stack. By default it stops the thread for each backtrace. Probed (P9): works (300 of 300 stacks) when the probe's own open of `as` is read-only, but needs the library copied to the guest. |
+| libunwind-nto (upstream libunwind) | Not used by the agent. Uses DWARF CFI, so it walks through code built without frame pointers, including libc. But its stock accessors issue CURTHREAD plus GETGREG for every register and open, seek and read `/proc/<pid>/as` for every word, and `unw_nto_create` holds the thread for the whole unwind. Probed (P8): works (300 of 300 stacks, also for code without frame pointers) when it is the only one holding the write open; the agent already holds it, and `libunwind.so` is not on the default image. Writing our own accessors (cached fd, one stack-window read) was the plan if P6 had failed; it passed. |
 | Our frame-pointer walker | Primary. One `pread` of the stack window from `sp` up to `stkbase + stksize` (capped at 64 KiB), then a pure in-memory walk. Each step checks: next `rbp` is above the current one and 8-byte aligned, inside the window, and the return address is inside an executable mapping. Stops at the first failure and sets `NFL_SF_TRUNCATED`. |
 
 Known gaps of the frame-pointer walker and how each is handled:
@@ -347,11 +359,10 @@ Known gaps of the frame-pointer walker and how each is handled:
   candidate return address if it lands in executable memory, and marks the sample
   `NFL_SF_BRIDGED`. Probe P6 measures how often walks reach `worker_main` with and without
   bridging, from inside `write()` (libc mode).
-- Code built with `-fomit-frame-pointer` (some SDP libraries): the walk truncates at the
-  first such frame. Docs tell users to build their own code with
-  `-fno-omit-frame-pointer`. If P6 shows libc truncates most stacks, `--unwind dwarf`
-  switches to libunwind-nto with our accessors for that run (slower, flagged in the
-  report).
+- Code built with `-fomit-frame-pointer`: the walk truncates at the first such frame
+  (measured: 0 of 300 stacks reach the entry function, `unwind-check-2cpu.txt`). Docs tell
+  users to build their own code with `-fno-omit-frame-pointer`. QNX's libc on x86_64 has
+  frame pointers (P6), so `--unwind dwarf` was not built.
 - Last resort, `--unwind scan`: scan the stack window for words that land just after a
   `call` instruction in executable memory; every such sample is flagged `NFL_SF_SCANNED`
   and the report labels the result approximate.
@@ -368,6 +379,8 @@ Planted workloads with known answers, run under the real agent, at 1 vCPU and 2 
 | `nftarget reply` | client is REPLY-blocked on its own server about 95% of the time | at least 90% of client samples carry `[REPLY: waiting on nftarget]` under `client_call` |
 | `nftarget libc` | two threads contend for one mutex around `write()` | MUTEX leaves appear under `libc_work`; stacks reach `worker_main` in at least 95% of samples |
 | `nftarget fsync` | the worker waits on the filesystem server in `fsync()` | wait leaves name the filesystem server process |
+| `nftarget contend` | two threads that never block share one CPU; each thread's own CPU clock says how much of the time it ran | RUNNING share of the two within 3 points of the clocks' share, each thread within 5 |
+| `nftarget contend3` | the same with three threads | the same rule |
 
 ### 6.2 Demo target: SQLite's own benchmark
 
@@ -402,8 +415,8 @@ systems, so nothing we publish is a QNX performance evaluation.
 | Corrupt or foreign frame chain | walker checks (monotonic, aligned, exec) | Stop the walk; never follow an unchecked pointer; no crash possible since all reads are from our own buffer. |
 | Agent falls behind the tick rate | deadline already passed | Skip the missed ticks, count them as `dropped`; report shows the drop rate. |
 | Agent perturbs the target | `sampler_cpu_ns` in END | Report prints agent CPU as a share of one CPU; docs advise pinning the agent with `on -C`. |
-| Target never blocks and has the agent's priority | agent gets the CPU only at time-slice ends (measured on one vCPU: 37 of 996 ticks) | On one CPU the agent raises itself one above the target's highest thread; if that is refused it says so. With more CPUs it finds a free one and leaves its priority alone, since running above the target makes wall mode show the target as preempted by the agent itself; `--priority N` forces a level. |
-| The agent preempts the thread it wants to sample | it is found READY, not RUNNING (measured in CPU mode: 0 samples on one vCPU; 1,537 of 9,980 ticks on two with the agent above the target) | A READY thread whose CPU time moved since the previous tick, and that last ran on the agent's CPU (`SchedGetCpuNum()`), is recorded as RUNNING (CPU mode always; wall mode on one CPU or with a raised priority). A thread that ran in the last tick and was already waiting for the CPU when the agent woke is counted as running too. |
+| Target never blocks and has the agent's priority | agent gets the CPU only at time-slice ends (measured on one vCPU: 379 of 9,977 ticks, `evidence/probes/priority-1cpu.txt`) | On one CPU the agent raises itself one above the target's highest thread; if that is refused it says so. With more CPUs it finds a free one and leaves its priority alone: raising it there did not lose samples but skewed the split between two busy threads (57.6% and 42.5% against their own CPU clocks' 48.3% and 45.8%; `evidence/probes/priority-2cpu.txt`). `--priority N` forces a level. |
+| The agent preempts the thread it wants to sample | it is found READY, not RUNNING (measured in CPU mode on one vCPU: 0 samples in 20 s). /proc cannot tell the thread that was running from one waiting for the CPU: `flags`, `tid_flags`, syscall, why, what and priority were identical in 3,000 of 3,000 ticks (probe P12, `evidence/probes/p12-preempt-1cpu.log`). Only the CPU time differs | The states of all threads are taken first, before any is paused. Among READY threads whose CPU time moved since the previous tick and that last ran on the agent's CPU (`SchedGetCpuNum()`), at most one is recorded as RUNNING: the highest priority, then the one not chosen at the previous tick. CPU mode always; wall mode on one CPU or with a raised priority. P12 on one vCPU: the right thread in 1.000 of 3,000 ticks, the other in 0.000 (marking every thread that moved marked the other one too in 0.497). Graded with a known answer: two workers on one CPU, 50.0% measured against 49.1% by their own CPU clocks (`evidence/accuracy/1cpu/summary.md`). Not measured: three or more equal-priority threads that all ran within one tick on the agent's CPU. |
 | Stripped or mismatched binary on host | no symtab, or build-id differs | `.dynsym` fallback, then `module+0xoff`; build-id mismatch refuses unless `--force`. |
 | Truncated `.nfl` (agent killed, disk full) | no END record | Host reads what is there and labels the report "truncated". |
 | Periodic workload locks onto the tick | fixed-rate sampling bias | Prime default rate (499 Hz) plus or minus 10% jitter per tick, seeded and recorded in the header. |
