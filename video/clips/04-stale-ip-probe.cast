@@ -1,0 +1,9 @@
+{"version": 2, "width": 120, "height": 36, "timestamp": 1796096480, "env": {"SHELL": "/bin/bash", "TERM": "xterm-256color"}, "title": "ntoflame on QNX 8.0: stale_ip_probe"}
+[0.00612, "o", "\r\n\u001b[1;36m# Before trusting the sampler: is another CPU's instruction pointer fresh when we read it?\u001b[0m\r\n"]
+[1.615366, "o", "\u001b[1;32m$\u001b[0m guest 'cd /data/nf && (on -C 1 ./nftarget spin -t 0 -o spin.info > /dev/null 2>&1 &)'\r\n"]
+[4.729172, "o", "\r\n\u001b[1;36m# Target on CPU 1, probe on CPU 0, no pause. phase_agree is how often the address matches what the target says it is doing\u001b[0m\r\n"]
+[6.231137, "o", "\u001b[1;32m$\u001b[0m guest 'cd /data/nf && on -C 0 ./nfprobe stale -i spin.info -n 2000 -m nohold' | grep -E 'RESULT P5 (PASS|FAIL)'\r\n"]
+[11.140905, "o", "RESULT P5 FAIL variant=nohold samples=2000 in_spin=1.000 phase_agree=0.781 greg_agree=0.781 rbp_ret_ok=1.000 share_a=0.684 (truth 0.700) running=1994 ipinval=0 hold_fail=0\r\n"]
+[12.344239, "o", "\r\n\u001b[1;36m# Now pause the thread first (hold), and then also wait until it has really stopped (hold+wait)\u001b[0m\r\n"]
+[13.846141, "o", "\u001b[1;32m$\u001b[0m guest 'cd /data/nf && on -C 0 ./nfprobe stale -i spin.info -n 2000 -m hold' | grep -E 'RESULT P5 (PASS|FAIL)'\r\n"]
+[22.754069, "o", "RESULT P5 FAIL variant=hold samples=2000 in_spin=1.000 phase_agree=0.810 greg_agree=0.977 rbp_ret_ok=1.000 share_a=0.695 (truth 0.700) running=1597 ipinval=0 hold_fail=0\r\nRESULT P5 PASS variant=hold+wait samples=2000 in_spin=1.000 phase_agree=1.000 greg_agree=1.000 rbp_ret_ok=1.000 share_a=0.697 (truth 0.700) running=2 ipinval=0 hold_fail=0\r\n"]

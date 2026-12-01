@@ -1,0 +1,52 @@
+# One change: give SQLite a larger page cache. Record before and after, same benchmark
+$ guest 'cd /data/nf && (./speedtest1 --size 100 st1.db >/dev/null 2>&1 &)'
+$ ntoflame record root@127.0.0.1 --port 2301 -p 29462550 -d 10 -o build/clips/cache-default.nfl
+ntoflame-agent: recorded 4992 samples of process 29462550 over 10.0 s at 499 per second (4992 ticks, 0 skipped because the agent fell behind, 0.0%); 4733 threads paused for their sample, 2 pauses failed, 257 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 1.1% of one CPU; it ended because the time limit was reached; output: /tmp/ntoflame.RmsRqD/out.nfl
+Saved the recording to build/clips/cache-default.nfl
+$ guest 'cd /data/nf && (./speedtest1 --size 100 --cachesize 100000 st1.db >/dev/null 2>&1 &)'
+$ ntoflame record root@127.0.0.1 --port 2301 -p 29843478 -d 10 -o build/clips/cache-large.nfl
+ntoflame-agent: recorded 4988 samples of process 29843478 over 10.0 s at 499 per second (4988 ticks, 1 skipped because the agent fell behind, 0.0%); 4968 threads paused for their sample, 0 pauses failed, 20 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 1.1% of one CPU; it ended because the time limit was reached; output: /tmp/ntoflame.2RwGyO/out.nfl
+Saved the recording to build/clips/cache-large.nfl
+
+# diff reports only changes that are outside the noise
+$ ntoflame diff build/clips/cache-default.nfl build/clips/cache-large.nfl --bin build/qnx | head -40
+ntoflame diff: cache-default.nfl -> cache-large.nfl
+===================================================
+
+Before: cache-default.nfl, 4,992 samples.
+After:  cache-large.nfl, 4,988 samples.
+
+Each percentage is the share of samples where the function was anywhere on the stack, including time
+in functions it called. Change is after minus before, in percentage points, with a 95% range in
+brackets. A function is marked "changed" only when that range stays clear of zero; otherwise the
+difference could be chance, and it is marked "no clear change". Ranges come from 2,000 resamples
+with seed 1, so the same two files always give the same answer.
+
+59 of 62 functions changed clearly.
+
+Verdict          Before   After  Change                         Function
+changed, up        0.0%   89.3%  +89.3 points (+88.4 to +90.1)  btreeBeginTrans  (speedtest1)
+changed, up        0.0%   89.3%  +89.2 points (+88.4 to +90.1)  sqlite3PagerSharedLock  (speedtest1)
+changed, down     87.3%    0.1%  -87.2 points (-88.2 to -86.3)  getPageNormal  (speedtest1)
+changed, down     70.3%    0.1%  -70.2 points (-71.5 to -68.9)  getAndInitPage  (speedtest1)
+changed, down     79.4%   10.0%  -69.4 points (-70.8 to -68.0)  MsgSend  (libc.so.6)
+changed, down     61.1%    0.0%  -61.1 points (-62.5 to -59.8)  readDbPage  (speedtest1)
+changed, up        0.0%   57.5%  +57.5 points (+56.1 to +58.9)  unixAccess  (speedtest1)
+changed, up        0.0%   57.5%  +57.5 points (+56.2 to +58.9)  _stat  (libc.so.6)
+changed, up        0.1%   57.5%  +57.4 points (+56.1 to +58.8)  _connect_ctrl  (libc.so.6)
+changed, down     61.1%    9.5%  -51.7 points (-53.2 to -50.1)  unixRead  (speedtest1)
+changed, down     51.8%    0.3%  -51.5 points (-53.0 to -50.1)  sqlite3BtreeIndexMoveto  (speedte...
+changed, up        0.1%   39.8%  +39.7 points (+38.3 to +41.0)  MsgSendvnc  (libc.so.6)
+changed, down     42.9%    5.1%  -37.8 points (-39.2 to -36.2)  read  (libc.so.6)
+changed, down     35.5%    0.1%  -35.3 points (-36.6 to -34.0)  seekAndWriteFd  (speedtest1)
+changed, down     35.5%    0.1%  -35.3 points (-36.6 to -34.0)  unixWrite  (speedtest1)
+changed, down     35.2%    0.6%  -34.7 points (-36.0 to -33.3)  speedtest1_exec  (speedtest1)
+changed, down     35.2%    0.6%  -34.7 points (-36.0 to -33.3)  sqlite3_exec  (speedtest1)
+changed, up       64.8%   99.3%  +34.5 points (+33.2 to +35.9)  speedtest1_run.part.0  (speedtest1)
+changed, down     33.3%    4.5%  -28.8 points (-30.2 to -27.4)  lseek  (libc.so.6)
+changed, up        0.0%   27.5%  +27.4 points (+26.2 to +28.6)  fcntl  (libc.so.6)
+changed, down     26.9%    0.1%  -26.8 points (-28.0 to -25.5)  pager_write_pagelist  (speedtest1)
+changed, down     26.5%    0.0%  -26.5 points (-27.8 to -25.3)  sqlite3RunVacuum  (speedtest1)
+changed, down     26.2%    0.0%  -26.2 points (-27.4 to -24.9)  pagerStress  (speedtest1)
+changed, down     21.8%    0.0%  -21.8 points (-23.0 to -20.7)  sqlite3_backup_step  (speedtest1)
+changed, down     20.4%    0.0%  -20.4 points (-21.5 to -19.3)  write  (libc.so.6)

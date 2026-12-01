@@ -1,0 +1,10 @@
+{"version": 2, "width": 120, "height": 36, "timestamp": 1796096435, "env": {"SHELL": "/bin/bash", "TERM": "xterm-256color"}, "title": "ntoflame on QNX 8.0: accuracy_70_30"}
+[0.006214, "o", "\r\n\u001b[1;36m# A test program with a known answer: 7 ms in spin_a, then 3 ms in spin_b, forever\u001b[0m\r\n"]
+[1.617757, "o", "\u001b[1;32m$\u001b[0m guest 'cd /data/nf && (on -C 1 ./nftarget spin -t 0 -o spin.info > truth.log 2>&1 &)'\r\n"]
+[4.828906, "o", "\u001b[1;32m$\u001b[0m ntoflame record root@127.0.0.1 --port 2301 -p 27349014 -d 10 --mode cpu -o build/clips/spin.nfl\r\n"]
+[16.364889, "o", "ntoflame-agent: recorded 4901 samples of process 27349014 over 10.0 s at 499 per second (4919 ticks, 75 skipped because the agent fell behind, 1.5%); 4893 threads paused for their sample, 8 pauses failed, 0 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 3.2% of one CPU; it ended because the time limit was reached; output: /tmp/ntoflame.FGS9Q1/out.nfl\r\nSaved the recording to build/clips/spin.nfl\r\n"]
+[17.572007, "o", "\u001b[1;32m$\u001b[0m ntoflame report build/clips/spin.nfl --bin build/qnx --top 4 | sed -n '/^Where time goes, inside/,/^Time spent/p'\r\n"]
+[18.466554, "o", "Where time goes, inside the function itself\r\n-------------------------------------------\r\n  Share of samples where the function was the one running or waiting, not something it called.\r\n   69.8% (68.5 to 71.1)  spin_a  (nftarget)\r\n   30.2% (28.9 to 31.5)  spin_b  (nftarget)\r\n\r\nTime spent waiting\r\n"]
+[19.673298, "o", "\r\n\u001b[1;36m# What the program itself measured (its own clock, printed when it stops)\u001b[0m\r\n"]
+[21.175298, "o", "\u001b[1;32m$\u001b[0m guest 'slay -f nftarget; sleep 1; cat /data/nf/truth.log'\r\n"]
+[23.076734, "o", "nftarget: pid 27349014 mode spin\r\ntruth spin_a_ms 13683.2 spin_b_ms 5863.9 share_a 0.7000 cycles 1953 min_a_ms 7.000 min_b_ms 3.000\r\n"]
