@@ -42,7 +42,7 @@ test("spin mode splits time 70:30 between spin_a and spin_b", (t) => {
   for (let attempt = 1; attempt <= 5; attempt++) {
     const out = run(["spin", "-t", "0.5"]);
     const m =
-      /truth spin_a_ms ([\d.]+) spin_b_ms ([\d.]+) share_a ([\d.]+) cycles (\d+) min_a_ms ([\d.]+) min_b_ms ([\d.]+)/.exec(out);
+      /truth spin_a_ms (-?[\d.]+) spin_b_ms (-?[\d.]+) share_a (-?[\d.]+) cycles (\d+) min_a_ms (-?[\d.]+) min_b_ms (-?[\d.]+)/.exec(out);
     assert.ok(m, `no truth line in: ${out}`);
     const [a, b, share, cycles, minA, minB] = m.slice(1).map(Number) as [number, number, number, number, number, number];
     last = `attempt ${attempt}: share_a ${share}, ${cycles} cycles, min_a_ms ${minA}, min_b_ms ${minB}`;
@@ -94,21 +94,24 @@ test("unknown mode prints usage and fails", () => {
 });
 
 // contend and contend3 print each worker's own CPU share. On a multi-core host the
-// workers do not compete, so only the shape of the line and the range are checked
+// workers do not compete: each gets a whole core, the two clocks (CPU and wall) are read an
+// instant apart, so a share can print as 1.0000 and the ready share as -0.0000 (found on
+// the quiet-machine run, when no other load kept the cores busy). Only the shape of the line
+// and the range, with that rounding allowed, are checked
 // here; on one QNX CPU the shares are about 0.5 and 0.33 (evidence/accuracy/1cpu).
 test("contend modes print one share per worker, each between 0 and 1", () => {
-  const two = /truth contend running_1 ([\d.]+) running_2 ([\d.]+) running_both ([\d.]+) ready_both ([\d.]+)/.exec(
+  const two = /truth contend running_1 (-?[\d.]+) running_2 (-?[\d.]+) running_both (-?[\d.]+) ready_both (-?[\d.]+)/.exec(
     run(["contend", "-t", "0.3"]),
   );
   assert.ok(two, "no truth line for contend");
-  for (const x of two.slice(1).map(Number)) assert.ok(x >= 0 && x <= 1.0001, `share out of range: ${x}`);
+  for (const x of two.slice(1).map(Number)) assert.ok(x >= -0.0001 && x <= 1.0001, `share out of range: ${x}`);
   const three =
-    /truth contend3 running_1 ([\d.]+) running_2 ([\d.]+) running_3 ([\d.]+) running_all ([\d.]+) ready_all ([\d.]+)/.exec(
+    /truth contend3 running_1 (-?[\d.]+) running_2 (-?[\d.]+) running_3 (-?[\d.]+) running_all (-?[\d.]+) ready_all (-?[\d.]+)/.exec(
       run(["contend3", "-t", "0.3"]),
     );
   assert.ok(three, "no truth line for contend3");
   const v = three.slice(1).map(Number) as number[];
-  for (const x of v) assert.ok(x >= 0 && x <= 1.0001, `share out of range: ${x}`);
+  for (const x of v) assert.ok(x >= -0.0001 && x <= 1.0001, `share out of range: ${x}`);
   assert.ok(Math.abs((v[0]! + v[1]! + v[2]!) / 3 - v[3]!) < 0.001, "running_all is not the mean of the three");
   assert.ok(Math.abs(v[3]! + v[4]! - 1) < 0.001, "running_all and ready_all do not add up to 1");
 });
