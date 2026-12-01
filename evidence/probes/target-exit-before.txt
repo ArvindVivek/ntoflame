@@ -1,0 +1,44 @@
+A target that exits while it is being recorded hung (found 2026-12-01, fixed the same day)
+=========================================================================================
+
+What happened. Recording SQLite's speedtest1 for its whole run (`speedtest1 --size 100`, a
+single thread, recorded until it ended, upper limit 300 s), twice:
+
+  - from about 80 s to 100 s into the run the thread's state in the recording became
+    STOPPED and stayed STOPPED for the remaining 200 s, until the time limit;
+  - 68.7% of the 149,449 samples of the first run were STOPPED, 102,724 of them with a
+    stack cut short; the agent was alive the whole time (state NANOSLEEP in `pidin`);
+  - the target never finished. Killing the agent made it finish within seconds.
+
+Timeline of the second recording (samples per 10 s by thread state, from the recording;
+1 RUNNING, 2 READY, 5 REPLY, 6 MUTEX, 14 STOPPED):
+
+    70 s {"1":466,"2":300,"5":4227}
+    80 s {"1":371,"2":143,"5":2126,"6":2,"14":2340}
+    90 s {"14":4994}
+   100 s {"14":4988}
+   ...
+   190 s {"14":4338}
+
+Cause, read from the guest at the moment of the stall with a small program that opens
+/proc/<pid>/as and calls DCMD_PROC_INFO and DCMD_PROC_TIDSTATUS (not committed; it is
+twenty lines):
+
+    INFO err=0 flags=0x49000304 pid=19316758 num_threads=1
+      TERMING=1 ZOMBIE=0 STOPPED=0 DEBUG_STOPPED=1 COREDUMP=0 KILL_REQUEST=0 APP_STOPPED=0
+    TIDSTATUS err=0 tid=1 state=3 flags=0x10083 tid_flags=0x0 why=4 what=0
+
+(for comparison, 20 s into the same run: flags=0x49000600, a running process). The process
+was terminating (_NTO_PF_TERMING) and the kernel had debug-stopped it (_NTO_PF_DEBUG_STOPPED,
+thread state STOPPED, why 4 = _DEBUG_WHY_TERMINATED) because another process, the agent,
+had its /proc entry open. It stays stopped until the debugger lets go. The agent only
+looked for ESRCH to learn that the target was gone, and never got it, so it kept sampling a
+process that could not finish exiting.
+
+Why it went unnoticed: every earlier recording stopped on a time limit before the target
+ended, or recorded a target that was killed from outside.
+
+The fix (`target/qnx/procfs.c`, `pf_thread_next`): a thread in state STOPPED with why
+TERMINATED is reported as gone. The agent ends the recording ("the target exited after N
+s"), closes its descriptors, and the target's exit completes. Check after the fix:
+`target-exit-2cpu.txt` (`scripts/qnx-exit-check.sh`).

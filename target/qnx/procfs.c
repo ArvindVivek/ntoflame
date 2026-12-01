@@ -133,6 +133,15 @@ static int pf_thread_next(void *vc, uint32_t tid, nfl_thread_status *out)
     if (err != EOK) {
         return map_err(c, err);
     }
+    /* A target that is exiting while we have it open is stopped by the kernel
+     * (state STOPPED, why TERMINATED, process flag _NTO_PF_TERMING) and stays
+     * so until the debugger lets go: the program cannot finish. Nothing more
+     * can be sampled from it, so report it gone; the agent then closes its
+     * descriptors and the exit completes. Measured on QNX 8.0:
+     * evidence/probes/target-exit-before.txt and target-exit-2cpu.txt. */
+    if (st.state == STATE_STOPPED && st.why == _DEBUG_WHY_TERMINATED) {
+        return NFL_B_GONE;
+    }
     memset(out, 0, sizeof *out);
     out->tid = (uint32_t)st.tid;
     out->state = map_state(st.state);
@@ -244,6 +253,13 @@ static int pf_release(void *vc, uint32_t tid)
 {
     pf_ctx *c = vc;
     int err = hold_cmd(c, tid, _NTO_TCTL_ONE_THREAD_CONT);
+    if (err != EOK) {
+        static int shown;
+        if (map_err(c, err) != NFL_B_GONE && shown++ < 5) {
+            fprintf(stderr, "ntoflame-agent: could not release thread %u: %s\n",
+                    (unsigned)tid, strerror(err));
+        }
+    }
     return err == EOK ? NFL_B_OK : map_err(c, err);
 }
 

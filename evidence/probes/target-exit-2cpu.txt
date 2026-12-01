@@ -1,0 +1,13 @@
+The target exits while it is being recorded, 2 vCPUs, 2026-12-01, commit 7ced13b.
+Script: scripts/qnx-exit-check.sh. Each recording was started with a 120 s limit; a pass means it
+ended on its own, because the target exited, and the target ran to its end.
+
+-- one-thread
+ntoflame-agent: recorded 4386 samples of process 21028886 over 4.4 s at 499 per second (2194 ticks, 3 skipped because the agent fell behind, 0.1%); 2596 threads paused for their sample, 0 pauses failed, 1790 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 1.4% of one CPU; it ended because the target exited after 4.4 s
+RESULT exit-one-thread PASS the recording ended because the target exited, the target finished (its own output is complete, no nftarget left in pidin)
+-- two-threads
+ntoflame-agent: recorded 6474 samples of process 21520406 over 4.3 s at 499 per second (2159 ticks, 5 skipped because the agent fell behind, 0.2%); 5005 threads paused for their sample, 0 pauses failed, 1469 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 1.8% of one CPU; it ended because the target exited after 4.3 s
+RESULT exit-two-threads PASS the recording ended because the target exited, the target finished (its own output is complete, no nftarget left in pidin)
+-- speedtest1
+ntoflame-agent: recorded 843 samples of process 22011926 over 1.7 s at 499 per second (844 ticks, 0 skipped because the agent fell behind, 0.0%); 574 threads paused for their sample, 0 pauses failed, 269 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 1.2% of one CPU; it ended because the target exited after 1.7 s
+RESULT exit-speedtest1 PASS the recording ended because the target exited, the target finished (its own output is complete, no speedtest1 left in pidin)

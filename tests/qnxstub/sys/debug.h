@@ -12,6 +12,7 @@
  *   https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.prog/topic/process_Thread_info.html */
 #define _DEBUG_FLAG_STOPPED 0x00000001u /* value not in docs; stub only */
 #define _DEBUG_FLAG_IPINVAL 0x00000004u /* value not in docs; stub only */
+#define _DEBUG_WHY_TERMINATED 4 /* stub only; the SDP header has it as the fifth member of the _DEBUG_WHY_ enum */
 
 typedef struct _debug_thread_info64 {
     pid_t pid;
