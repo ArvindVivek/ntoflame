@@ -1,0 +1,8 @@
+Suggestion applied: number 1 of evidence/explain/suggestions.txt, the first one that
+speedtest1's own options can do. Claude's text: "Make the SQLite page cache larger (for
+example a bigger PRAGMA cache_size, or mmap_size) so that getPageNormal finds more B-tree
+pages in cache instead of calling readDbPage for each one."
+How: speedtest1 --cachesize 100000, which sets PRAGMA cache_size=100000 (pages), instead of
+SQLite's default. Nothing else changed: same binary, same --size 100, same database file
+on the same guest. Suggestions 2 to 4 need a rebuild of SQLite (pread), journal_mode=WAL
+(not an option of speedtest1) or a change of priority, and were not tried.

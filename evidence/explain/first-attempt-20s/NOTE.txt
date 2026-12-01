@@ -1,0 +1,16 @@
+The first attempt at the explain flow, kept because it is why the final one records whole runs.
+
+What was done: speedtest1 --size 100 recorded for the first 20 s, with SQLite's default page
+cache (before) and with --cachesize 100000 (after); one live call to the model on the
+"before" profile (reply in replies/, replayable with the committed before.sym.json);
+suggestion 1 (a larger page cache) applied; `ntoflame diff` of the two recordings.
+
+Why it was redone: the two recordings did not cover the same work. The run with the larger
+cache is faster, so its first 20 s reached later tests of the benchmark than the first 20 s
+of the slow run did. The diff shows it: functions such as sqlite3RunVacuum (15.0% before,
+0.0% after) and unixAccess (0.0% before, 53.0% after) belong to different tests, not to the
+cache. A function-level diff of two windows over different work cannot be read as the effect
+of the change. The final flow (../) records each run from its start until speedtest1 exits,
+so both cover the same work, and was asked again on that profile.
+
+Both live calls are counted in docs/handoff-open-items.md.

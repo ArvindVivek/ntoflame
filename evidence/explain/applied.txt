@@ -1,0 +1,12 @@
+Suggestion applied: number 1 of evidence/explain/suggestions.txt, the first one that
+speedtest1's own options can do. Claude's text: "Cut page reads that go to devb-eide by
+enlarging the SQLite page cache (PRAGMA cache_size) or enabling memory-mapped I/O (PRAGMA
+mmap_size), then re-profile to see whether this wait leaf shrinks."
+How: speedtest1 --cachesize 100000, which sets PRAGMA cache_size=100000 (pages), instead of
+SQLite's default (the same option as in evidence/explain/applied.args). mmap_size was not
+tried. Nothing else changed: same binary, same --size 100, same database path on the same
+guest, and each run recorded from its start until speedtest1 exited, so before and after
+cover the same work.
+The other suggestions need a rebuild of SQLite (pread), a change of the benchmark's
+statements or transactions, journal_mode=WAL (not an option of speedtest1) or a larger
+page_size for one test; they were not tried.

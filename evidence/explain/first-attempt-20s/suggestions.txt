@@ -1,0 +1,20 @@
+explain.v1 | claude-opus-5-5 | live
+
+Suggestions from Claude, most worthwhile first. The function and its share were checked
+against the report; the Why and Try lines are Claude's ideas and were not checked.
+
+1. [REPLY: waiting on devb-eide] (46.2%, waiting, checked against the report)
+   Why (Claude, not checked): The single thread spends 46.2% [45.2-47.2] of wall time blocked on devb-eide replies to MsgSend. The stacks show this is almost entirely page reads (getPageNormal -> readDbPage -> unixRead -> read/lseek) under sqlite3BtreeIndexMoveto and sqlite3BtreeTableMoveto. This is disk I/O wait, not CPU work.
+   Try (Claude, not checked): Make the SQLite page cache larger (for example a bigger PRAGMA cache_size, or mmap_size) so that getPageNormal finds more B-tree pages in cache instead of calling readDbPage for each one.
+
+2. lseek (31.5%, cpu, checked against the report)
+   Why (Claude, not checked): lseek has 31.5% [30.6-32.4] total share but only 0.1% self share. Nearly all of it is a separate MsgSend to devb-eide made just before each read (from unixRead) or write (from seekAndWriteFd), so each page I/O costs two round trips to the server.
+   Try (Claude, not checked): Build SQLite with pread/pwrite enabled (SQLITE_ENABLE_PREAD/USE_PREAD style) so that unixRead and seekAndWriteFd send one message per page instead of an lseek followed by a read or write.
+
+3. [REPLY: waiting on devb-eide] (11.7%, waiting, checked against the report)
+   Why (Claude, not checked): 11.7% [11.1-12.4] of samples are blocked on devb-eide in MsgSendv, which is write traffic. Much of it comes from pagerStress -> pager_write_pagelist inside getPageNormal, which means the cache is spilling dirty pages in the middle of a transaction. The rest comes from pagerAddPageToRollbackJournal and from the vacuum/backup path.
+   Try (Claude, not checked): Raise the cache size so that pagerStress does not spill dirty pages during the read-heavy statements. Also consider journal_mode=WAL to cut the rollback-journal writes seen under pager_write.
+
+4. [READY: preempted] (8.3%, waiting, checked against the report)
+   Why (Claude, not checked): In another 8.3% [7.8-8.9] of samples the thread was ready to run but not scheduled, right after MsgSend returned. Something else is competing for the CPU, but the report does not show what. 1.4% of ticks were also dropped, so treat this share as approximate.
+   Try (Claude, not checked): Check which other processes run at the same or higher priority during the test, and try running speedtest1 at a higher priority to see whether this share shrinks.

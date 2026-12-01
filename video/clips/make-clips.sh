@@ -11,7 +11,9 @@
 #
 # Needs: asciinema, the SDP environment loaded, `make qnx qnx-sqlite` done,
 # scripts/qnx-probes.sh run once (it leaves the probe binaries in /data/nf on
-# the guest), and the guest's host key in known_hosts.
+# the guest), and the guest's host key in known_hosts. Clip 05 needs
+# evidence/raw/explain/before.nfl, which `scripts/qnx-explain-live.sh before` makes
+# (gitignored: it exists in the clone that ran it).
 set -u
 repo=$(cd "$(dirname "$0")/../.." && pwd)
 here="$repo/video/clips"
@@ -85,20 +87,16 @@ clip_04_stale_ip_probe() {
 }
 
 clip_05_diff_one_change() {
-  say "One change: give SQLite a larger page cache. Record before and after, same benchmark"
-  guest "slay -f speedtest1 >/dev/null 2>&1; rm -f $G/st1.db*; true"
-  run "guest 'cd $G && (./speedtest1 --size 100 st1.db >/dev/null 2>&1 &)'"
-  sleep 2
-  PID=$(pid_of speedtest1)
-  run "ntoflame record root@127.0.0.1 --port 2301 -p $PID -d 10 -o build/clips/cache-default.nfl"
+  say "Claude read SQLite's profile and made suggestions. This is the recorded reply from the live call, played back"
+  run "ntoflame explain evidence/explain/before.sym.json --replies evidence/explain/replies | sed -n '1,9p'"
+  say "Apply suggestion 1: a larger page cache. One change, nothing else. Record the whole run, start to finish"
   guest "slay -f speedtest1 >/dev/null 2>&1; rm -f $G/st1.db*; true"
   run "guest 'cd $G && (./speedtest1 --size 100 --cachesize 100000 st1.db >/dev/null 2>&1 &)'"
-  sleep 2
   PID=$(pid_of speedtest1)
-  run "ntoflame record root@127.0.0.1 --port 2301 -p $PID -d 10 -o build/clips/cache-large.nfl"
+  run "ntoflame record root@127.0.0.1 --port 2301 -p $PID -d 300 -o build/clips/cache-large.nfl"
   guest "slay -f speedtest1 >/dev/null 2>&1; rm -f $G/st1.db*; true"
-  say "diff reports only changes that are outside the noise"
-  run "ntoflame diff build/clips/cache-default.nfl build/clips/cache-large.nfl --bin build/qnx | head -40"
+  say "diff against the first run (recorded the same way, with SQLite's default cache): only changes outside the noise"
+  run "ntoflame diff evidence/raw/explain/before.nfl build/clips/cache-large.nfl --bin build/qnx | sed -n '1,6p;13,24p'"
 }
 
 clip_06_non_root() {
@@ -126,7 +124,9 @@ guest true || { echo "cannot reach the guest on port 2301" >&2; exit 1; }
 ssh -o LogLevel=ERROR -o BatchMode=yes -p 2301 root@127.0.0.1 "cat > $G/speedtest1 && chmod 755 $G/speedtest1" < build/qnx/speedtest1 || exit 1
 for name in ${*:-$all}; do
   file="$here/${name//_/-}"
-  asciinema rec --quiet --overwrite --cols 120 --rows 36 \
+  # Clip 05 waits for two whole SQLite runs (2.5 minutes of silence): cap idle time at 3 s.
+  idle=(); [ "$name" = 05_diff_one_change ] && idle=(--idle-time-limit 3)
+  asciinema rec --quiet --overwrite "${idle[@]}" --cols 120 --rows 36 \
     --title "ntoflame on QNX 8.0: ${name#*_}" -c "bash '$0' --play $name" "$file.cast" < /dev/null
   # Plain text: the output events of the cast, with colors and carriage returns removed.
   node -e '

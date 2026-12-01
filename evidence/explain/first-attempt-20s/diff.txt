@@ -1,0 +1,76 @@
+ntoflame diff: before.nfl -> after.nfl
+======================================
+
+Before: before.nfl, 9,840 samples.
+After:  after.nfl, 9,972 samples.
+
+Each percentage is the share of samples where the function was anywhere on the stack, including time
+in functions it called. Change is after minus before, in percentage points, with a 95% range in
+brackets. A function is marked "changed" only when that range stays clear of zero; otherwise the
+difference could be chance, and it is marked "no clear change". Ranges come from 2,000 resamples
+with seed 1, so the same two files always give the same answer.
+
+56 of 61 functions changed clearly.
+
+Verdict          Before   After  Change                         Function
+changed, down     89.6%    0.2%  -89.4 points (-90.0 to -88.8)  getPageNormal  (speedtest1)
+changed, up        0.0%   83.6%  +83.6 points (+82.9 to +84.4)  btreeBeginTrans  (speedtest1)
+changed, up        0.0%   83.6%  +83.6 points (+82.9 to +84.3)  sqlite3PagerSharedLock  (speedtest1)
+changed, down     79.0%    0.2%  -78.8 points (-79.6 to -78.0)  getAndInitPage  (speedtest1)
+changed, down     75.5%   13.0%  -62.4 points (-63.5 to -61.4)  MsgSend  (libc.so.6)
+changed, down     58.1%    0.0%  -58.1 points (-59.0 to -57.1)  readDbPage  (speedtest1)
+changed, up        0.0%   53.0%  +53.0 points (+52.1 to +54.0)  _stat  (libc.so.6)
+changed, up        0.0%   53.0%  +53.0 points (+52.1 to +54.0)  unixAccess  (speedtest1)
+changed, up        0.0%   53.0%  +53.0 points (+52.0 to +54.0)  _connect_ctrl  (libc.so.6)
+changed, down     58.0%    9.0%  -49.0 points (-50.1 to -47.8)  unixRead  (speedtest1)
+changed, down     49.5%    0.9%  -48.6 points (-49.6 to -47.6)  sqlite3BtreeIndexMoveto  (speedte...
+changed, up        0.0%   37.7%  +37.7 points (+36.7 to +38.6)  MsgSendvnc  (libc.so.6)
+changed, down     41.6%    5.1%  -36.5 points (-37.5 to -35.4)  read  (libc.so.6)
+changed, down     36.2%    2.1%  -34.1 points (-35.1 to -33.1)  seekAndWriteFd  (speedtest1)
+changed, down     36.2%    2.1%  -34.1 points (-35.1 to -33.1)  unixWrite  (speedtest1)
+changed, down     30.8%    0.0%  -30.8 points (-31.7 to -29.9)  pagerStress  (speedtest1)
+changed, down     31.3%    1.1%  -30.1 points (-31.1 to -29.2)  pager_write_pagelist  (speedtest1)
+changed, down     28.2%    0.1%  -28.1 points (-28.9 to -27.2)  moveToChild  (speedtest1)
+changed, down     31.5%    4.6%  -26.9 points (-27.8 to -25.8)  lseek  (libc.so.6)
+changed, down     24.5%    0.2%  -24.3 points (-25.2 to -23.4)  sqlite3VdbeFinishMoveto  (speedte...
+changed, up        0.0%   24.3%  +24.3 points (+23.4 to +25.1)  fcntl  (libc.so.6)
+changed, down     24.5%    0.4%  -24.2 points (-25.0 to -23.3)  sqlite3BtreeTableMoveto  (speedte...
+changed, down     28.1%    6.7%  -21.4 points (-22.4 to -20.4)  speedtest1_exec  (speedtest1)
+changed, down     28.1%    6.7%  -21.4 points (-22.4 to -20.4)  sqlite3_exec  (speedtest1)
+changed, up       71.9%   93.2%  +21.3 points (+20.3 to +22.3)  speedtest1_run.part.0  (speedtest1)
+changed, down     21.0%    1.3%  -19.7 points (-20.5 to -18.8)  write  (libc.so.6)
+changed, up        0.0%   16.7%  +16.7 points (+16.0 to +17.4)  pager_wait_on_lock  (speedtest1)
+changed, up        0.0%   16.7%  +16.7 points (+16.0 to +17.4)  unixLock  (speedtest1)
+changed, down     15.0%    0.0%  -15.0 points (-15.8 to -14.3)  sqlite3RunVacuum  (speedtest1)
+changed, down     12.6%    0.0%  -12.6 points (-13.3 to -11.9)  sqlite3_backup_step  (speedtest1)
+changed, down     10.9%    0.0%  -10.9 points (-11.6 to -10.3)  backupOnePage  (speedtest1)
+changed, up        2.3%   12.1%  +9.8 points (+9.1 to +10.5)    sqlite3VdbeHalt  (speedtest1)
+changed, up        0.0%    9.3%  +9.3 points (+8.7 to +9.8)     ConnectDetach  (libc.so.6)
+changed, down      9.9%    1.8%  -8.2 points (-8.8 to -7.5)     sqlite3BtreeInsert  (speedtest1)
+changed, up        0.0%    7.6%  +7.6 points (+7.1 to +8.1)     sqlite3BtreeCommitPhaseTwo  (spee...
+changed, up        0.0%    7.6%  +7.6 points (+7.1 to +8.1)     posixUnlock.constprop.0  (speedte...
+changed, up        0.0%    7.6%  +7.6 points (+7.1 to +8.1)     pager_unlock  (speedtest1)
+changed, up        0.0%    6.0%  +6.0 points (+5.6 to +6.5)     ConnectAttach  (libc.so.6)
+changed, up        0.0%    5.0%  +5.0 points (+4.5 to +5.4)     pagerPagecount  (speedtest1)
+changed, up        0.0%    4.9%  +4.9 points (+4.5 to +5.4)     fstat  (libc.so.6)
+changed, up        0.0%    4.9%  +4.9 points (+4.5 to +5.4)     unixFileSize  (speedtest1)
+changed, up        0.0%    4.9%  +4.9 points (+4.5 to +5.4)     MsgSendnc  (libc.so.6)
+changed, up       21.0%   25.6%  +4.6 points (+3.4 to +5.8)     MsgSendv  (libc.so.6)
+changed, down      5.0%    1.0%  -4.0 points (-4.5 to -3.6)     pager_write  (speedtest1)
+changed, down      4.9%    1.0%  -3.9 points (-4.4 to -3.5)     pagerAddPageToRollbackJournal  (s...
+changed, down      3.4%    0.0%  -3.4 points (-3.8 to -3.0)     moveToLeftmost  (speedtest1)
+changed, down      3.1%    0.5%  -2.6 points (-3.0 to -2.3)     sqlite3BtreeDelete  (speedtest1)
+changed, down      2.4%    0.0%  -2.4 points (-2.7 to -2.1)     execSql  (speedtest1)
+changed, down      2.4%    0.0%  -2.4 points (-2.7 to -2.1)     execSqlF  (speedtest1)
+changed, down      3.5%    1.2%  -2.3 points (-2.7 to -1.9)     balance  (speedtest1)
+changed, down      3.0%    1.1%  -1.9 points (-2.3 to -1.5)     balance_nonroot  (speedtest1)
+changed, down      1.6%    0.0%  -1.6 points (-1.8 to -1.3)     btreeGetUnusedPage  (speedtest1)
+changed, down      1.6%    0.2%  -1.4 points (-1.7 to -1.2)     allocateBtreePage  (speedtest1)
+changed, up        3.0%    4.4%  +1.4 points (+0.8 to +1.9)     sqlite3PagerCommitPhaseOne.part.0...
+changed, up        2.5%    3.3%  +0.8 points (+0.3 to +1.2)     fsync  (libc.so.6)
+changed, up        2.5%    3.3%  +0.8 points (+0.3 to +1.2)     unixSync  (speedtest1)
+no clear change   99.9%   99.8%  -0.0 points (-0.1 to +0.1)     sqlite3VdbeExec  (speedtest1)
+no clear change   99.9%   99.8%  -0.0 points (-0.1 to +0.1)     sqlite3_step  (speedtest1)
+no clear change  100.0%  100.0%  0.0 points (0.0 to 0.0)        _start  (speedtest1)
+no clear change  100.0%  100.0%  0.0 points (0.0 to 0.0)        main  (speedtest1)
+no clear change  100.0%  100.0%  0.0 points (0.0 to 0.0)        testset_main  (speedtest1)

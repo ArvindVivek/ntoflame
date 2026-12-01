@@ -1,0 +1,24 @@
+explain.v1 | claude-opus-5-5 | live
+
+Suggestions from Claude, most worthwhile first. The function and its share were checked
+against the report; the Why and Try lines are Claude's ideas and were not checked.
+
+1. [REPLY: waiting on devb-eide] (55.4%, waiting, checked against the report)
+   Why (Claude, not checked): Over half of all samples have the single thread blocked in MsgSend waiting on the disk driver devb-eide. The stacks show this is almost all page reads (getPageNormal;readDbPage;unixRead;read). This is I/O wait, not CPU work.
+   Try (Claude, not checked): Cut page reads that go to devb-eide by enlarging the SQLite page cache (PRAGMA cache_size) or enabling memory-mapped I/O (PRAGMA mmap_size), then re-profile to see whether this wait leaf shrinks.
+
+2. vdbeColumnFromOverflow (34.4%, cpu, checked against the report)
+   Why (Claude, not checked): Its total share of 34.4% [34.0-34.8] is almost entirely the single largest stack (15672 samples): testset_json reading overflow pages via accessPayload;getPageNormal;readDbPage, blocked on devb-eide. Its self share is 0.0%, so the cost is overflow-page I/O, not its own code.
+   Try (Claude, not checked): Make the large JSON rows span fewer overflow pages, for example by using a larger PRAGMA page_size for this database. Or avoid reading the whole JSON column when only part of it is needed.
+
+3. unixRead (65.4%, cpu, checked against the report)
+   Why (Claude, not checked): unixRead has 65.4% total share, almost all blocked in message passing. Many stacks show it calling lseek and then read, which is two MsgSend round trips per page read.
+   Try (Claude, not checked): Build SQLite so unixRead uses pread (and seekAndWriteFd uses pwrite), which removes the separate lseek message for every page.
+
+4. MsgSendvnc (8.8%, cpu, checked against the report)
+   Why (Claude, not checked): MsgSendvnc's 8.8% self share comes from btreeBeginTrans;sqlite3PagerSharedLock;unixAccess;_stat;_connect_ctrl on every transaction. ConnectAttach (1.5%) and ConnectDetach (2.1%) sit on the same path, and much of this time is preempted or waiting rather than running. The same transaction start also does fcntl lock calls through unixLock.
+   Try (Claude, not checked): Batch more statements into each transaction, or use PRAGMA locking_mode=EXCLUSIVE, so the per-transaction access()/stat check and fcntl lock and unlock messages run once instead of every time.
+
+5. [REPLY: waiting on devb-eide] (5.2%, waiting, checked against the report)
+   Why (Claude, not checked): This is the devb-eide wait on the MsgSendv caller. The stacks show it is mostly writes: pagerStress;pager_write_pagelist (cache spills in the middle of a statement) and pagerAddPageToRollbackJournal. Separately, commits wait in fsync through MsgSend.
+   Try (Claude, not checked): Raise PRAGMA cache_size so pagerStress stops spilling dirty pages early, and try PRAGMA journal_mode=WAL to cut the rollback-journal writes and per-commit fsyncs.

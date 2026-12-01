@@ -24,7 +24,8 @@
 # Needs: scripts/fetch-sources.sh and `make qnx qnx-sqlite` done, the SDP
 # environment loaded, a running guest. Settings: NTOFLAME_HOST, NTOFLAME_PORT,
 # NTOFLAME_KEY, NTOFLAME_RDIR as in scripts/qnx-accuracy.sh; ST1_SIZE (default
-# 100); EXPLAIN_SECS (default 20); ST1_BEFORE (options of the first run,
+# 100); EXPLAIN_SECS (upper limit of a recording, default 300: each recording
+# runs until speedtest1 finishes, so before and after cover the same work); ST1_BEFORE (options of the first run,
 # default none: SQLite's own defaults).
 set -u
 # stop speedtest1 and wait until the kernel has let go of its file (copying over a running binary fails with Resource busy)
@@ -32,24 +33,24 @@ KILL1='slay -f speedtest1 >/dev/null 2>&1; w=0; while pidin -F %N | grep -q spee
 cmd="${1:-}"
 host="${NTOFLAME_HOST:-root@127.0.0.1}"; port="${NTOFLAME_PORT:-2301}"
 key="${NTOFLAME_KEY:-$HOME/.ssh/id_ed25519}"; rdir="${NTOFLAME_RDIR:-/data/nf}"
-size="${ST1_SIZE:-100}"; secs="${EXPLAIN_SECS:-20}"; before="${ST1_BEFORE:-}"
+size="${ST1_SIZE:-100}"; secs="${EXPLAIN_SECS:-300}"; before="${ST1_BEFORE:-}"
 repo=$(cd "$(dirname "$0")/.." && pwd)
 cd "$repo" || exit 1
-out=evidence/explain; raw=evidence/raw/explain
+out="${EXPLAIN_OUT:-evidence/explain}"; raw=evidence/raw/$(basename "$out")
 mkdir -p "$out" "$raw"
 SSH=(ssh -o BatchMode=yes -o LogLevel=ERROR -o ConnectTimeout=10 -p "$port" -i "$key" "$host")
 NF=(node --disable-warning=ExperimentalWarning host/bin/ntoflame.ts)
 
-# rec NAME ARGS: a fresh speedtest1 run with ARGS, recorded in wall mode from 2 s after its start.
+# rec NAME ARGS: a fresh speedtest1 run with ARGS, recorded in wall mode from about a second after its start until it exits.
 rec() {
   local name="$1" args="$2" pid
   [ -x build/qnx/speedtest1 ] || { echo "run 'make qnx qnx-sqlite' first" >&2; return 1; }
   "${SSH[@]}" "mkdir -p $rdir; $KILL1; cat > $rdir/speedtest1 && chmod 755 $rdir/speedtest1" < build/qnx/speedtest1 || return 1
-  pid=$("${SSH[@]}" "cd $rdir && rm -f st1.db st1.db-journal && (./speedtest1 --size $size $args $rdir/st1.db > /dev/null 2>&1 &); sleep 2; pidin -F '%a %N' | grep speedtest1 | head -1" | awk '{print $1}')
+  pid=$("${SSH[@]}" "cd $rdir && rm -f st1.db st1.db-journal && (./speedtest1 --size $size $args $rdir/st1.db > /dev/null 2>&1 &); w=0; while [ \$w -lt 50 ]; do p=\$(pidin -F '%a %N' | grep speedtest1 | head -1); [ -n \"\$p\" ] && break; sleep 0.1; w=\$((w+1)); done; echo \$p" | awk '{print $1}')
   [ -n "$pid" ] || { echo "$name: speedtest1 did not start" >&2; return 1; }
   "${NF[@]}" record "$host" --port "$port" -i "$key" -p "$pid" -d "$secs" --mode wall \
     -o "$raw/$name.nfl" 2> "$out/$name.agent.txt" || { cat "$out/$name.agent.txt" >&2; return 1; }
-  grep -q "the target exited" "$out/$name.agent.txt" && echo "$name: speedtest1 ended before the recording did; raise ST1_SIZE" >&2
+  grep -q "the time limit was reached" "$out/$name.agent.txt" && echo "$name: speedtest1 was still running when the time limit came; raise EXPLAIN_SECS" >&2
   "${SSH[@]}" "$KILL1; rm -f $rdir/st1.db $rdir/st1.db-journal"
   "${NF[@]}" symbolize "$raw/$name.nfl" --bin build/qnx -o "$out/$name.sym.json" 2>/dev/null || return 1
   "${NF[@]}" report "$out/$name.sym.json" --top 15 > "$out/$name.report.txt"
@@ -83,6 +84,16 @@ case "$cmd" in
     rec after "$args" || exit 1
     "${NF[@]}" diff "$raw/before.nfl" "$raw/after.nfl" --bin build/qnx > "$out/diff.txt" || exit 1
     cat "$out/diff.txt"
+    "$0" summary
+    ;;
+  summary)
+    # Samples in each whole-run recording and how many of them wait on the disk driver. Both runs
+    # did the same work, so fewer samples is a shorter run (one sample is 1/499 s).
+    for n in before after; do
+      "${NF[@]}" fold "$raw/$n.nfl" --bin build/qnx 2>/dev/null |
+        awk -v n="$n" '{ k = $NF; tot += k } /waiting on devb-eide\]/ { d += k }
+          END { printf "%-6s %6d samples, %6d (%.1f%%) wait on devb-eide\n", n ":", tot, d, 100 * d / tot }'
+    done | tee "$out/summary.txt"
     ;;
   *)
     sed -n '2,8p' "$0" >&2; exit 2
