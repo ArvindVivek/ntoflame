@@ -179,9 +179,37 @@ test("live: a network failure maps to HTTP without a status", async () => {
   const fetchImpl = (async () => {
     throw new TypeError("fetch failed");
   }) as typeof fetch;
-  await assert.rejects(complete(req, { mode: "live", apiKey: "k", fetchImpl }), (e: unknown) => {
+  await assert.rejects(complete(req, { mode: "live", apiKey: "k", fetchImpl, retryDelayMs: 0 }), (e: unknown) => {
     return e instanceof AiError && e.code === "HTTP" && e.status === undefined && /fetch failed/.test(e.message);
   });
+});
+
+test("live: a transport failure is tried again, twice at most, and an API error never is", async () => {
+  let calls = 0;
+  const flaky = (async () => {
+    calls++;
+    if (calls < 3) throw new TypeError("fetch failed");
+    return fakeFetch(200, okBody)("x");
+  }) as unknown as typeof fetch;
+  const ok = await complete(req, { mode: "live", apiKey: "k", fetchImpl: flaky, retryDelayMs: 0 });
+  assert.equal(calls, 3);
+  assert.equal(ok.origin, "live");
+
+  let down = 0;
+  const never = (async () => {
+    down++;
+    throw new TypeError("fetch failed");
+  }) as typeof fetch;
+  await assert.rejects(complete(req, { mode: "live", apiKey: "k", fetchImpl: never, retryDelayMs: 0 }));
+  assert.equal(down, 3);
+
+  let answered = 0;
+  const refused = (async (...a: Parameters<typeof fetch>) => {
+    answered++;
+    return fakeFetch(503, "upstream down")(a[0] as string);
+  }) as unknown as typeof fetch;
+  await assert.rejects(complete(req, { mode: "live", apiKey: "k", fetchImpl: refused, retryDelayMs: 0 }));
+  assert.equal(answered, 1);
 });
 
 test("live: refusals, cut-off answers and empty replies map to BAD_RESPONSE", async () => {

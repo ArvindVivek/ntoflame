@@ -24,6 +24,8 @@ export interface AiOptions {
   apiKey?: string; // default process.env.ANTHROPIC_API_KEY
   fetchImpl?: typeof fetch;
   saveReply?: boolean; // live: also write the reply file so it can be replayed later
+  transportRetries?: number; // live: extra tries when no answer arrives at all (default 2); an answer, even an error, is never retried
+  retryDelayMs?: number; // default 2000
 }
 
 export interface AiResult {
@@ -110,24 +112,29 @@ async function completeLive(req: AiRequest, opts: AiOptions, dir: string, prompt
   const model = opts.model ?? DEFAULT_MODEL;
   const doFetch = opts.fetchImpl ?? fetch;
 
-  let res: Response;
-  try {
-    res = await doFetch(API_URL, {
-      method: "POST",
-      headers: {
-        "x-api-key": apiKey,
-        "anthropic-version": API_VERSION,
-        "content-type": "application/json",
-      },
-      body: JSON.stringify({
-        model,
-        max_tokens: req.maxTokens ?? DEFAULT_MAX_TOKENS,
-        system: req.system,
-        messages: [{ role: "user", content: req.input }],
-      }),
-    });
-  } catch (e) {
-    throw new AiError("HTTP", `Could not reach the API: ${(e as Error).message}`);
+  let res: Response | undefined;
+  const tries = 1 + (opts.transportRetries ?? 2);
+  for (let attempt = 1; res === undefined; attempt++) {
+    try {
+      res = await doFetch(API_URL, {
+        method: "POST",
+        headers: {
+          "x-api-key": apiKey,
+          "anthropic-version": API_VERSION,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          model,
+          max_tokens: req.maxTokens ?? DEFAULT_MAX_TOKENS,
+          system: req.system,
+          messages: [{ role: "user", content: req.input }],
+        }),
+      });
+    } catch (e) {
+      // Only a failure to get any answer is tried again. Whatever the API says, even an error, is final.
+      if (attempt >= tries) throw new AiError("HTTP", `Could not reach the API: ${(e as Error).message}`);
+      await new Promise((done) => setTimeout(done, opts.retryDelayMs ?? 2000));
+    }
   }
 
   const bodyText = await res.text();
