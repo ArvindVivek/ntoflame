@@ -1,28 +1,27 @@
 # A client thread sends a message to a server thread that holds each reply for 20 ms
 $ guest 'cd /data/nf && (./nftarget reply -t 0 -o reply.info > /dev/null 2>&1 &)'
-$ ntoflame record root@127.0.0.1 --port 2301 -p 29044758 -d 5 -o build/clips/reply.nfl
-ntoflame-agent: recorded 7488 samples of process 29044758 over 5.0 s at 499 per second (2496 ticks, 0 skipped because the agent fell behind, 0.0%); 1003 threads paused for their sample, 0 pauses failed, 6485 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 1.0% of one CPU; it ended because the time limit was reached; output: /tmp/ntoflame.NfeAHR/out.nfl
+$ ntoflame record root@127.0.0.1 --port 2301 -p 5984278 -d 5 -o build/clips/reply.nfl
+ntoflame-agent: recorded 7500 samples of process 5984278 over 5.0 s at 499 per second (2500 ticks, 0 skipped because the agent fell behind, 0.0%); 990 threads paused for their sample, 0 pauses failed, 6510 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 1.0% of one CPU; it ended because the time limit was reached; output: /tmp/ntoflame.NGM8uD/out.nfl
 Saved the recording to build/clips/reply.nfl
 
 # The blocked thread's stack ends in a leaf that names who it is waiting for
 $ ntoflame fold build/clips/reply.nfl --bin build/qnx --per-thread | grep client_call | head -3
-tid 3;__thread_entry;worker_main;client_call;MsgSend;[REPLY: waiting on nftarget] 2494
-tid 3;__thread_entry;worker_main;client_call;MsgSend 2
+tid 3;__thread_entry;worker_main;client_call;MsgSend;[REPLY: waiting on nftarget] 2500
 $ ntoflame report build/clips/reply.nfl --bin build/qnx --top 3 | sed -n '/^Time spent waiting/,/^Threads/p'
 Time spent waiting
 ------------------
   Share of samples where a thread was blocked, and the function that was waiting.
-   65.8% (64.7 to 66.8)  [SLEEP]  in TimerTimeout
-   33.3% (32.2 to 34.4)  [REPLY: waiting on nftarget]  in MsgSend
+   65.9% (64.8 to 67.0)  [SLEEP]  in TimerTimeout
+   33.3% (32.3 to 34.4)  [REPLY: waiting on nftarget]  in MsgSend
     0.2% (0.1 to 0.3)    [READY: preempted]  in TimerTimeout
 
 What the threads were doing
 ---------------------------
   Share of samples spent in each thread state; RUNNING means on the CPU.
-  SLEEP     65.8% (64.7 to 66.8)
-  REPLY     33.3% (32.2 to 34.4)
-  RUNNING    0.6% (0.4 to 0.8)
+  SLEEP     65.9% (64.8 to 67.0)
+  REPLY     33.3% (32.3 to 34.4)
+  RUNNING    0.3% (0.2 to 0.5)
   READY      0.2% (0.1 to 0.4)
-  RECEIVE    0.1% (0.1 to 0.3)
+  RECEIVE    0.2% (0.1 to 0.3)
 
 Threads
