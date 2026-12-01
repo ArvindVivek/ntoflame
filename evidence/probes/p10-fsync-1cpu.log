@@ -1,2 +1,2 @@
-nfprobe: pid 1241110 cmd server ctl_writable=1 cycles_per_sec=3187294091 ncpu=1
-RESULT P10 INFO mode=fsync samples=500 send_or_reply=0.994 last_server_pid=65544 name=/proc/boot/devb-eide
+nfprobe: pid 1286166 cmd server ctl_writable=1 cycles_per_sec=3187181881 ncpu=1
+RESULT P10 INFO mode=fsync samples=500 send_or_reply=0.988 last_server_pid=65544 name=/proc/boot/devb-eide

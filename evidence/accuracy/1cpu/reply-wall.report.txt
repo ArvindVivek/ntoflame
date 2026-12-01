@@ -3,14 +3,14 @@ ntoflame report for reply-wall.nfl
 
 What was recorded
 -----------------
-  Process       pid 2682902, wall-clock mode (counts time spent waiting as well as time spent running)
-  Length        20.0 seconds, 29,925 samples at about 499 per second
+  Process       pid 2727958, wall-clock mode (counts time spent waiting as well as time spent running)
+  Length        20.0 seconds, 29,934 samples at about 499 per second
   Run finished  yes, cleanly
-  Dropped       0 ticks (0.0% of all ticks; a tick is one planned sample)
+  Dropped       1 ticks (0.0% of all ticks; a tick is one planned sample)
   Sampler cost  the sampler itself used 0.9% of one CPU
-  Stack note    29,925 samples had one caller guessed from the top of the stack (used for leaf
+  Stack note    29,934 samples had one caller guessed from the top of the stack (used for leaf
                 functions).
-  Stack note    24,800 samples reused the previous stack because the thread was still blocked in the
+  Stack note    24,793 samples reused the previous stack because the thread was still blocked in the
                 same place.
 
 How to read the numbers
@@ -42,20 +42,20 @@ Where time goes, inside the function itself
 Time spent waiting
 ------------------
   Share of samples where a thread was blocked, and the function that was waiting.
-   62.0% (61.4 to 62.5)  [SLEEP]  in TimerTimeout
+   61.9% (61.4 to 62.5)  [SLEEP]  in TimerTimeout
    33.3% (32.8 to 33.9)  [REPLY: waiting on nftarget]  in MsgSend
-    4.7% (4.4 to 4.9)    [READY: preempted]  in TimerTimeout
+    4.7% (4.5 to 5.0)    [READY: preempted]  in TimerTimeout
 
 What the threads were doing
 ---------------------------
   Share of samples spent in each thread state; RUNNING means on the CPU.
-  SLEEP   62.0% (61.4 to 62.5)
+  SLEEP   61.9% (61.4 to 62.5)
   REPLY   33.3% (32.8 to 33.9)
-  READY    4.7% (4.4 to 4.9)
+  READY    4.7% (4.5 to 5.0)
 
 Threads
 -------
   Samples taken from each thread.
-  1  9,975 samples   33.3%  
-  2  9,975 samples   33.3%  
-  3  9,975 samples   33.3%  
+  1  9,978 samples   33.3%  
+  2  9,978 samples   33.3%  
+  3  9,978 samples   33.3%  

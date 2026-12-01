@@ -1,0 +1,2 @@
+nftarget: pid 4399126 mode contend3
+truth contend3 running_1 0.3279 running_2 0.3279 running_3 0.3287 running_all 0.3282 ready_all 0.6718

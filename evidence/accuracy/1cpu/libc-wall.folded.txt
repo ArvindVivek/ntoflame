@@ -1,28 +1,30 @@
-tid 1;_start;main;timer_timeout;TimerTimeout;[SLEEP] 9082
-tid 2;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r;[MUTEX: waiting for a lock] 5039
-tid 3;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r;[MUTEX: waiting for a lock] 4887
-tid 3;__thread_entry;worker_main;libc_work;write;MsgSendv 2973
-tid 2;__thread_entry;worker_main;libc_work;write;MsgSendv 2809
-tid 2;__thread_entry;worker_main;libc_work;write;MsgSendv;[REPLY: waiting on procnto-smp-instr] 1941
-tid 3;__thread_entry;worker_main;libc_work;write;MsgSendv;[REPLY: waiting on procnto-smp-instr] 1933
-tid 1;_start;main;timer_timeout;TimerTimeout;[READY: preempted] 899
-tid 2;__thread_entry;worker_main;libc_work;write 79
-tid 3;__thread_entry;worker_main;libc_work;write 71
-tid 2;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r 50
-tid 3;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r 35
-tid 3;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r;[READY: preempted] 33
-tid 2;__thread_entry;worker_main;libc_work 25
-tid 3;__thread_entry;worker_main;libc_work 21
-tid 2;__thread_entry;worker_main;libc_work;SyncMutexUnlock_r 18
-tid 3;__thread_entry;worker_main;libc_work;SyncMutexUnlock_r 10
-tid 3;__thread_entry;worker_main;libc_work;SyncMutexUnlock_r;[READY: preempted] 9
-tid 2;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r;[READY: preempted] 8
-tid 3;__thread_entry;worker_main;libc_work;nftarget+0xdc0 6
-tid 2;__thread_entry;worker_main;libc_work;SyncMutexUnlock_r;[READY: preempted] 4
-tid 2;__thread_entry;worker_main;libc_work;nftarget+0xdc0 3
+tid 1;_start;main;timer_timeout;TimerTimeout;[SLEEP] 9061
+tid 3;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r;[MUTEX: waiting for a lock] 4960
+tid 2;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r;[MUTEX: waiting for a lock] 4952
+tid 2;__thread_entry;worker_main;libc_work;write;MsgSendv 2873
+tid 3;__thread_entry;worker_main;libc_work;write;MsgSendv 2857
+tid 3;__thread_entry;worker_main;libc_work;write;MsgSendv;[REPLY: waiting on procnto-smp-instr] 1975
+tid 2;__thread_entry;worker_main;libc_work;write;MsgSendv;[REPLY: waiting on procnto-smp-instr] 1949
+tid 1;_start;main;timer_timeout;TimerTimeout;[READY: preempted] 910
+tid 2;__thread_entry;worker_main;libc_work;write 75
+tid 2;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r 60
+tid 3;__thread_entry;worker_main;libc_work;write 60
+tid 3;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r 36
+tid 3;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r;[READY: preempted] 34
+tid 2;__thread_entry;worker_main;libc_work 23
+tid 3;__thread_entry;worker_main;libc_work 20
+tid 3;__thread_entry;worker_main;libc_work;SyncMutexUnlock_r 16
+tid 2;__thread_entry;worker_main;libc_work;SyncMutexUnlock_r 15
+tid 2;__thread_entry;worker_main;libc_work;pthread_mutex_lock;SyncMutexLock_r;[READY: preempted] 10
+tid 3;__thread_entry;worker_main;libc_work;SyncMutexUnlock_r;[READY: preempted] 7
+tid 2;__thread_entry;worker_main;libc_work;SyncMutexUnlock_r;[READY: preempted] 5
+tid 3;__thread_entry;worker_main;write 3
+tid 2;__thread_entry;fsync_work;worker_main;[READY: preempted] 2
 tid 2;__thread_entry;worker_main;libc_work;write;libc.so.6+0x25b30 2
-tid 3;__thread_entry;worker_main;write 2
-tid 2;__thread_entry;fsync_work;worker_main;[READY: preempted] 1
-tid 2;__thread_entry;worker_main;libc_work;nftarget+0xe50 1
-tid 2;__thread_entry;worker_main;write 1
-tid 3;__thread_entry;worker_main;libc_work;pthread_mutex_unlock 1
+tid 2;__thread_entry;worker_main;write 2
+tid 2;__thread_entry;worker_main;libc_work;nftarget+0xdc0 1
+tid 2;__thread_entry;worker_main;libc_work;pthread_mutex_lock 1
+tid 2;__thread_entry;worker_main;libc_work;pthread_mutex_unlock 1
+tid 3;__thread_entry;worker_main;libc_work;[READY: preempted] 1
+tid 3;__thread_entry;worker_main;libc_work;nftarget+0xdc0 1
+tid 3;__thread_entry;worker_main;libc_work;write;libc.so.6+0x25b30 1

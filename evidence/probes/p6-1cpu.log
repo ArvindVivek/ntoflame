@@ -1,4 +1,4 @@
-nfprobe: pid 1093654 cmd walk ctl_writable=1 cycles_per_sec=3187294091 ncpu=1
+nfprobe: pid 1138710 cmd walk ctl_writable=1 cycles_per_sec=3187181881 ncpu=1
 RESULT P6 PASS method=framepointer stacks=1000 reach_root=1.000 avg_depth=4.0 cost_us=[kept local]
 RESULT P6 INFO method=framepointer+bridge reach_root=1.000
 RESULT P8 INFO skipped: built without HAVE_LIBUNWIND (make qnx-unwind)

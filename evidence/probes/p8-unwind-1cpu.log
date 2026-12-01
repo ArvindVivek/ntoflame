@@ -1,4 +1,4 @@
-nfprobe: pid 1093654 cmd walk ctl_writable=0 cycles_per_sec=3187294091 ncpu=1
+nfprobe: pid 1138710 cmd walk ctl_writable=0 cycles_per_sec=3187181881 ncpu=1
 RESULT P6 INFO method=framepointer run without a hold (-w 0): stacks=1000 reach_root=1.000
 RESULT P8 PASS method=libunwind-nto stacks=1000 reach_root=1.000 avg_depth=5.0 cost_us=[kept local]
 RESULT P9 INFO skipped: built without HAVE_LIBBACKTRACE (discontinued in 8.0)

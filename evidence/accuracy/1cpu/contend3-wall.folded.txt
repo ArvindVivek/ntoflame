@@ -1,0 +1,9 @@
+tid 3;__thread_entry;worker_main;contend_work;[READY: preempted] 6657
+tid 2;__thread_entry;worker_main;contend_work;[READY: preempted] 6654
+tid 4;__thread_entry;worker_main;contend_work;[READY: preempted] 6653
+tid 1;_start;main;timer_timeout;TimerTimeout;[READY: preempted] 5035
+tid 1;_start;main;timer_timeout;TimerTimeout;[SLEEP] 4945
+tid 4;__thread_entry;worker_main;contend_work 3328
+tid 2;__thread_entry;worker_main;contend_work 3327
+tid 3;__thread_entry;worker_main;contend_work 3324
+tid 1;_start;main;timer_timeout;TimerTimeout 1
