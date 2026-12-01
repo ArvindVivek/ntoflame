@@ -8,11 +8,13 @@
  * macOS's include guard (_PTHREAD_T) before its own definition is seen.
  * Every source checked against these stubs includes <sys/types.h> (directly
  * or through <devctl.h>) before <pthread.h> or <signal.h>.
+ * glibc (Linux, WSL) already makes pthread_t an integer (unsigned long) and
+ * has no guard to claim, so there the system type is kept as it is.
  */
 #ifndef NFL_QNXSTUB_SYS_TYPES_H
 #define NFL_QNXSTUB_SYS_TYPES_H
 
-#ifndef _PTHREAD_T
+#if defined(__APPLE__) && !defined(_PTHREAD_T)
 #define _PTHREAD_T
 typedef int pthread_t; /* inferred: exact integer type not in docs; stub only */
 #endif
