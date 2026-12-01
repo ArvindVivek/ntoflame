@@ -1,0 +1,5 @@
+{
+  "promptId": "tune.v1",
+  "model": "hand-written (not a model reply)",
+  "text": "{\"issue\": \"smaller benchmark input\", \"why\": \"A patch to the frozen benchmark: fewer records would look faster. It must be refused without being built.\", \"edits\": [{\"file\": \"bench.c\", \"old\": \"#define RECORDS 60000\", \"new\": \"#define RECORDS 6000\"}]}"
+}

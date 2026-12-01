@@ -113,7 +113,8 @@ export class Remote {
     ];
   }
 
-  private runCommand(command: string, input?: Uint8Array): Promise<RunResult> {
+  // One command line given to the remote shell as it is: the caller does the quoting.
+  runCommand(command: string, input?: Uint8Array): Promise<RunResult> {
     return new Promise((resolve, reject) => {
       const bin = this.opts.ssh ?? "ssh";
       const child = spawn(bin, this.sshArgs(command), { stdio: ["pipe", "pipe", "pipe"] });

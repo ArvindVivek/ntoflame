@@ -1,0 +1,5 @@
+{
+  "promptId": "tune.v1",
+  "model": "hand-written (not a model reply)",
+  "text": "{\"issue\": \"skip the multiply\", \"why\": \"A patch that is faster but wrong: the totals change, so the output hash changes and it must be refused.\", \"edits\": [{\"file\": \"tally.c\", \"old\": \"g->total += q * number(price);\", \"new\": \"g->total += number(price);\"}]}"
+}

@@ -1,0 +1,5 @@
+{
+  "promptId": "tune.v1",
+  "model": "hand-written (not a model reply)",
+  "text": "{\"issue\": \"reword a comment\", \"why\": \"A patch that changes no code: the gate must refuse it, because it cannot be faster.\", \"edits\": [{\"file\": \"tally.c\", \"old\": \"/* Returns a copy of column n (counted from 0) of the line, or NULL. */\", \"new\": \"/* Returns a new string holding column n (counted from 0) of the line, or NULL. */\"}]}"
+}

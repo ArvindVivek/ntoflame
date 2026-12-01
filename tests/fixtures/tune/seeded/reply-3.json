@@ -1,0 +1,5 @@
+{
+  "promptId": "tune.v1",
+  "model": "hand-written (not a model reply)",
+  "text": "{\"issue\": \"sscanf to read a number\", \"why\": \"number() calls sscanf twice per record to read a few digits. A digit loop does the same work without the format parsing.\", \"edits\": [{\"file\": \"tally.c\", \"old\": \"static long number(const char *s) {\\n    long v = 0;\\n    sscanf(s, \\\"%ld\\\", &v);\\n    return v;\\n}\\n\\n\", \"new\": \"static long number(const char *s) {\\n    long v = 0;\\n    while (*s >= '0' && *s <= '9') v = v * 10 + (*s++ - '0');\\n    return v;\\n}\\n\\n\"}]}"
+}
