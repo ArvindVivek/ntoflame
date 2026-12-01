@@ -5,11 +5,11 @@ QNX ntoflame 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
 # Start SQLite's own benchmark on QNX and find its pid
 $ guest 'cd /data/nf && (./speedtest1 --size 100 --cachesize 100000 st1.db >/dev/null 2>&1 &)'
 $ guest "pidin -F '%a %N'" | grep speedtest1
-55660566 speedtest1        
+ 1028118 speedtest1        
 
 # One command: copy the agent over, sample every thread 499 times a second, copy the recording back
-$ ntoflame record root@127.0.0.1 --port 2301 -p 55660566 -d 10 -o build/clips/st1.nfl
-ntoflame-agent: recorded 4991 samples of process 55660566 over 10.0 s at 499 per second (4991 ticks, 0 skipped because the agent fell behind, 0.0%); 4969 threads paused for their sample, 0 pauses failed, 22 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 1.3% of one CPU; it ended because the time limit was reached; output: /tmp/ntoflame.qXF0pp/out.nfl
+$ ntoflame record root@127.0.0.1 --port 2301 -p 1028118 -d 10 -o build/clips/st1.nfl
+ntoflame-agent: recorded 4985 samples of process 1028118 over 10.0 s at 499 per second (4985 ticks, 0 skipped because the agent fell behind, 0.0%); 4964 threads paused for their sample, 0 pauses failed, 21 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 1.3% of one CPU; it ended because the time limit was reached; output: /tmp/ntoflame.SKCAmb/out.nfl
 Saved the recording to build/clips/st1.nfl
 
 # Where the time went, as shares of all samples
@@ -21,48 +21,48 @@ Where time goes, counting everything a function calls
   100.0% (99.9 to 100.0)  _start  (speedtest1)
   100.0% (99.9 to 100.0)  main  (speedtest1)
   100.0% (99.9 to 100.0)  testset_main  (speedtest1)
-   99.9% (99.8 to 100.0)  sqlite3VdbeExec  (speedtest1)
    99.9% (99.8 to 100.0)  sqlite3_step  (speedtest1)
-   99.4% (99.1 to 99.5)   speedtest1_run.part.0  (speedtest1)
-   91.0% (90.2 to 91.7)   btreeBeginTrans  (speedtest1)
-   91.0% (90.1 to 91.7)   sqlite3PagerSharedLock  (speedtest1)
+   99.9% (99.7 to 99.9)   sqlite3VdbeExec  (speedtest1)
+   99.3% (99.1 to 99.5)   speedtest1_run.part.0  (speedtest1)
+   89.5% (88.6 to 90.3)   btreeBeginTrans  (speedtest1)
+   89.5% (88.6 to 90.3)   sqlite3PagerSharedLock  (speedtest1)
 
 Where time goes, inside the function itself
 -------------------------------------------
   Share of samples where the function was the one running or waiting, not something it called.
-   40.1% (38.7 to 41.4)  MsgSendvnc  (libc.so.6)
-   26.6% (25.4 to 27.9)  MsgSendv  (libc.so.6)
-    9.9% (9.1 to 10.8)   ConnectDetach  (libc.so.6)
-    9.5% (8.8 to 10.4)   MsgSend  (libc.so.6)
-    7.1% (6.4 to 7.8)    ConnectAttach  (libc.so.6)
-    5.9% (5.3 to 6.6)    MsgSendnc  (libc.so.6)
-    0.1% (0.1 to 0.3)    sqlite3BtreeIndexMoveto  (speedtest1)
-    0.1% (0.0 to 0.2)    balance_nonroot  (speedtest1)
+   40.1% (38.8 to 41.5)  MsgSendvnc  (libc.so.6)
+   28.0% (26.8 to 29.3)  MsgSendv  (libc.so.6)
+    9.8% (9.0 to 10.6)   MsgSend  (libc.so.6)
+    9.4% (8.6 to 10.3)   ConnectDetach  (libc.so.6)
+    6.5% (5.8 to 7.2)    ConnectAttach  (libc.so.6)
+    5.3% (4.7 to 5.9)    MsgSendnc  (libc.so.6)
+    0.1% (0.0 to 0.2)    sqlite3BtreeIndexMoveto  (speedtest1)
+    0.1% (0.0 to 0.2)    sqlite3VdbeExec  (speedtest1)
 
 Time spent waiting
 ------------------
   Share of samples where a thread was blocked, and the function that was waiting.
     9.2% (8.4 to 10.0)  [REPLY: waiting on devb-eide]  in MsgSendvnc
-    9.1% (8.3 to 9.9)   [READY: preempted]  in MsgSendvnc
-    7.3% (6.6 to 8.1)   [REPLY: waiting on devb-eide]  in MsgSendv
-    6.9% (6.2 to 7.6)   [READY: preempted]  in MsgSendv
-    6.9% (6.2 to 7.6)   [REPLY: waiting on procnto-smp-instr]  in MsgSendvnc
-    4.3% (3.8 to 4.9)   [READY: preempted]  in ConnectDetach
-    2.6% (2.2 to 3.1)   [READY: preempted]  in MsgSend
-    2.4% (2.0 to 2.8)   [READY: preempted]  in ConnectAttach
+    8.3% (7.6 to 9.1)   [READY: preempted]  in MsgSendvnc
+    7.4% (6.7 to 8.2)   [READY: preempted]  in MsgSendv
+    7.3% (6.6 to 8.0)   [REPLY: waiting on devb-eide]  in MsgSendv
+    7.0% (6.4 to 7.8)   [REPLY: waiting on procnto-smp-instr]  in MsgSendvnc
+    4.8% (4.2 to 5.4)   [READY: preempted]  in ConnectDetach
+    2.9% (2.5 to 3.5)   [READY: preempted]  in ConnectAttach
+    2.2% (1.9 to 2.7)   [REPLY: waiting on devb-eide]  in MsgSend
 
 What the threads were doing
 ---------------------------
   Share of samples spent in each thread state; RUNNING means on the CPU.
-  RUNNING   38.2% (36.9 to 39.5)
-  REPLY     33.7% (32.4 to 35.0)
-  READY     26.9% (25.7 to 28.1)
-  MUTEX      1.2% (1.0 to 1.6)
+  RUNNING   37.7% (36.4 to 39.0)
+  REPLY     33.8% (32.5 to 35.1)
+  READY     27.0% (25.8 to 28.3)
+  MUTEX      1.5% (1.2 to 1.9)
 
 Threads
 -------
   Samples taken from each thread.
-  1  4,991 samples  100.0%  
+  1  4,985 samples  100.0%  
 
 # The same recording as a flame graph, and for speedscope
 $ ntoflame svg build/clips/st1.nfl --bin build/qnx -o build/clips/st1.svg

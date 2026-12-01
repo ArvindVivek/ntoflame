@@ -96,7 +96,7 @@ clip_05_diff_one_change() {
   run "ntoflame record root@127.0.0.1 --port 2301 -p $PID -d 300 -o build/clips/cache-large.nfl"
   guest "slay -f speedtest1 >/dev/null 2>&1; rm -f $G/st1.db*; true"
   say "diff against the first run (recorded the same way, with SQLite's default cache): only changes outside the noise"
-  run "ntoflame diff evidence/raw/explain/before.nfl build/clips/cache-large.nfl --bin build/qnx | sed -n '1,6p;13,24p'"
+  run "ntoflame diff evidence/raw/explain-rerun/before.nfl build/clips/cache-large.nfl --bin build/qnx | sed -n '1,6p;13,24p'"
 }
 
 clip_06_non_root() {

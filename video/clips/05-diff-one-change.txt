@@ -12,27 +12,27 @@ against the report; the Why and Try lines are Claude's ideas and were not checke
 
 # Apply suggestion 1: a larger page cache. One change, nothing else. Record the whole run, start to finish
 $ guest 'cd /data/nf && (./speedtest1 --size 100 --cachesize 100000 st1.db >/dev/null 2>&1 &)'
-$ ntoflame record root@127.0.0.1 --port 2301 -p 57245718 -d 300 -o build/clips/cache-large.nfl
-ntoflame-agent: recorded 14723 samples of process 57245718 over 29.5 s at 499 per second (14724 ticks, 0 skipped because the agent fell behind, 0.0%); 13756 threads paused for their sample, 0 pauses failed, 967 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 1.3% of one CPU; it ended because the target exited after 29.5 s; output: /tmp/ntoflame.SQgVg1/out.nfl
+$ ntoflame record root@127.0.0.1 --port 2301 -p 2531350 -d 300 -o build/clips/cache-large.nfl
+ntoflame-agent: recorded 13920 samples of process 2531350 over 27.9 s at 499 per second (13921 ticks, 0 skipped because the agent fell behind, 0.0%); 12864 threads paused for their sample, 0 pauses failed, 1056 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 1.2% of one CPU; it ended because the target exited after 27.9 s; output: /tmp/ntoflame.qiW7TY/out.nfl
 Saved the recording to build/clips/cache-large.nfl
 
 # diff against the first run (recorded the same way, with SQLite's default cache): only changes outside the noise
-$ ntoflame diff evidence/raw/explain/before.nfl build/clips/cache-large.nfl --bin build/qnx | sed -n '1,6p;13,24p'
+$ ntoflame diff evidence/raw/explain-rerun/before.nfl build/clips/cache-large.nfl --bin build/qnx | sed -n '1,6p;13,24p'
 ntoflame diff: before.nfl -> cache-large.nfl
 ============================================
 
-Before: before.nfl, 52,734 samples.
-After:  cache-large.nfl, 14,723 samples.
+Before: before.nfl, 40,670 samples.
+After:  cache-large.nfl, 13,920 samples.
 
-68 of 73 functions changed clearly.
+71 of 73 functions changed clearly.
 
 Verdict          Before   After  Change                         Function
-changed, down     70.5%    0.4%  -70.1 points (-70.5 to -69.7)  getPageNormal  (speedtest1)
-changed, down     63.2%    0.2%  -63.0 points (-63.4 to -62.6)  readDbPage  (speedtest1)
-changed, down     65.4%    7.8%  -57.6 points (-58.2 to -57.0)  unixRead  (speedtest1)
-changed, down     72.7%   16.9%  -55.8 points (-56.5 to -55.1)  MsgSend  (libc.so.6)
-changed, up       19.8%   71.2%  +51.5 points (+50.7 to +52.3)  btreeBeginTrans  (speedtest1)
-changed, up       19.7%   71.2%  +51.4 points (+50.6 to +52.2)  sqlite3PagerSharedLock  (speedtest1)
-changed, down     55.2%    4.3%  -50.9 points (-51.4 to -50.3)  read  (libc.so.6)
-changed, down     57.5%   21.4%  -36.2 points (-36.9 to -35.4)  speedtest1_exec  (speedtest1)
-changed, down     57.6%   21.4%  -36.1 points (-36.9 to -35.3)  sqlite3_exec  (speedtest1)
+changed, down     63.3%    0.5%  -62.8 points (-63.3 to -62.3)  getPageNormal  (speedtest1)
+changed, down     53.4%    0.2%  -53.2 points (-53.7 to -52.7)  readDbPage  (speedtest1)
+changed, down     56.1%    7.9%  -48.2 points (-48.8 to -47.5)  unixRead  (speedtest1)
+changed, down     65.2%   18.4%  -46.7 points (-47.5 to -45.9)  MsgSend  (libc.so.6)
+changed, up       24.4%   70.1%  +45.7 points (+44.8 to +46.6)  btreeBeginTrans  (speedtest1)
+changed, up       24.4%   70.1%  +45.7 points (+44.8 to +46.6)  sqlite3PagerSharedLock  (speedtest1)
+changed, down     43.9%    4.3%  -39.6 points (-40.2 to -39.0)  read  (libc.so.6)
+changed, down     35.5%    0.4%  -35.0 points (-35.5 to -34.6)  getAndInitPage  (speedtest1)
+changed, up       15.3%   44.0%  +28.7 points (+27.8 to +29.6)  _connect_ctrl  (libc.so.6)
