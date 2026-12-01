@@ -1,0 +1,5 @@
+{
+  "promptId": "tune.v1",
+  "model": "claude-opus-5-5",
+  "text": "{\"issue\":\"none\",\"why\":\"The linear search, the per-record malloc, the field rescans with sscanf and the bubble sort are all fixed now. The parse, hash and sort that remain are each a single pass or O(n log n), so any further change would likely fall short of the 1.05 acceptance threshold.\",\"edits\":[]}"
+}

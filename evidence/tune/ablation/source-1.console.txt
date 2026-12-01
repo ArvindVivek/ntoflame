@@ -1,0 +1,19 @@
+tune session "source-1" on demo/tally
+target: qnx (QNX ntoflame 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64)
+agent: live API; sees: source only
+rule: keep a patch only if the 95% lower bound of median(baseline time) / median(patched time) is above 1.05
+      (15 alternating runs per side, 10,000 bootstrap resamples, seed 1), and every run prints
+      input hash b39e15a8378622bf and output hash d562d534c0c73849
+repo: 467888f; date: 2026-12-01T07:20:56Z
+
+ 1. ACCEPTED at the gate step: linear search in find_group
+    faster: ratio 7.123, 95% interval 6.956 to 7.304, lower bound above 1.05
+ 2. ACCEPTED at the gate step: per-record malloc, field rescans and sscanf
+    faster: ratio 2.163, 95% interval 2.138 to 2.181, lower bound above 1.05
+ 3. ACCEPTED at the gate step: bubble sort in sort_groups
+    faster: ratio 2.384, 95% interval 2.365 to 2.421, lower bound above 1.05
+ 4. REFUSED at the reply step: none
+    the agent had nothing more to propose
+
+frozen files, sha256 at the start: bench.c a200d5c4e5d3bb1e, tally.h e7c20d4410faad77, frozen.json a5e8ae54a2d5d740
+RESULT 4 experiments, 3 accepted, 1 refused

@@ -1,0 +1,10 @@
+arm profile-: 2 sessions
+  profile-1: 3 of 5 patches accepted, 4 of 4 seeded issues fixed (linear search (find_group); bubble sort (sort_groups); sscanf (number); rescan and copy (field, add_record)), whole speedup 98.37
+  profile-2: 4 of 5 patches accepted, 4 of 4 seeded issues fixed (linear search (find_group); bubble sort (sort_groups); sscanf (number); rescan and copy (field, add_record)), whole speedup 105.83
+  seeded issues fixed per session, mean: 4.00 (95% 4.00 to 4.00)
+  whole speedup per session, mean: 102.10 (95% 98.37 to 105.83)
+arm source-: 2 sessions
+  source-1: 3 of 4 patches accepted, 4 of 4 seeded issues fixed (linear search (find_group); bubble sort (sort_groups); sscanf (number); rescan and copy (field, add_record)), whole speedup 36.74
+  source-2: 4 of 5 patches accepted, 4 of 4 seeded issues fixed (linear search (find_group); bubble sort (sort_groups); sscanf (number); rescan and copy (field, add_record)), whole speedup 109.65
+  seeded issues fixed per session, mean: 4.00 (95% 4.00 to 4.00)
+  whole speedup per session, mean: 73.20 (95% 36.74 to 109.65)

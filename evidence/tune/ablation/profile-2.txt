@@ -1,0 +1,21 @@
+tune session "profile-2" on demo/tally
+target: qnx (QNX ntoflame 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64)
+agent: live API; sees: source and ntoflame profile
+rule: keep a patch only if the 95% lower bound of median(baseline time) / median(patched time) is above 1.05
+      (15 alternating runs per side, 10,000 bootstrap resamples, seed 2), and every run prints
+      input hash b39e15a8378622bf and output hash d562d534c0c73849
+repo: 467888f; date: 2026-12-01T07:21:54Z
+
+ 1. ACCEPTED at the gate step: Linear key search in find_group
+    faster: ratio 7.755, 95% interval 7.641 to 7.844, lower bound above 1.05
+ 2. ACCEPTED at the gate step: Per-record malloc and sscanf in add_record
+    faster: ratio 2.569, 95% interval 2.535 to 2.612, lower bound above 1.05
+ 3. ACCEPTED at the gate step: Bubble sort in sort_groups
+    faster: ratio 4.895, 95% interval 4.828 to 5.009, lower bound above 1.05
+ 4. REFUSED at the gate step: Full strcmp on every hash probe
+    not clearly faster: ratio 0.998, 95% interval 0.971 to 1.013, lower bound not above 1.05
+ 5. ACCEPTED at the gate step: snprintf for output lines
+    faster: ratio 1.085, 95% interval 1.061 to 1.110, lower bound above 1.05
+
+frozen files, sha256 at the start: bench.c a200d5c4e5d3bb1e, tally.h e7c20d4410faad77, frozen.json a5e8ae54a2d5d740
+RESULT 5 experiments, 4 accepted, 1 refused

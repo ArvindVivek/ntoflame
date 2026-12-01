@@ -1,0 +1,5 @@
+{
+  "promptId": "tune.v1",
+  "model": "claude-opus-5-5",
+  "text": "{\"issue\":\"Bubble sort in sort_groups\",\"why\":\"sort_groups takes 81.7% of samples, most of it in strcmp (68.6%), because the bubble sort makes O(n^2) comparisons. Sorting an index array with qsort cuts this to O(n log n) comparisons; keys are unique, so the order and the output stay the same.\",\"edits\":[{\"file\":\"tally.c\",\"old\":\"static void sort_groups(void) {\\n    int i, j;\\n    for (i = 0; i < ngroups; i++) {\\n        for (j = 0; j + 1 < ngroups - i; j++) {\\n            if (strcmp(groups[j].key, groups[j + 1].key) > 0) {\\n                struct group t = groups[j];\\n                groups[j] = groups[j + 1];\\n                groups[j + 1] = t;\\n            }\\n        }\\n    }\\n}\",\"new\":\"static int cmp_group(const void *a, const void *b) {\\n    return strcmp(((const struct group *)a)->key, ((const struct group *)b)->key);\\n}\\n\\nstatic void sort_groups(void) {\\n    qsort(groups, (size_t)ngroups, sizeof groups[0], cmp_group);\\n}\"}]}"
+}

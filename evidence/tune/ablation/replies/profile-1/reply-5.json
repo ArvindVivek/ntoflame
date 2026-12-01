@@ -1,0 +1,5 @@
+{
+  "promptId": "tune.v1",
+  "model": "claude-opus-5-5",
+  "text": "{\"issue\":\"Clearing the whole hash table on every run\",\"why\":\"find_group has the largest self share at 33.1%. On the first lookup of every run it memsets all 8192 slots (32 KB), and the compiler likely inlines that into find_group. Recording each group's slot and clearing only the used slots at the start of the next run removes that fixed cost without changing results.\",\"edits\":[{\"file\":\"tally.c\",\"old\":\"    long records, quantity, total;\\n};\",\"new\":\"    long records, quantity, total;\\n    int slot;\\n};\"},{\"file\":\"tally.c\",\"old\":\"    if (ngroups == 0) memset(slots, 0, sizeof slots);\\n\",\"new\":\"\"},{\"file\":\"tally.c\",\"old\":\"    strcpy(groups[ngroups].key, key);\\n\",\"new\":\"    strcpy(groups[ngroups].key, key);\\n    groups[ngroups].slot = (int)i;\\n\"},{\"file\":\"tally.c\",\"old\":\"    ngroups = 0;\\n    while (pos < len) {\",\"new\":\"    for (i = 0; i < ngroups; i++) slots[groups[i].slot] = 0;\\n    ngroups = 0;\\n    while (pos < len) {\"}]}"
+}

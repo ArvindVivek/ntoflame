@@ -1,0 +1,70 @@
+ntoflame report for base-0.nfl
+==============================
+
+What was recorded
+-----------------
+  Process       pid 36306966, CPU mode (counts only time spent running)
+  Length        8.0 seconds, 3,984 samples at about 499 per second
+  Run finished  yes, cleanly
+  Dropped       1 ticks (0.0% of all ticks; a tick is one planned sample)
+  Sampler cost  the sampler itself used 1.5% of one CPU
+  Stack note    3,561 samples had one caller guessed from the top of the stack (used for leaf
+                functions).
+  Stack note    3,982 samples were taken while the thread was paused briefly, for an exact read.
+
+How to read the numbers
+-----------------------
+  Every percentage is a share of all samples. The two numbers in brackets are the 95% range: if the
+  program were recorded again, the true share would fall inside this range about 19 times out of 20.
+  A wide range means too few samples to be sure.
+
+Where time goes, counting everything a function calls
+-----------------------------------------------------
+  Share of samples where the function was anywhere on the stack, including time in functions it
+  called.
+  100.0% (99.9 to 100.0)  _start  (base-0)
+  100.0% (99.9 to 100.0)  main  (base-0)
+  100.0% (99.9 to 100.0)  tally_run  (base-0)
+   95.6% (94.9 to 96.2)   add_record  (base-0)
+   87.0% (86.0 to 88.1)   find_group  (base-0)
+   80.2% (78.9 to 81.4)   strcmp  (libc.so.6)
+    5.0% (4.4 to 5.7)     base-0+0x9c0  (base-0)
+    4.0% (3.4 to 4.6)     sort_groups  (base-0)
+    3.0% (2.5 to 3.6)     number  (base-0)
+    2.8% (2.3 to 3.4)     sscanf  (libc.so.6)
+    2.7% (2.3 to 3.3)     _Scanf  (libc.so.6)
+    2.5% (2.1 to 3.0)     field  (base-0)
+
+Where time goes, inside the function itself
+-------------------------------------------
+  Share of samples where the function was the one running or waiting, not something it called.
+   80.2% (78.9 to 81.4)  strcmp  (libc.so.6)
+    5.4% (4.8 to 6.2)    find_group  (base-0)
+    5.0% (4.4 to 5.7)    base-0+0x9c0  (base-0)
+    2.1% (1.7 to 2.6)    pthread_mutex_unlock  (libc.so.6)
+    0.7% (0.5 to 1.0)    memchr  (libc.so.6)
+    0.6% (0.4 to 0.9)    field  (base-0)
+    0.6% (0.4 to 0.9)    pthread_mutex_lock  (libc.so.6)
+    0.6% (0.4 to 0.8)    _Scanf  (libc.so.6)
+    0.5% (0.3 to 0.8)    _Getint  (libc.so.6)
+    0.5% (0.3 to 0.8)    pthread_mutex_trylock  (libc.so.6)
+    0.4% (0.2 to 0.7)    sort_groups  (base-0)
+    0.3% (0.2 to 0.6)    _Mbtowc  (libc.so.6)
+
+Time spent waiting
+------------------
+  Not recorded in CPU mode.
+
+What the threads were doing
+---------------------------
+  Share of samples spent in each thread state; RUNNING means on the CPU.
+  RUNNING  100.0% (99.9 to 100.0)
+
+Threads
+-------
+  Samples taken from each thread.
+  1  3,984 samples  100.0%  
+
+Things to know
+--------------
+  - This run counts only time on the CPU, so time spent blocked or waiting is not shown.
