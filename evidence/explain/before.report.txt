@@ -1,0 +1,97 @@
+ntoflame report for before.nfl
+==============================
+
+What was recorded
+-----------------
+  Process       pid 23117846, wall-clock mode (counts time spent waiting as well as time spent running)
+  Length        20.0 seconds, 9,659 samples at about 499 per second
+  Run finished  yes, cleanly
+  Dropped       327 ticks (3.3% of all ticks; a tick is one planned sample)
+  Sampler cost  the sampler itself used 1.7% of one CPU
+  Stack note    5 samples had a stack cut short, so outer callers may be missing.
+  Stack note    9,598 samples had one caller guessed from the top of the stack (used for leaf
+                functions).
+  Stack note    9,141 samples were taken while the thread was paused briefly, for an exact read.
+  Stack note    498 samples reused the previous stack because the thread was still blocked in the
+                same place.
+
+How to read the numbers
+-----------------------
+  Every percentage is a share of all samples. The two numbers in brackets are the 95% range: if the
+  program were recorded again, the true share would fall inside this range about 19 times out of 20.
+  A wide range means too few samples to be sure.
+
+Where time goes, counting everything a function calls
+-----------------------------------------------------
+  Share of samples where the function was anywhere on the stack, including time in functions it
+  called.
+   99.9% (99.9 to 100.0)  _start  (speedtest1)
+   99.9% (99.9 to 100.0)  main  (speedtest1)
+   99.9% (99.9 to 100.0)  testset_main  (speedtest1)
+   99.9% (99.9 to 100.0)  sqlite3VdbeExec  (speedtest1)
+   99.9% (99.9 to 100.0)  sqlite3_step  (speedtest1)
+   88.4% (87.8 to 89.0)   getPageNormal  (speedtest1)
+   78.2% (77.3 to 79.0)   MsgSend  (libc.so.6)
+   77.7% (76.9 to 78.5)   getAndInitPage  (speedtest1)
+   64.4% (63.5 to 65.4)   speedtest1_run.part.0  (speedtest1)
+   59.3% (58.3 to 60.3)   readDbPage  (speedtest1)
+   59.3% (58.3 to 60.3)   unixRead  (speedtest1)
+   49.5% (48.5 to 50.5)   sqlite3BtreeIndexMoveto  (speedtest1)
+   43.3% (42.3 to 44.3)   read  (libc.so.6)
+   35.7% (34.8 to 36.7)   unixWrite  (speedtest1)
+   35.7% (34.8 to 36.7)   seekAndWriteFd  (speedtest1)
+
+Where time goes, inside the function itself
+-------------------------------------------
+  Share of samples where the function was the one running or waiting, not something it called.
+   78.2% (77.3 to 79.0)  MsgSend  (libc.so.6)
+   20.5% (19.7 to 21.3)  MsgSendv  (libc.so.6)
+    0.1% (0.1 to 0.2)    memcmp  (libc.so.6)
+    0.1% (0.1 to 0.2)    sqlite3BtreeIndexMoveto  (speedtest1)
+    0.1% (0.1 to 0.2)    memmove  (libc.so.6)
+    0.1% (0.0 to 0.2)    balance_nonroot  (speedtest1)
+    0.1% (0.0 to 0.2)    pcache1Fetch  (speedtest1)
+    0.1% (0.0 to 0.2)    sqlite3VdbeExec  (speedtest1)
+    0.1% (0.0 to 0.1)    MsgSendvnc  (libc.so.6)
+    0.1% (0.0 to 0.1)    getPageNormal  (speedtest1)
+    0.1% (0.0 to 0.1)    sqlite3BtreeInsert  (speedtest1)
+    0.0% (0.0 to 0.1)    cellSizePtrIdxLeaf  (speedtest1)
+    0.0% (0.0 to 0.1)    memcpy  (libc.so.6)
+    0.0% (0.0 to 0.1)    pageFindSlot  (speedtest1)
+    0.0% (0.0 to 0.1)    pageInsertArray  (speedtest1)
+
+Time spent waiting
+------------------
+  Share of samples where a thread was blocked, and the function that was waiting.
+   47.1% (46.1 to 48.1)  [REPLY: waiting on devb-eide]  in MsgSend
+   10.2% (9.6 to 10.8)   [REPLY: waiting on devb-eide]  in MsgSendv
+   10.1% (9.5 to 10.7)   [READY: preempted]  in MsgSend
+    3.2% (2.9 to 3.6)    [READY: preempted]  in MsgSendv
+    0.1% (0.0 to 0.1)    [REPLY: waiting on devb-eide]  in MsgSendvnc
+    0.0% (0.0 to 0.1)    [REPLY: waiting on devb-eide]  in pcache1Fetch
+    0.0% (0.0 to 0.1)    [READY: preempted]  in memcmp
+    0.0% (0.0 to 0.1)    [READY: preempted]  in speedtest1+0x7f00
+    0.0% (0.0 to 0.1)    [REPLY: waiting on devb-eide]  in balance_nonroot
+    0.0% (0.0 to 0.1)    [REPLY: waiting on devb-eide]  in memcmp
+    0.0% (0.0 to 0.1)    [READY: preempted]  in MsgSendvnc
+    0.0% (0.0 to 0.1)    [READY: preempted]  in libc.so.6+0x24940
+    0.0% (0.0 to 0.1)    [READY: preempted]  in pcache1Fetch
+    0.0% (0.0 to 0.1)    [READY: preempted]  in sqlite3PagerWrite
+    0.0% (0.0 to 0.1)    [READY: preempted]  in sqlite3_bind_int64
+
+What the threads were doing
+---------------------------
+  Share of samples spent in each thread state; RUNNING means on the CPU.
+  REPLY     57.5% (56.5 to 58.4)
+  RUNNING   29.1% (28.2 to 30.0)
+  READY     13.4% (12.8 to 14.1)
+
+Threads
+-------
+  Samples taken from each thread.
+  1  9,659 samples  100.0%  
+
+Things to know
+--------------
+  - 327 of 9,986 sampling ticks (3.3%) were dropped, so the numbers below rest on fewer samples than
+    planned.
