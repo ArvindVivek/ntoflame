@@ -1,52 +1,38 @@
-# One change: give SQLite a larger page cache. Record before and after, same benchmark
-$ guest 'cd /data/nf && (./speedtest1 --size 100 st1.db >/dev/null 2>&1 &)'
-$ ntoflame record root@127.0.0.1 --port 2301 -p 6684694 -d 10 -o build/clips/cache-default.nfl
-ntoflame-agent: recorded 4983 samples of process 6684694 over 10.0 s at 499 per second (4983 ticks, 0 skipped because the agent fell behind, 0.0%); 4726 threads paused for their sample, 0 pauses failed, 257 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 1.0% of one CPU; it ended because the time limit was reached; output: /tmp/ntoflame.EU2YAS/out.nfl
-Saved the recording to build/clips/cache-default.nfl
+# Claude read SQLite's profile and made suggestions. This is the recorded reply from the live call, played back
+$ ntoflame explain evidence/explain/before.sym.json --replies evidence/explain/replies | sed -n '1,9p'
+explain.v1 | claude-opus-5-5 | recorded reply
+
+Suggestions from Claude, most worthwhile first. The function and its share were checked
+against the report; the Why and Try lines are Claude's ideas and were not checked.
+
+1. [REPLY: waiting on devb-eide] (55.4%, waiting, checked against the report)
+   Why (Claude, not checked): Over half of all samples have the single thread blocked in MsgSend waiting on the disk driver devb-eide. The stacks show this is almost all page reads (getPageNormal;readDbPage;unixRead;read). This is I/O wait, not CPU work.
+   Try (Claude, not checked): Cut page reads that go to devb-eide by enlarging the SQLite page cache (PRAGMA cache_size) or enabling memory-mapped I/O (PRAGMA mmap_size), then re-profile to see whether this wait leaf shrinks.
+
+
+# Apply suggestion 1: a larger page cache. One change, nothing else. Record the whole run, start to finish
 $ guest 'cd /data/nf && (./speedtest1 --size 100 --cachesize 100000 st1.db >/dev/null 2>&1 &)'
-$ ntoflame record root@127.0.0.1 --port 2301 -p 7065622 -d 10 -o build/clips/cache-large.nfl
-ntoflame-agent: recorded 4984 samples of process 7065622 over 10.0 s at 499 per second (4984 ticks, 0 skipped because the agent fell behind, 0.0%); 4964 threads paused for their sample, 0 pauses failed, 20 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 1.1% of one CPU; it ended because the time limit was reached; output: /tmp/ntoflame.ySsPQl/out.nfl
+$ ntoflame record root@127.0.0.1 --port 2301 -p 57245718 -d 300 -o build/clips/cache-large.nfl
+ntoflame-agent: recorded 14723 samples of process 57245718 over 29.5 s at 499 per second (14724 ticks, 0 skipped because the agent fell behind, 0.0%); 13756 threads paused for their sample, 0 pauses failed, 967 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 1.3% of one CPU; it ended because the target exited after 29.5 s; output: /tmp/ntoflame.SQgVg1/out.nfl
 Saved the recording to build/clips/cache-large.nfl
 
-# diff reports only changes that are outside the noise
-$ ntoflame diff build/clips/cache-default.nfl build/clips/cache-large.nfl --bin build/qnx | head -40
-ntoflame diff: cache-default.nfl -> cache-large.nfl
-===================================================
+# diff against the first run (recorded the same way, with SQLite's default cache): only changes outside the noise
+$ ntoflame diff evidence/raw/explain/before.nfl build/clips/cache-large.nfl --bin build/qnx | sed -n '1,6p;13,24p'
+ntoflame diff: before.nfl -> cache-large.nfl
+============================================
 
-Before: cache-default.nfl, 4,983 samples.
-After:  cache-large.nfl, 4,984 samples.
+Before: before.nfl, 52,734 samples.
+After:  cache-large.nfl, 14,723 samples.
 
-Each percentage is the share of samples where the function was anywhere on the stack, including time
-in functions it called. Change is after minus before, in percentage points, with a 95% range in
-brackets. A function is marked "changed" only when that range stays clear of zero; otherwise the
-difference could be chance, and it is marked "no clear change". Ranges come from 2,000 resamples
-with seed 1, so the same two files always give the same answer.
-
-58 of 61 functions changed clearly.
+68 of 73 functions changed clearly.
 
 Verdict          Before   After  Change                         Function
-changed, up        0.0%   89.2%  +89.1 points (+88.3 to +90.0)  btreeBeginTrans  (speedtest1)
-changed, up        0.0%   89.1%  +89.1 points (+88.3 to +90.0)  sqlite3PagerSharedLock  (speedtest1)
-changed, down     87.8%    0.0%  -87.8 points (-88.7 to -86.9)  getPageNormal  (speedtest1)
-changed, down     81.3%    9.6%  -71.7 points (-73.1 to -70.3)  MsgSend  (libc.so.6)
-changed, down     68.7%    0.0%  -68.6 points (-69.9 to -67.4)  getAndInitPage  (speedtest1)
-changed, down     62.5%    0.0%  -62.5 points (-63.9 to -61.2)  readDbPage  (speedtest1)
-changed, up        0.0%   57.1%  +57.1 points (+55.7 to +58.4)  _stat  (libc.so.6)
-changed, up        0.0%   57.1%  +57.1 points (+55.7 to +58.4)  unixAccess  (speedtest1)
-changed, up        0.1%   57.1%  +57.0 points (+55.7 to +58.4)  _connect_ctrl  (libc.so.6)
-changed, down     62.6%    9.1%  -53.4 points (-55.0 to -51.8)  unixRead  (speedtest1)
-changed, down     49.2%    0.2%  -48.9 points (-50.4 to -47.5)  sqlite3BtreeIndexMoveto  (speedte...
-changed, down     45.4%    5.2%  -40.1 points (-41.6 to -38.6)  read  (libc.so.6)
-changed, up        0.1%   39.2%  +39.2 points (+37.8 to +40.5)  MsgSendvnc  (libc.so.6)
-changed, down     36.3%    0.6%  -35.8 points (-37.2 to -34.4)  speedtest1_exec  (speedtest1)
-changed, down     36.3%    0.6%  -35.8 points (-37.2 to -34.4)  sqlite3_exec  (speedtest1)
-changed, up       63.7%   99.4%  +35.7 points (+34.3 to +37.1)  speedtest1_run.part.0  (speedtest1)
-changed, down     34.1%    0.1%  -34.0 points (-35.2 to -32.6)  seekAndWriteFd  (speedtest1)
-changed, down     34.1%    0.1%  -34.0 points (-35.2 to -32.6)  unixWrite  (speedtest1)
-changed, down     32.8%    4.0%  -28.8 points (-30.2 to -27.4)  lseek  (libc.so.6)
-changed, down     28.3%    0.0%  -28.3 points (-29.5 to -27.0)  sqlite3RunVacuum  (speedtest1)
-changed, up        0.0%   27.7%  +27.7 points (+26.5 to +29.0)  fcntl  (libc.so.6)
-changed, down     25.9%    0.1%  -25.8 points (-27.0 to -24.6)  pager_write_pagelist  (speedtest1)
-changed, down     25.2%    0.0%  -25.2 points (-26.4 to -24.0)  pagerStress  (speedtest1)
-changed, down     23.5%    0.0%  -23.5 points (-24.7 to -22.4)  sqlite3_backup_step  (speedtest1)
-changed, down     21.1%    0.0%  -21.1 points (-22.2 to -19.9)  backupOnePage  (speedtest1)
+changed, down     70.5%    0.4%  -70.1 points (-70.5 to -69.7)  getPageNormal  (speedtest1)
+changed, down     63.2%    0.2%  -63.0 points (-63.4 to -62.6)  readDbPage  (speedtest1)
+changed, down     65.4%    7.8%  -57.6 points (-58.2 to -57.0)  unixRead  (speedtest1)
+changed, down     72.7%   16.9%  -55.8 points (-56.5 to -55.1)  MsgSend  (libc.so.6)
+changed, up       19.8%   71.2%  +51.5 points (+50.7 to +52.3)  btreeBeginTrans  (speedtest1)
+changed, up       19.7%   71.2%  +51.4 points (+50.6 to +52.2)  sqlite3PagerSharedLock  (speedtest1)
+changed, down     55.2%    4.3%  -50.9 points (-51.4 to -50.3)  read  (libc.so.6)
+changed, down     57.5%   21.4%  -36.2 points (-36.9 to -35.4)  speedtest1_exec  (speedtest1)
+changed, down     57.6%   21.4%  -36.1 points (-36.9 to -35.3)  sqlite3_exec  (speedtest1)

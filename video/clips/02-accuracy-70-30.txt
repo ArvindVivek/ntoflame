@@ -1,19 +1,19 @@
 # A test program with a known answer: 7 ms in spin_a, then 3 ms in spin_b, forever
 $ guest 'cd /data/nf && (on -C 1 ./nftarget spin -t 0 -o spin.info > truth.log 2>&1 &)'
-$ ntoflame record root@127.0.0.1 --port 2301 -p 5554198 -d 10 --mode cpu -o build/clips/spin.nfl
-ntoflame-agent: recorded 4968 samples of process 5554198 over 10.0 s at 499 per second (4984 ticks, 0 skipped because the agent fell behind, 0.0%); 4964 threads paused for their sample, 4 pauses failed, 0 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 1.0% of one CPU; it ended because the time limit was reached; output: /tmp/ntoflame.5WhIMx/out.nfl
+$ ntoflame record root@127.0.0.1 --port 2301 -p 56197142 -d 10 --mode cpu -o build/clips/spin.nfl
+ntoflame-agent: recorded 4951 samples of process 56197142 over 10.0 s at 499 per second (4990 ticks, 0 skipped because the agent fell behind, 0.0%); 4949 threads paused for their sample, 2 pauses failed, 0 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 1.2% of one CPU; it ended because the time limit was reached; output: /tmp/ntoflame.9ianIi/out.nfl
 Saved the recording to build/clips/spin.nfl
 $ ntoflame report build/clips/spin.nfl --bin build/qnx --top 4 | sed -n '/^Where time goes, inside/,/^Time spent/p'
 Where time goes, inside the function itself
 -------------------------------------------
   Share of samples where the function was the one running or waiting, not something it called.
-   70.2% (68.9 to 71.4)  spin_a  (nftarget)
-   29.8% (28.6 to 31.1)  spin_b  (nftarget)
-    0.0% (0.0 to 0.1)    TimerTimeout  (libc.so.6)
+   70.5% (69.2 to 71.8)  spin_a  (nftarget)
+   29.4% (28.1 to 30.7)  spin_b  (nftarget)
+    0.1% (0.0 to 0.2)    TimerTimeout  (libc.so.6)
 
 Time spent waiting
 
 # What the program itself measured (its own clock, printed when it stops)
 $ guest 'slay -f nftarget; sleep 1; cat /data/nf/truth.log'
-nftarget: pid 5554198 mode spin
-truth spin_a_ms 13706.3 spin_b_ms 5874.3 share_a 0.7000 cycles 1958 min_a_ms 7.000 min_b_ms 3.000
+nftarget: pid 56197142 mode spin
+truth spin_a_ms 13720.7 spin_b_ms 5880.4 share_a 0.7000 cycles 1960 min_a_ms 7.000 min_b_ms 3.000

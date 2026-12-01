@@ -3,9 +3,9 @@ $ guest 'cd /data/nf && (on -C 1 ./nftarget spin -t 0 -o spin.info > /dev/null 2
 
 # Target on CPU 1, probe on CPU 0, no pause. phase_agree is how often the address matches what the target says it is doing
 $ guest 'cd /data/nf && on -C 0 ./nfprobe stale -i spin.info -n 2000 -m nohold' | grep -E 'RESULT P5 (PASS|FAIL)'
-RESULT P5 FAIL variant=nohold samples=2000 in_spin=1.000 phase_agree=0.793 greg_agree=0.793 rbp_ret_ok=1.000 share_a=0.695 (truth 0.700) running=1994 ipinval=0 hold_fail=0
+RESULT P5 FAIL variant=nohold samples=2000 in_spin=1.000 phase_agree=0.798 greg_agree=0.798 rbp_ret_ok=1.000 share_a=0.741 (truth 0.700) running=1972 ipinval=0 hold_fail=0
 
 # Now pause the thread first (hold), and then also wait until it has really stopped (hold+wait)
 $ guest 'cd /data/nf && on -C 0 ./nfprobe stale -i spin.info -n 2000 -m hold' | grep -E 'RESULT P5 (PASS|FAIL)'
-RESULT P5 FAIL variant=hold samples=2000 in_spin=1.000 phase_agree=0.811 greg_agree=0.989 rbp_ret_ok=1.000 share_a=0.688 (truth 0.700) running=1682 ipinval=0 hold_fail=0
-RESULT P5 PASS variant=hold+wait samples=2000 in_spin=1.000 phase_agree=1.000 greg_agree=1.000 rbp_ret_ok=1.000 share_a=0.690 (truth 0.700) running=1 ipinval=0 hold_fail=0
+RESULT P5 FAIL variant=hold samples=2000 in_spin=1.000 phase_agree=0.821 greg_agree=0.983 rbp_ret_ok=1.000 share_a=0.680 (truth 0.700) running=1613 ipinval=0 hold_fail=0
+RESULT P5 PASS variant=hold+wait samples=2000 in_spin=1.000 phase_agree=1.000 greg_agree=1.000 rbp_ret_ok=1.000 share_a=0.703 (truth 0.700) running=0 ipinval=0 hold_fail=0

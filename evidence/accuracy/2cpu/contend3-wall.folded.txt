@@ -1,0 +1,9 @@
+tid 4;__thread_entry;worker_main;contend_work;[READY: preempted] 9593
+tid 1;_start;main;timer_timeout;TimerTimeout;[SLEEP] 8244
+tid 3;__thread_entry;worker_main;contend_work;[READY: preempted] 5523
+tid 2;__thread_entry;worker_main;contend_work 5057
+tid 2;__thread_entry;worker_main;contend_work;[READY: preempted] 4922
+tid 3;__thread_entry;worker_main;contend_work 4456
+tid 1;_start;main;timer_timeout;TimerTimeout;[READY: preempted] 1734
+tid 4;__thread_entry;worker_main;contend_work 386
+tid 1;_start;main;libc.so.6+0x246f0;[READY: preempted] 1

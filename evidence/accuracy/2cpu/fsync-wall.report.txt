@@ -3,15 +3,15 @@ ntoflame report for fsync-wall.nfl
 
 What was recorded
 -----------------
-  Process       pid 26390550, wall-clock mode (counts time spent waiting as well as time spent running)
-  Length        20.0 seconds, 19,952 samples at about 499 per second
+  Process       pid 52146198, wall-clock mode (counts time spent waiting as well as time spent running)
+  Length        20.0 seconds, 19,956 samples at about 499 per second
   Run finished  yes, cleanly
-  Dropped       4 ticks (0.0% of all ticks; a tick is one planned sample)
+  Dropped       3 ticks (0.0% of all ticks; a tick is one planned sample)
   Sampler cost  the sampler itself used 1.2% of one CPU
-  Stack note    19,952 samples had one caller guessed from the top of the stack (used for leaf
+  Stack note    19,956 samples had one caller guessed from the top of the stack (used for leaf
                 functions).
-  Stack note    5,116 samples were taken while the thread was paused briefly, for an exact read.
-  Stack note    14,835 samples reused the previous stack because the thread was still blocked in the
+  Stack note    5,196 samples were taken while the thread was paused briefly, for an exact read.
+  Stack note    14,760 samples reused the previous stack because the thread was still blocked in the
                 same place.
 
 How to read the numbers
@@ -46,23 +46,23 @@ Where time goes, inside the function itself
 Time spent waiting
 ------------------
   Share of samples where a thread was blocked, and the function that was waiting.
-   49.4% (48.7 to 50.1)  [REPLY: waiting on devb-eide]  in MsgSend
-   49.2% (48.5 to 49.9)  [SLEEP]  in TimerTimeout
-    0.7% (0.6 to 0.8)    [READY: preempted]  in TimerTimeout
+   49.5% (48.8 to 50.2)  [REPLY: waiting on devb-eide]  in MsgSend
+   49.3% (48.6 to 50.0)  [SLEEP]  in TimerTimeout
+    0.5% (0.4 to 0.6)    [READY: preempted]  in TimerTimeout
     0.4% (0.3 to 0.5)    [REPLY: waiting on devb-eide]  in MsgSendv
-    0.0% (0.0 to 0.1)    [READY: preempted]  in MsgSendv
-    0.0% (0.0 to 0.1)    [READY: preempted]  in MsgSend
+    0.1% (0.0 to 0.1)    [READY: preempted]  in MsgSendv
+    0.0% (0.0 to 0.0)    [READY: preempted]  in MsgSend
 
 What the threads were doing
 ---------------------------
   Share of samples spent in each thread state; RUNNING means on the CPU.
   REPLY     49.8% (49.1 to 50.5)
-  SLEEP     49.2% (48.5 to 49.9)
-  READY      0.7% (0.6 to 0.9)
+  SLEEP     49.3% (48.6 to 50.0)
+  READY      0.6% (0.5 to 0.7)
   RUNNING    0.3% (0.2 to 0.3)
 
 Threads
 -------
   Samples taken from each thread.
-  1  9,976 samples   50.0%  
-  2  9,976 samples   50.0%  
+  1  9,978 samples   50.0%  
+  2  9,978 samples   50.0%  

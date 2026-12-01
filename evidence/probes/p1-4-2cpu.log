@@ -1,17 +1,17 @@
-nfprobe: pid 23715862 cmd basic ctl_writable=1 cycles_per_sec=3187213976 ncpu=2
-  thread tid=1 state=NANOSLEEP prio=10 last_cpu=1 ip=0x57eda6598a sp=0x4c2621ead8 stkbase=0x4c2619e000 stksize=528384 flags=0x10000 blocked.pid=-1
-  thread tid=2 state=RUNNING prio=10 last_cpu=1 ip=0x30b9d420b5 sp=0x4c26260e70 stkbase=0x4c26220000 stksize=266240 flags=0x10000 blocked.pid=-1
+nfprobe: pid 54673430 cmd basic ctl_writable=1 cycles_per_sec=3188327942 ncpu=2
+  thread tid=1 state=NANOSLEEP prio=10 last_cpu=1 ip=0x39dd18398a sp=0x5d2e7d7978 stkbase=0x5d2e757000 stksize=528384 flags=0x10000 blocked.pid=-1
+  thread tid=2 state=RUNNING prio=10 last_cpu=1 ip=0x4eea2210be sp=0x5d2e819730 stkbase=0x5d2e7d9000 stksize=266240 flags=0x10000 blocked.pid=-1
 RESULT P1 PASS threads=2 info_threads_found=1/1 ipinval=0
-  tid=1 rip=0x57eda6598a rsp=0x4c2621ead8 rbp=0x4c2621eb20 (state NANOSLEEP)
-  tid=2 rip=0x30b9d420b5 rsp=0x4c26260e70 rbp=0x4c26260e70 (state RUNNING)
+  tid=1 rip=0x39dd18398a rsp=0x5d2e7d7978 rbp=0x5d2e7d79c0 (state NANOSLEEP)
+  tid=2 rip=0x4eea2210be rsp=0x5d2e819730 rbp=0x5d2e819730 (state RUNNING)
 RESULT P2 PASS getgreg_ok=2/2 rip_eq_tidstatus=2 rsp_eq_tidstatus=2 (running threads may differ)
-  tid=1 [rbp]=0x4c2621ec60 [rbp+8]=0x30b9d42c8c (return address in text)
-  tid=2 [rbp]=0x4c26260ea0 [rbp+8]=0x30b9d422ab (return address in text)
+  tid=1 [rbp]=0x5d2e7d7b70 [rbp+8]=0x4eea221a7b (return address in text)
+  tid=2 [rbp]=0x5d2e819760 [rbp+8]=0x4eea2212ab (return address in text)
 RESULT P3 PASS valid_saved_frames=2/2
-  map vaddr=0x30b9d41000 size=0x3000 off=0x0 flags=0x1000531 /data/nf/nftarget
+  map vaddr=0x39dd0f7000 size=0x38000 off=0x362000 flags=0x10531 /proc/boot/ldqnx-64.so.2
+  map vaddr=0x39dd133000 size=0xa7000 off=0x2b5000 flags=0x10531 /proc/boot/libc.so.6
+  map vaddr=0x39dd1e6000 size=0x1c000 off=0x39d000 flags=0x10531 /proc/boot/libgcc_s.so.1
+  map vaddr=0x4eea220000 size=0x3000 off=0x0 flags=0x1000531 /data/nf/nftarget
   CHECK on host: ntox86_64-addr2line -f -e nftarget 0x1073   (expect: spin_a)
-  map vaddr=0x57ed9d9000 size=0x38000 off=0x362000 flags=0x10531 /proc/boot/ldqnx-64.so.2
-  map vaddr=0x57eda15000 size=0xa7000 off=0x2b5000 flags=0x10531 /proc/boot/libc.so.6
-  map vaddr=0x57edac8000 size=0x1c000 off=0x39d000 flags=0x10531 /proc/boot/libgcc_s.so.1
-  MAPDEBUG_BASE vaddr=0x30b9d41000 path=./nftarget
+  MAPDEBUG_BASE vaddr=0x4eea220000 path=./nftarget
 RESULT P4 PASS exec_maps=4 with_path=4 target_text_located=1 base_ok=1

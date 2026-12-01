@@ -1,9 +1,9 @@
 # As an ordinary user: your own process works, root's process is refused with the reason
-$ guest "su - qnxuser -c 'id; /data/home/qnxuser/nf/ntoflame-agent -p 7483414 -d 1 -o /data/home/qnxuser/nf/x.nfl; echo exit status \$?'"
+$ guest "su - qnxuser -c 'id; /data/home/qnxuser/nf/ntoflame-agent -p 57663510 -d 1 -o /data/home/qnxuser/nf/x.nfl; echo exit status \$?'"
 uid=1000(qnxuser) gid=1000(qnxuser) groups=1000(qnxuser)
 ntoflame-agent: cannot hold threads (holding needs the PROCMGR_AID_XPROCESS_DEBUG ability); sampling without holds.
-ntoflame-agent: not allowed to open /proc/7483414/as. Run as the target's user, or grant the PROCMGR_AID_XPROCESS_MEM_READ ability.
+ntoflame-agent: not allowed to open /proc/57663510/as. Run as the target's user, or grant the PROCMGR_AID_XPROCESS_MEM_READ ability.
 exit status 3
 $ guest "su - qnxuser -c 'cd /data/home/qnxuser/nf; (./nftarget spin -t 5 -o spin.info >/dev/null 2>&1 &); sleep 1; ./ntoflame-agent -p \$(head -1 /data/home/qnxuser/nf/spin.info | cut -d\" \" -f2) -d 2 -o /data/home/qnxuser/nf/own.nfl; echo exit status \$?'"
-ntoflame-agent: recorded 1994 samples of process 7634969 over 2.0 s at 499 per second (997 ticks, 0 skipped because the agent fell behind, 0.0%); 1182 threads paused for their sample, 0 pauses failed, 812 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 1.3% of one CPU; it ended because the time limit was reached; output: /data/home/qnxuser/nf/own.nfl
+ntoflame-agent: recorded 1992 samples of process 57815065 over 2.0 s at 499 per second (996 ticks, 0 skipped because the agent fell behind, 0.0%); 1179 threads paused for their sample, 0 pauses failed, 813 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 1.5% of one CPU; it ended because the time limit was reached; output: /data/home/qnxuser/nf/own.nfl
 exit status 0
