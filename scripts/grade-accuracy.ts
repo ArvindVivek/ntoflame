@@ -122,6 +122,33 @@ function health(name: string): string {
   }
 }
 
+// 5. contend: two threads that never block share one CPU. The truth is the
+// kernel's own CPU clock for each thread, printed by nftarget when it stops.
+{
+  const ls = folded("contend-wall");
+  const p = join(dir, "contend-wall.truth.txt");
+  const m = existsSync(p) ? /running_1 ([\d.]+) running_2 ([\d.]+) running_both ([\d.]+)/.exec(readFileSync(p, "utf8")) : null;
+  const rule = "contend: RUNNING share of two threads that share one CPU within 3 points of the threads' own CPU clocks, and each thread within 5";
+  if (!ls || !m) row(null, rule, "no folded file or no truth line", "contend-wall.folded.txt");
+  else {
+    const workers = ls.filter((l) => l.frames.includes("contend_work"));
+    const running = (x: Line[]): number => sum(x.filter((l) => !(l.frames.at(-1) ?? "").startsWith("[")));
+    const tids = [...new Set(workers.map((l) => l.tid))].sort();
+    const per = tids.map((t) => workers.filter((l) => l.tid === t));
+    const n = sum(workers);
+    const k = running(workers);
+    const truthBoth = Number(m[3]);
+    const truthEach = [Number(m[1]), Number(m[2])];
+    const each = per.map((x) => (sum(x) > 0 ? running(x) / sum(x) : 0));
+    const ok = n > 0 && tids.length === 2 && Math.abs(k / n - truthBoth) <= 0.03 &&
+      each.every((e, i) => Math.abs(e - (truthEach[i] ?? 0)) <= 0.05);
+    row(ok, rule,
+      `${n > 0 ? range(k, n) : "no worker samples"} RUNNING, the rest READY; the threads' own clocks say ${pct(truthBoth)}. ` +
+        `Per thread: ${each.map((e, i) => `${pct(e)} measured against ${pct(truthEach[i] ?? 0)}`).join(", ")}.${health("contend-wall")}`,
+      "contend-wall.folded.txt");
+  }
+}
+
 const setup = existsSync(join(dir, "setup.txt")) ? readFileSync(join(dir, "setup.txt"), "utf8").trim() : "";
 process.stdout.write(
   `# Accuracy run: ${dir.replaceAll("\\", "/").split("/").filter(Boolean).slice(-2).join("/")}\n\n` +

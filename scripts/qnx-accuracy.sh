@@ -72,6 +72,7 @@ one spin wall
 one reply wall
 one libc wall
 one fsync wall -f "$rdir/nf-acc.dat"
+one contend wall
 "${SSH[@]}" "rm -f $rdir/nf-acc.dat"
 
 node --disable-warning=ExperimentalWarning scripts/grade-accuracy.ts "$out" | tee "$out/summary.md"
