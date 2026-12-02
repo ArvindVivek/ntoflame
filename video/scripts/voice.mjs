@@ -382,6 +382,71 @@ function sayTakes(paragraphs, dir) {
   });
 }
 
+
+// ---- final level -------------------------------------------------------------------------------
+const TARGET_I = -16; // LUFS integrated (hackathon-kit docs/patterns/submission-video.md)
+const TARGET_TP = -1.5; // dB true peak
+/** Integrated loudness and true peak of a wav, measured by loudnorm's analysis pass (this ffmpeg has no ebur128). */
+function measure(file) {
+  const r = ff(['-i', file, '-af', `loudnorm=I=${TARGET_I}:TP=${TARGET_TP}:LRA=11:print_format=json`, '-f', 'null', '-'], 'loudness measurement');
+  const j = JSON.parse(r.stderr.slice(r.stderr.lastIndexOf('{'), r.stderr.lastIndexOf('}') + 1));
+  return { i: parseFloat(j.input_i), tp: parseFloat(j.input_tp) };
+}
+/**
+ * Gain, then a look-ahead peak limiter (sliding minimum of the needed gain, smoothed by a moving average of
+ * the same length, so no sample ends above the ceiling and the gain moves in 5 ms ramps).
+ * Speech with a high crest factor cannot reach -16 LUFS under -1.5 dB true peak by gain alone, and
+ * loudnorm's own linear mode refuses to (it stays at about -18); this ffmpeg has no alimiter.
+ */
+function gainLimit(src, gainDb, ceilingDb) {
+  const n = src.length;
+  const g = Math.pow(10, gainDb / 20);
+  const ceil = Math.pow(10, ceilingDb / 20) * 32768;
+  const need = new Float64Array(n);
+  for (let k = 0; k < n; k++) { const v = Math.abs(src[k] * g); need[k] = v > ceil ? ceil / v : 1; }
+  const L = Math.round(0.005 * SR);
+  const m = new Float64Array(n);
+  const dq = new Int32Array(n);
+  let h = 0, t = 0;
+  for (let k = n - 1; k >= 0; k--) { // m[k] = min(need[k .. k+L-1])
+    while (t > h && need[dq[t - 1]] >= need[k]) t--;
+    dq[t++] = k;
+    while (dq[h] >= k + L) h++;
+    m[k] = need[dq[h]];
+  }
+  const out = new Int16Array(n);
+  let acc = L; // the L ramp positions before the start count as gain 1
+  for (let k = 0; k < n; k++) {
+    acc += m[k] - (k >= L ? m[k - L] : 1);
+    const s = acc / L;
+    out[k] = Math.max(-32768, Math.min(32767, Math.round(src[k] * g * Math.min(1, s))));
+  }
+  return out;
+}
+/** Writes the soundtrack at -16 LUFS integrated and at most -1.5 dB true peak: measure, adjust, limit, repeat. */
+function finalMix(audio, outFile, tryFile) {
+  let gain = 0;
+  let ceiling = TARGET_TP - 0.9;
+  writeWav(tryFile, audio);
+  const first = measure(tryFile);
+  gain = TARGET_I - first.i;
+  let m = first;
+  for (let pass = 0; pass < 8; pass++) {
+    writeWav(tryFile, gainLimit(audio, gain, ceiling));
+    m = measure(tryFile);
+    const eI = TARGET_I - m.i;
+    const eTP = m.tp - TARGET_TP;
+    if (process.env.VOICE_DEBUG) console.log(`  level pass ${pass}: gain ${gain.toFixed(2)} dB, ceiling ${ceiling.toFixed(2)} dB -> ${m.i.toFixed(2)} LUFS, true peak ${m.tp.toFixed(2)} dB`);
+    if (Math.abs(eI) <= 0.15 && eTP <= 0 && eTP > -0.6) break;
+    if (eTP > 0) ceiling -= eTP + 0.05;
+    else if (eTP < -0.6) ceiling += Math.min(0.5, -eTP - 0.3);
+    gain += eI * 1.5; // the limiter takes back part of every step, so overshoot a little
+  }
+  if (Math.abs(TARGET_I - m.i) > 0.3 || m.tp > TARGET_TP) fail(`could not set the final level: ${m.i.toFixed(2)} LUFS, true peak ${m.tp.toFixed(2)} dB (target ${TARGET_I} LUFS, ${TARGET_TP} dB).`);
+  fs.copyFileSync(tryFile, outFile);
+  return m;
+}
+
 // ---- main --------------------------------------------------------------------------------------
 async function main() {
   const argv = process.argv.slice(2);
@@ -579,15 +644,11 @@ async function main() {
     fail(`the film would run ${fmt(total)}, ${(total - limit).toFixed(1)} s over the ${fmt(limit)} limit, even after a ${((tempo - 1) * 100).toFixed(0)}% speed-up.\nRe-read the longest scenes above a little quicker, or cut a sentence (in the script and in src/data.ts).`);
 
   // 6. outputs: soundtrack at -16 LUFS, subtitles, timing
-  const assembled = path.join(work, 'assembled.wav');
-  writeWav(assembled, audio);
-  const p1 = ff(['-i', assembled, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'], 'final loudness');
-  const ln = JSON.parse(p1.stderr.slice(p1.stderr.lastIndexOf('{'), p1.stderr.lastIndexOf('}') + 1));
-  ff(['-y', '-i', assembled, '-af', `loudnorm=I=-16:TP=-1.5:LRA=11:measured_I=${ln.input_i}:measured_TP=${ln.input_tp}:measured_LRA=${ln.input_lra}:measured_thresh=${ln.input_thresh}:offset=${ln.target_offset}:linear=true`, '-ar', String(SR), '-ac', '1', '-c:a', 'pcm_s16le', cleanWav], 'final loudness pass');
+  const finalLevel = finalMix(audio, cleanWav, path.join(work, 'final-try.wav'));
   const srt = path.join(outDir, `${name}.srt`);
   fs.writeFileSync(srt, flat.map((c, i) => `${i + 1}\n${stamp(c.start)} --> ${stamp(c.end)}\n${c.lines.join('\n')}\n`).join('\n'));
   writeTiming({ mode: say ? 'placeholder' : 'recording', fps: FPS, tempo: +tempo.toFixed(4), totalSeconds: +total.toFixed(3), scenes: scenesOut });
-  console.log(`voice: wrote src/voice-timing.json, ${path.relative(root, cleanWav)} (${fmt(probeDur(cleanWav))}), ${path.relative(root, srt)} (${flat.length} subtitle cues).`);
+  console.log(`voice: wrote src/voice-timing.json, ${path.relative(root, cleanWav)} (${fmt(probeDur(cleanWav))}, ${finalLevel.i.toFixed(1)} LUFS integrated, true peak ${finalLevel.tp.toFixed(1)} dB), ${path.relative(root, srt)} (${flat.length} subtitle cues).`);
   if (say) console.log('voice: this is the PLACEHOLDER voice. Do not commit src/voice-timing.json until the real recording has been processed.');
 }
 

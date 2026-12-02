@@ -23,6 +23,9 @@ const say = args.includes('--say');
 const noBurned = args.includes('--no-burned');
 const extra = args.filter((a) => !['--thumbnail', '--say', '--no-burned'].includes(a));
 
+// Four browser tabs: enough to be quick, few enough to stay well inside the memory of a laptop or a shared PC.
+if (!extra.some((x) => x.startsWith('--concurrency'))) extra.push('--concurrency=4');
+
 run([path.join(root, 'scripts', 'voice.mjs'), ...(say ? ['--say'] : [])]);
 run([path.join(root, 'scripts', 'prep.mjs')]);
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'src', 'generated', 'manifest.json'), 'utf8'));
