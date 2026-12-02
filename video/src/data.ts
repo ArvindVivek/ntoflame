@@ -14,7 +14,7 @@ export const flames = flamesJson as unknown as Record<'sqliteWall' | 'spinCpu', 
 export const product = {
   name: 'ntoflame',
   tagline: 'Sampling profiler and flame graphs for QNX 8.0, from the command line.',
-  target: '8.0 · QEMU guest',
+  target: '8.0 in a QEMU/KVM virtual machine, not device hardware',
   repo: 'github.com/ArvindVivek/ntoflame',
   license: 'Apache-2.0',
   category: 'Developer Tooling',
@@ -127,18 +127,15 @@ export const numbers = {
       { label: '1 CPU', value: 70.6, lo: 69.7, hi: 71.5, count: '7,045 of 9,976 samples', source: 'evidence/accuracy/1cpu/summary.md' },
     ],
   },
-  // Claude's first suggestion (a larger page cache), applied once; four before/after pairs of two whole runs each.
+  // Claude's first suggestion (a larger page cache), applied once. The page-read share is the run shown in the clip
+  // (63.3% to 0.5%); the whole-run saving is the range over 11 of 13 before/after pairs.
   explain: {
     function: 'getPageNormal',
     before: 63.3,
-    after: 0.3,
-    pairs: [
-      { before: 40670, after: 24725 },
-      { before: 40118, after: 16175 },
-      { before: 39659, after: 15110 },
-      { before: 39652, after: 25900 },
-    ],
-    source: 'evidence/explain-rerun*/diff.txt, summary.txt; evidence/defects/after_bimodal_root_cause.txt',
+    after: 0.5,
+    fewer: { percent: 60, lo: 59.7, hi: 62.1, pairs: 11, of: 13 },
+    stalled: 2, // pairs whose after-run was stretched by a host disk stall
+    source: 'evidence/explain/diff.txt (clip run); evidence/defects/after_bimodal_root_cause.txt (13 pairs)',
   },
   replyLabel: { percent: 99.9, count: '9,963 of 9,971 samples', source: 'evidence/accuracy/2cpu/summary.md' },
   environment: {
@@ -154,13 +151,9 @@ export const numbers = {
 // neither this repo nor the planning repo's docs/04-market-and-judges.md has a sourced one.
 export const context = {
   source: 'README.md, "Where it fits"',
-  tools: [
-    { name: 'System Profiler', what: 'every kernel event, viewed in the IDE' },
-    { name: 'pidin', what: 'what each thread is doing right now' },
-    { name: 'Application Profiler', what: 'where a program spends time, inside the IDE' },
-  ],
-  gap: 'one command in a terminal, out comes a flame graph',
+  tools: [{ name: 'System Profiler' }, { name: 'Application Profiler' }, { name: 'pidin' }],
+  gap: 'one command, one flame graph',
 };
 
 // "How it was built", from docs/submission-form.md (facts only; no counts that are not in evidence/).
-export const built = ['C agent on the target, reading /proc', 'TypeScript host on Node', 'Probes P1 to P12 run on the guest first'];
+export const built = ['C agent on the target', 'TypeScript host on Node', 'probed on the guest first'];

@@ -3,7 +3,7 @@
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { flames, numbers, scene } from '../data';
-import { Counter, fmt, SourceLine, StackedBar } from '../kit/Charts';
+import { Counter, fmt, StackedBar } from '../kit/Charts';
 import { FlameGraph, viewOf } from '../kit/FlameGraph';
 import { band, color, fade, font, space, tw, type } from '../kit/theme';
 import { cue, sceneFrames } from '../kit/timing';
@@ -42,15 +42,14 @@ export const S3Found: React.FC = () => {
             { from: cLabels + 40, to: c17, pick: leaf },
             { from: c17 + 16, to: total + 30, pick: (f) => f.n.includes('devb-eide') },
           ]}
-          notes={[{ from: cLabels + 40, to: c17 - 4, pick: leaf, text: 'waiting on devb-eide', sub: 'the disk driver, under fsync()' }]}
+          notes={[{ from: cLabels + 40, to: c17 - 4, pick: leaf, text: 'waiting on devb-eide', sub: 'the disk driver' }]}
         />
       </div>
 
       {/* What the threads were doing */}
       <div style={{ position: 'absolute', left: panelX, top: band.contentTop + 4, width: panelW, opacity: statesA }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
-          <span style={{ fontSize: type.body, fontWeight: 700 }}>What SQLite's thread was doing, by share of samples</span>
-          <SourceLine start={cCpu}>{fmt(st.samples)} samples</SourceLine>
+          <span style={{ fontSize: type.body, fontWeight: 700 }}>What the thread was doing</span>
         </div>
         <StackedBar
           width={panelW}
@@ -76,10 +75,10 @@ export const S3Found: React.FC = () => {
         </div>
         <div>
           <div style={{ fontSize: type.lead, fontWeight: 700, lineHeight: '54px' }}>
-            of all samples: waiting on <span style={{ fontFamily: font.mono }}>devb-eide</span>
+            waiting on <span style={{ fontFamily: font.mono }}>devb-eide</span>
           </div>
           <div style={{ fontSize: type.body, color: color.muted, lineHeight: '46px' }}>
-            the disk driver · {fmt(st.devb.count)} of {fmt(st.devb.of)} samples
+            the disk driver · {fmt(st.devb.count)} of {fmt(st.devb.of)}
           </div>
         </div>
       </div>

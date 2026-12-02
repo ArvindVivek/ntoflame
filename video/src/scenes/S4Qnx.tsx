@@ -69,14 +69,14 @@ export const S4Qnx: React.FC = () => {
           height={440}
           style={{ marginTop: 44 }}
           nodes={[
-            { id: 'client', x: 0, y: 20, w: 520, h: 150, title: 'client thread', sub: 'calls MsgSend(), then is blocked', at: cFile + 10 },
-            { id: 'server', x: 1240, y: 20, w: 520, h: 150, title: 'server process', sub: 'a driver, a filesystem, a service', at: cFile + 22 },
-            { id: 'kernel', x: 560, y: 260, w: 640, h: 150, title: 'kernel', sub: 'knows which server each thread waits on', tone: 'wait', at: cKernel, adorn: <QnxLogo height={26} /> },
-            { id: 'tool', x: 0, y: 260, w: 400, h: 150, title: 'ntoflame', sub: 'reads it, through /proc', mono: true, tone: 'accent', at: cAsks },
+            { id: 'client', x: 0, y: 20, w: 520, h: 150, title: 'client thread', sub: 'sends a message, waits', at: cFile + 10 },
+            { id: 'server', x: 1240, y: 20, w: 520, h: 150, title: 'server process', sub: 'a driver or a service', at: cFile + 22 },
+            { id: 'kernel', x: 560, y: 260, w: 640, h: 150, title: 'kernel', sub: 'knows who each thread waits on', tone: 'wait', at: cKernel, adorn: <QnxLogo height={26} /> },
+            { id: 'tool', x: 0, y: 260, w: 400, h: 150, title: 'ntoflame', sub: 'reads it', mono: true, tone: 'accent', at: cAsks },
           ]}
           edges={[
             { from: 'client', to: 'server', at: cFile + 30, label: 'file I/O = a message', offset: -30, packets: { from: cFile + 40, to: cKernel + 30 } },
-            { from: 'server', to: 'client', at: cFile + 70, label: 'the reply it is waiting for', offset: 30, labelSide: 'b', tone: 'wait', dashed: true },
+            { from: 'server', to: 'client', at: cFile + 70, label: 'the awaited reply', offset: 30, labelSide: 'b', tone: 'wait', dashed: true },
             { from: 'tool', to: 'kernel', at: cAsks + 8, tone: 'accent', packets: { from: cAsks + 16, to: cTaught } },
           ]}
         />
@@ -89,7 +89,7 @@ export const S4Qnx: React.FC = () => {
           width={contentW}
           height={band.contentBottom - band.contentTop}
           title={TERM_TITLE}
-          badge="live re-run: values vary a little run to run"
+          badge="re-run, values vary"
           timeMap={[
             [cTaught, 0.1],
             [cTaught + 24, 1.65],
@@ -118,7 +118,7 @@ export const S4Qnx: React.FC = () => {
 
       {/* The graded run */}
       <div style={{ position: 'absolute', left: space.margin, top: band.contentTop + 20, width: contentW, opacity: chartA }}>
-        <SceneTitle kicker="Reading a thread on the other CPU" title="How often the reading matched what the thread was doing" size={52} start={cAfter - 12} />
+        <SceneTitle title="Register reads that were correct" size={64} start={cAfter - 12} />
         <div style={{ marginTop: 44 }}>
           <BarChart
             width={contentW}
@@ -127,11 +127,11 @@ export const S4Qnx: React.FC = () => {
             start={cAfter}
             starts={[cAfter - 4, cAfter + 6, c999 - 6]}
             rowH={150}
-            rows={r.rows.map((x) => ({ label: x.label, sub: x.variant, value: x.percent, decimals: 1, suffix: '%', tone: tone(x.result), tag: x.result }))}
+            rows={r.rows.map((x) => ({ label: x.label, value: x.percent, decimals: 1, suffix: '%', tone: tone(x.result), tag: x.result }))}
           />
         </div>
         <SourceLine start={cAfter + 10} style={{ marginTop: 26 }}>
-          {r.reads.toLocaleString('en-US')} reads each, 2 vCPUs
+          {r.reads.toLocaleString('en-US')} reads each
         </SourceLine>
       </div>
       <div style={{ display: 'none' }}>{total}</div>

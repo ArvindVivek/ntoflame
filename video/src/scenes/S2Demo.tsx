@@ -67,7 +67,7 @@ export const S2Demo: React.FC = () => {
             { at: cOneMore - 12, top: 'ntoflame svg', lead: 0, fontSize: 32, ease: 16 },
           ]}
           highlights={[
-            { from: 54, to: cHere + 20, match: 'QNX ntoflame 8.0.0', whole: true, label: 'the target: QNX 8.0, a QEMU guest' },
+            { from: 54, to: cHere + 20, match: 'QNX ntoflame 8.0.0', whole: true, label: 'the target: QNX 8.0' },
             { from: cHere + 30, to: cCmd - 16, match: './speedtest1', dim: false },
             { from: cCmd + 26, to: cBrings + 40, match: 'ntoflame record', dim: false },
             { from: cBrings + 50, to: cOneMore - 14, match: 'at 499 per second' },
@@ -82,14 +82,14 @@ export const S2Demo: React.FC = () => {
           width={contentW}
           height={430}
           nodes={[
-            { id: 'guest', x: 720, y: 24, w: 1040, h: 322, title: '8.0 guest, under QEMU', container: true, at: cCmd + 26, adorn: <QnxLogo height={24} /> },
-            { id: 'host', x: 0, y: 96, w: 470, h: 150, title: 'ntoflame', sub: 'host CLI, TypeScript on Node', mono: true, tone: 'accent', at: cCmd + 26 },
-            { id: 'agent', x: 760, y: 96, w: 400, h: 150, title: 'ntoflame-agent', sub: 'a small C program', mono: true, at: cCopies + 6 },
-            { id: 'target', x: 1350, y: 96, w: 370, h: 150, title: 'speedtest1', sub: "each thread's call stack", mono: true, at: cSamples },
+            { id: 'guest', x: 720, y: 24, w: 1040, h: 322, title: 'QNX 8.0 guest', container: true, at: cCmd + 26, adorn: <QnxLogo height={24} /> },
+            { id: 'host', x: 0, y: 96, w: 470, h: 150, title: 'ntoflame', sub: 'on the host', mono: true, tone: 'accent', at: cCmd + 26 },
+            { id: 'agent', x: 760, y: 96, w: 400, h: 150, title: 'agent', sub: 'a small C program', mono: true, at: cCopies + 6 },
+            { id: 'target', x: 1310, y: 96, w: 430, h: 150, title: 'SQLite benchmark', sub: 'every thread, 499 Hz', mono: true, at: cSamples },
           ]}
           edges={[
-            { from: 'host', to: 'agent', at: cCopies, label: 'ssh: the agent', offset: -34, tone: 'accent', packets: { from: cCopies + 8, to: cSamples } },
-            { from: 'agent', to: 'target', at: cSamples + 6, label: '/proc/<pid>', tone: 'accent', packets: { from: cSamples + 14, to: cBrings + 10, period: 14 } },
+            { from: 'host', to: 'agent', at: cCopies, label: 'copied over ssh', offset: -34, tone: 'accent', packets: { from: cCopies + 8, to: cSamples } },
+            { from: 'agent', to: 'target', at: cSamples + 6, label: 'samples', tone: 'accent', packets: { from: cSamples + 14, to: cBrings + 10, period: 14 } },
             { from: 'agent', to: 'host', at: cBrings, label: 'the recording', offset: 34, labelSide: 'b', packets: { from: cBrings + 8, to: cNoRebuild + 30 } },
           ]}
         />
@@ -110,13 +110,13 @@ export const S2Demo: React.FC = () => {
       </div>
       <div style={{ position: 'absolute', right: space.margin, top: band.contentTop + 8, textAlign: 'right', opacity: flameA }}>
         <Rise start={cGraph + 20} style={{ fontSize: type.lead, fontWeight: 700, lineHeight: '54px' }}>
-          SQLite's benchmark on QNX 8.0
+          SQLite benchmark on QNX 8.0
         </Rise>
         <Rise start={cWider} style={{ fontSize: type.body, color: color.accent, fontWeight: 600, lineHeight: '48px' }}>
-          wider box = bigger share of the samples
+          wider box = bigger share
         </Rise>
         <SourceLine start={cGraph + 30} style={{ marginTop: 4 }}>
-          {numbers.sqlite.samples.toLocaleString('en-US')} samples, {numbers.sqlite.seconds} s
+          {numbers.sqlite.samples.toLocaleString('en-US')} samples
         </SourceLine>
       </div>
     </AbsoluteFill>

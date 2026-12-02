@@ -3,7 +3,6 @@ import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { context, flames, product, scene } from '../data';
 import { FlameGraph } from '../kit/FlameGraph';
-import { SourceLine } from '../kit/Charts';
 import { band, color, contentW, fade, font, space, tw, type } from '../kit/theme';
 import { cue, sceneFrames } from '../kit/timing';
 import { QnxLogo, Rise } from '../kit/UI';
@@ -50,20 +49,17 @@ export const S1Problem: React.FC = () => {
   const sqlite = flames.sqliteWall;
   return (
     <AbsoluteFill>
+      {/* The schematic flame rows are already rising at frame 0 */}
+      <div style={{ position: 'absolute', left: space.margin, top: band.contentBottom - 6 * 44, width: contentW, opacity: 0.22 * a1 }}>
+        <Sketch start={0} width={contentW} rowH={44} />
+      </div>
       {/* Beat 1: the human moment */}
-      <div style={{ position: 'absolute', left: space.margin, top: 170, width: contentW, opacity: a1 }}>
-        <Rise start={6} style={{ fontSize: type.title, fontWeight: 700, letterSpacing: -1.5, lineHeight: '84px' }}>A QNX target on the bench.</Rise>
-        <Rise start={cProcess} style={{ fontSize: type.lead, color: color.muted, marginTop: 44, lineHeight: '62px' }}>
-          One process on it runs far more slowly than expected.
-        </Rise>
-        <Rise start={cEvidence} style={{ fontSize: type.lead, color: color.muted, lineHeight: '62px' }}>The only evidence: a list of running threads.</Rise>
-        <Rise start={cNothing} style={{ fontSize: 120, fontWeight: 700, color: color.accent, marginTop: 70, letterSpacing: -3, lineHeight: '132px' }}>
-          Nothing unusual.
-        </Rise>
-        {/* one process, contents unknown */}
-        <div style={{ display: 'flex', gap: 6, marginTop: 44, height: 64 }}>
+      <div style={{ position: 'absolute', left: space.margin, top: 190, width: contentW, opacity: a1 }}>
+        <Rise start={2} style={{ fontSize: type.title, fontWeight: 700, letterSpacing: -1.5, lineHeight: '84px' }}>One process is slow.</Rise>
+                {/* one process, contents unknown: a thread list of ? */}
+        <div style={{ display: 'flex', gap: 6, marginTop: 30, height: 64 }}>
           {[22, 9, 17, 6, 14, 11, 21].map((w, i) => {
-            const a = tw(frame, cProcess + 12 + i * 4, 14);
+            const a = tw(frame, 4 + i * 4, 14);
             return (
               <div key={i} style={{ flex: w, borderRadius: 6, background: color.panelHi, border: `2px solid ${color.line}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: font.mono, fontSize: type.body, color: color.faint, opacity: a, boxSizing: 'border-box' }}>
                 ?
@@ -71,6 +67,10 @@ export const S1Problem: React.FC = () => {
             );
           })}
         </div>
+        <Rise start={cEvidence} style={{ fontSize: type.lead, color: color.muted, marginTop: 40, lineHeight: '62px' }}>The thread list shows</Rise>
+        <Rise start={cNothing} style={{ fontSize: 132, fontWeight: 700, color: color.accent, marginTop: 6, letterSpacing: -3, lineHeight: '140px' }}>
+          nothing unusual.
+        </Rise>
       </div>
 
       {/* Beat 2: the tools QNX already has, and the missing one-command habit */}
@@ -80,12 +80,11 @@ export const S1Problem: React.FC = () => {
             <span>ON</span>
             <QnxLogo height={26} />
           </Rise>
-          <Rise start={cQnx + 6} style={{ fontSize: 56, fontWeight: 700, marginTop: 14, lineHeight: '68px', letterSpacing: -1 }}>Good tools of its own.</Rise>
-          <div style={{ marginTop: 30 }}>
+          <Rise start={cQnx + 6} style={{ fontSize: 64, fontWeight: 700, marginTop: 14, lineHeight: '76px', letterSpacing: -1 }}>Already there</Rise>
+          <div style={{ marginTop: 40 }}>
             {context.tools.map((t, i) => (
-              <Rise key={t.name} start={cQnx + 22 + i * 12} style={{ padding: '16px 0', borderTop: `2px solid ${color.line}` }}>
-                <div style={{ fontFamily: font.mono, fontSize: type.body, fontWeight: 700, lineHeight: '44px' }}>{t.name}</div>
-                <div style={{ fontSize: type.small, color: color.muted, lineHeight: '40px' }}>{t.what}</div>
+              <Rise key={t.name} start={cQnx + 22 + i * 12} style={{ padding: '20px 0', borderTop: `2px solid ${color.line}` }}>
+                <div style={{ fontFamily: font.mono, fontSize: type.lead, fontWeight: 700, lineHeight: '56px' }}>{t.name}</div>
               </Rise>
             ))}
           </div>
@@ -93,7 +92,7 @@ export const S1Problem: React.FC = () => {
         <div style={{ width: colW }}>
           <Rise start={cMissed} style={{ padding: '18px 24px', border: `3px dashed ${color.accent}`, borderRadius: 12 }}>
             <div style={{ fontFamily: font.mono, fontSize: type.body, fontWeight: 700, color: color.accent, lineHeight: '44px' }}>missing</div>
-            <div style={{ fontSize: type.body, color: color.ink, lineHeight: '46px' }}>{context.gap}</div>
+            <div style={{ fontSize: type.lead, color: color.ink, lineHeight: '56px', fontWeight: 600 }}>{context.gap}</div>
           </Rise>
           <div style={{ marginTop: 54 }}>
             <Sketch start={cFlame} width={colW - 40} rowH={50} />

@@ -53,7 +53,7 @@ export const S5Trust: React.FC = () => {
           width={contentW}
           height={band.contentBottom - band.contentTop}
           title={TERM_TITLE}
-          badge="live re-run: values vary a little run to run"
+          badge="re-run, values vary"
           timeMap={[
             [cCheck, 0.1],
             [cCheck + 26, 1.65],
@@ -74,9 +74,9 @@ export const S5Trust: React.FC = () => {
             { at: cThis - 30, top: 'ntoflame report', lead: 0, fontSize: 28, ease: 20 },
           ]}
           highlights={[
-            { from: cCheck + 6, to: cCheck + 84, match: '7 ms in spin_a, then 3 ms in spin_b, forever', label: 'the known answer: 70 / 30', labelPos: 'below' },
-            { from: cThis + 4, to: cThis + 104, match: '69.4% (68.1 to 70.7)  spin_a', label: 'what ntoflame measured, this run' },
-            { from: cThis + 112, to: cMeas, match: 'share_a 0.7000', tone: 'pass', label: "the program's own clock", labelPos: 'above' },
+            { from: cCheck + 6, to: cCheck + 84, match: '7 ms in spin_a, then 3 ms in spin_b, forever', label: 'the known answer: 70 / 30', labelPos: 'above' },
+            { from: cThis + 4, to: cThis + 104, match: '69.4% (68.1 to 70.7)  spin_a', label: 'what ntoflame measured' },
+            { from: cThis + 112, to: cMeas, match: 'share_a 0.7000', tone: 'pass', label: "the program's own clock", labelPos: 'below' },
           ]}
         />
       </div>
@@ -85,7 +85,7 @@ export const S5Trust: React.FC = () => {
       <div style={{ position: 'absolute', left: space.margin, top: band.contentTop + 6, width: contentW, opacity: resA }}>
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
           <div style={{ fontSize: 50, fontWeight: 700, letterSpacing: -1 }}>
-            Share of samples in <span style={{ fontFamily: font.mono }}>spin_a</span>, graded run
+            Measured share of the 70% function
           </div>
         </div>
         <FlameGraph data={spin} width={contentW} height={4 * 58} style={{ marginTop: 20 }} views={[{ at: 0, x0: 0, x1: spin.total, d0: 0, rowH: 58 }]} reveal={{ start: cMeas + 4, perDepth: 6 }} fontSize={30} />
@@ -117,8 +117,6 @@ export const S5Trust: React.FC = () => {
                   <QnxLogo height={50} />
                   <span>8.0.0 x86_64 guest</span>
                 </div>
-                <div style={{ fontFamily: font.mono, fontSize: type.small, color: color.muted, marginTop: 18, whiteSpace: 'nowrap' }}>$ uname -a</div>
-                <div style={{ fontFamily: font.mono, fontSize: type.small, color: color.ink, marginTop: 4, whiteSpace: 'nowrap' }}>{env.uname}</div>
               </Nest>
             </Nest>
           </Nest>
@@ -129,7 +127,7 @@ export const S5Trust: React.FC = () => {
             shares of samples, <span style={{ color: color.accent }}>not timings.</span>
           </Rise>
           <Rise start={cShares + 30} style={{ fontSize: type.body, color: color.muted, marginTop: 36, lineHeight: '48px' }}>
-            {numbers.note}
+            QNX 8.0 in a QEMU/KVM virtual machine, not device hardware
           </Rise>
         </div>
       </div>

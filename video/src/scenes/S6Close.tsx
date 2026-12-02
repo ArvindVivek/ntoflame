@@ -16,27 +16,27 @@ export const S6Close: React.FC = () => {
   const gap = 24;
   const w = (contentW - 3 * gap) / 4;
   const cards = [
-    { value: n.accuracy.rows[0].value, decimals: 1, suffix: '%', label: `measured, where the true share is ${n.accuracy.truth}%`, detail: `range ${n.accuracy.rows[0].lo} to ${n.accuracy.rows[0].hi}` },
-    { value: n.replyLabel.percent, decimals: 1, suffix: '%', label: 'of a waiting thread’s samples name its server', detail: n.replyLabel.count },
-    { value: n.sqlite.devb.percent, decimals: 1, suffix: '%', label: 'of SQLite’s samples: waiting on the disk driver', detail: `${n.sqlite.devb.count.toLocaleString('en-US')} of ${n.sqlite.devb.of.toLocaleString('en-US')} samples` },
-    { value: n.sqlite.samplerCpu.percent, decimals: 1, suffix: '%', label: 'of one CPU used by the sampler itself', detail: `at ${n.sampleRate.value} samples a second` },
+    { value: n.accuracy.rows[0].value, decimals: 1, suffix: '%', label: 'against a known 70%' },
+    { value: n.replyLabel.percent, decimals: 1, suffix: '%', label: 'waits name their server' },
+    { value: n.sqlite.devb.percent, decimals: 1, suffix: '%', label: 'waiting on the disk driver' },
+    { value: n.sqlite.samplerCpu.percent, decimals: 1, suffix: '%', label: 'of one CPU for sampling' },
   ];
   return (
     <AbsoluteFill>
       <div style={{ position: 'absolute', left: space.margin, top: band.contentTop + 6, width: contentW }}>
         <SceneTitle
           kicker={`Open source · ${product.license}`}
-          title="Every number is in the repo's evidence folder"
+          title="Measured on QNX 8.0"
           size={58}
           start={2}
         />
         <div style={{ display: 'flex', gap, marginTop: 34 }}>
           {cards.map((c, i) => (
-            <StatCard key={i} {...c} width={w} height={392} start={12 + i * 9} />
+            <StatCard key={i} {...c} width={w} height={300} start={12 + i * 9} />
           ))}
         </div>
         <Rise start={cEvery} style={{ fontFamily: font.mono, fontSize: type.small, fontWeight: 700, color: color.muted, letterSpacing: 2, marginTop: 32 }}>
-          HOW IT WAS BUILT
+          BUILT WITH
         </Rise>
         <div style={{ display: 'flex', alignItems: 'center', gap: 18, marginTop: 14 }}>
           {built.map((b, i) => (
@@ -67,18 +67,18 @@ export const Outro: React.FC = () => {
       <DimFlame width={1920} height={1080} opacity={0.13 * a} rowH={60} />
       <div style={{ position: 'absolute', left: space.margin, top: 190, width: contentW, opacity: a }}>
         <div style={{ fontFamily: font.mono, fontSize: 176, fontWeight: 700, color: color.accent, letterSpacing: -6, lineHeight: '190px' }}>{product.name}</div>
-        <div style={{ fontSize: 50, fontWeight: 600, lineHeight: '64px', marginTop: 10, maxWidth: 1400 }}>{product.tagline}</div>
-        <Rise start={14} style={{ fontFamily: font.mono, fontSize: 54, fontWeight: 700, marginTop: 64 }}>
+        <div style={{ fontSize: 50, fontWeight: 600, lineHeight: '64px', marginTop: 34, maxWidth: 1400 }}>{product.tagline}</div>
+        <Rise start={14} style={{ fontFamily: font.mono, fontSize: 54, fontWeight: 700, marginTop: 40 }}>
           {product.repo}
         </Rise>
-        <div style={{ display: 'flex', gap: 18, marginTop: 44 }}>
+        <div style={{ display: 'flex', gap: 18, marginTop: 34 }}>
           <Chip start={24}>{product.license}</Chip>
           <Chip start={30}>{product.category}</Chip>
           <Chip start={36} tone={color.muted} style={{ color: color.ink }}>
             {product.event}
           </Chip>
         </div>
-        <Rise start={44} style={{ display: 'flex', alignItems: 'center', gap: 22, marginTop: 70, fontSize: type.lead, fontWeight: 600, color: color.muted }}>
+        <Rise start={44} style={{ display: 'flex', alignItems: 'center', gap: 22, marginTop: 40, fontSize: type.lead, fontWeight: 600, color: color.muted }}>
           <span>built for and measured on</span>
           <QnxLogo height={56} />
           <span style={{ color: color.ink }}>8.0</span>
