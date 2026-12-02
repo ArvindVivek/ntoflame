@@ -75,7 +75,7 @@ export const S5Trust: React.FC = () => {
           ]}
           highlights={[
             { from: cCheck + 6, to: cCheck + 84, match: '7 ms in spin_a, then 3 ms in spin_b, forever', label: 'the known answer: 70 / 30', labelPos: 'below' },
-            { from: cThis + 4, to: cThis + 104, match: '70.2% (68.9 to 71.4)  spin_a', label: 'what ntoflame measured, this run' },
+            { from: cThis + 4, to: cThis + 104, match: '69.4% (68.1 to 70.7)  spin_a', label: 'what ntoflame measured, this run' },
             { from: cThis + 112, to: cMeas, match: 'share_a 0.7000', tone: 'pass', label: "the program's own clock", labelPos: 'above' },
           ]}
         />
