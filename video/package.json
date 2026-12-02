@@ -10,7 +10,8 @@
     "render": "node scripts/render.mjs",
     "thumbnail": "node scripts/render.mjs --thumbnail",
     "frames": "node scripts/frames.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "audit": "node scripts/prep.mjs && node scripts/audit.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "5.3.0",

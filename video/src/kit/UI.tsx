@@ -5,10 +5,12 @@ import manifest from '../generated/manifest.json';
 import { band, brand, color, fade, font, H, space, tw, type, W } from './theme';
 import { captionChunks, SceneSpec } from './timing';
 
+export const noBreak: React.CSSProperties = { overflowWrap: 'normal', wordBreak: 'keep-all', hyphens: 'none', textWrap: 'balance' } as React.CSSProperties;
+
 export const hasBrand = (file: string) => (manifest.brand as string[]).includes(file);
 export const hasVoiceover: boolean = manifest.voiceover;
 
-export const Backdrop: React.FC<{ children?: React.ReactNode }> = ({ children }) => <AbsoluteFill style={{ background: color.bg, fontFamily: font.sans, color: color.ink }}>{children}</AbsoluteFill>;
+export const Backdrop: React.FC<{ children?: React.ReactNode }> = ({ children }) => <AbsoluteFill style={{ background: color.bg, fontFamily: font.sans, color: color.ink, ...noBreak }}>{children}</AbsoluteFill>;
 
 /**
  * The official QNX wordmark from video/assets/brand/ (falls back to plain text when the file is absent).
@@ -36,7 +38,7 @@ export const TargetBadge: React.FC<{ before?: string; after: string; style?: Rea
 );
 
 export const Header: React.FC<{ product: string; label: string; target: string; opacity?: number }> = ({ product, label, target, opacity = 1 }) => (
-  <div style={{ position: 'absolute', left: space.margin, right: space.margin, top: band.headerY, height: band.headerH, display: 'flex', alignItems: 'center', justifyContent: 'space-between', opacity }}>
+  <div data-audit="chrome" style={{ position: 'absolute', left: space.margin, right: space.margin, top: band.headerY, height: band.headerH, display: 'flex', alignItems: 'center', justifyContent: 'space-between', opacity }}>
     <div style={{ display: 'flex', alignItems: 'baseline', gap: 18, whiteSpace: 'nowrap' }}>
       <span style={{ fontFamily: font.mono, fontWeight: 700, fontSize: 32, color: color.accent }}>{product}</span>
       <span style={{ fontSize: type.small, color: color.muted, fontWeight: 500 }}>{label}</span>
@@ -93,8 +95,8 @@ export const Captions: React.FC<{ scenes: SceneSpec[] }> = ({ scenes }) => {
   if (!c) return null;
   const a = Math.min(tw(frame, c.from, 5), 1 - tw(frame, c.to - 4, 4));
   return (
-    <div style={{ position: 'absolute', left: 0, width: W, top: band.captionTop, height: band.captionBottom - band.captionTop, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ maxWidth: 1500, textAlign: 'center', fontFamily: font.sans, fontSize: 40, fontWeight: 500, lineHeight: '58px', color: color.ink, opacity: a, textWrap: 'balance', whiteSpace: 'pre-line' } as React.CSSProperties}>{c.text}</div>
+    <div data-audit="chrome" style={{ position: 'absolute', left: 0, width: W, top: band.captionTop, height: band.captionBottom - band.captionTop, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ maxWidth: 1560, textAlign: 'center', fontFamily: font.sans, fontSize: 40, fontWeight: 500, lineHeight: '58px', color: color.ink, opacity: a, padding: '4px 28px', borderRadius: 14, background: `${color.bg}99`, ...noBreak, whiteSpace: 'pre-line' }}>{c.text}</div>
     </div>
   );
 };

@@ -19,6 +19,7 @@ npm ci
 npm run render        # writes out/ntoflame-demo-draft.mp4 (1920x1080, 30 fps, H.264)
 npm run thumbnail     # writes ../media/thumbnail.png (1280x720)
 npm run frames        # optional: review frames every 5 s into out/frames/
+npm run audit         # optional: layout audit of every frame (text size, margins, spills, overlaps); prints "audit: clean"
 npm run studio        # optional: preview and scrub in the browser
 ```
 

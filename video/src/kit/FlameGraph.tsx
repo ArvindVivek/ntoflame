@@ -174,7 +174,7 @@ export const FlameGraph: React.FC<{
   });
 
   return (
-    <div style={{ position: 'relative', width, height, ...style }}>
+    <div data-audit="skip" style={{ position: 'relative', width, height, ...style }}>
       <div style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>{boxes}</div>
       {callouts}
     </div>

@@ -3,6 +3,7 @@
 import React from 'react';
 import { Audio, Sequence, staticFile, useCurrentFrame } from 'remotion';
 import { product, scenes } from './data';
+import { LayoutAudit } from './kit/Audit';
 import { fade, FPS } from './kit/theme';
 import { sceneFrames, sceneFrom } from './kit/timing';
 import { Backdrop, Captions, hasVoiceover, Header } from './kit/UI';
@@ -34,14 +35,15 @@ const SceneWrap: React.FC<{ dur: number; hardIn?: boolean; hardOut?: boolean; ch
   return <div style={{ position: 'absolute', inset: 0, opacity: a }}>{children}</div>;
 };
 
-export type VideoProps = { captions: 'auto' | 'on' | 'off' };
+export type VideoProps = { captions: 'auto' | 'on' | 'off'; audit?: boolean };
 
-export const Video: React.FC<VideoProps> = ({ captions }) => {
+export const Video: React.FC<VideoProps> = ({ captions, audit }) => {
   const frame = useCurrentFrame();
   const current = scenes.find((s) => frame >= sceneFrom(s) && frame < sceneFrom(s) + sceneFrames(s)) ?? scenes[scenes.length - 1];
   const showCaptions = captions === 'on' || (captions === 'auto' && !hasVoiceover);
   return (
     <Backdrop>
+      <div id="ntoflame-root" style={{ position: 'absolute', inset: 0 }}>
       {scenes.map((s) => {
         const p = pictures[s.id];
         if (!p) throw new Error(`no picture for scene "${s.id}"`);
@@ -56,6 +58,8 @@ export const Video: React.FC<VideoProps> = ({ captions }) => {
       })}
       {current.label ? <Header product={product.name} label={current.label} target={product.target} /> : null}
       {showCaptions ? <Captions scenes={scenes} /> : null}
+      {audit ? <LayoutAudit rootId="ntoflame-root" /> : null}
+      </div>
       {hasVoiceover ? <Audio src={staticFile('voiceover.wav')} /> : null}
     </Backdrop>
   );

@@ -280,7 +280,7 @@ export const Terminal: React.FC<{
   });
 
   return (
-    <div style={{ width, height, background: color.panel, border: `2px solid ${color.line}`, borderRadius: space.radius, overflow: 'hidden', boxSizing: 'border-box', ...style }}>
+    <div data-audit="skip" style={{ width, height, background: color.panel, border: `2px solid ${color.line}`, borderRadius: space.radius, overflow: 'hidden', boxSizing: 'border-box', ...style }}>
       {barH ? (
         <div style={{ height: barH, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: `0 ${padX}px`, borderBottom: `2px solid ${color.line}`, background: color.panelHi, fontFamily: font.sans, fontSize: 28, boxSizing: 'border-box' }}>
           <span style={{ color: color.muted, fontWeight: 500 }}>{title}</span>
