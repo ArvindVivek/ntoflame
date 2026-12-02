@@ -84,8 +84,8 @@ voice, and checks the length: see `video/README.md`, "Record and rebuild on the 
 
 ## Word count and timing
 
-410 spoken words (64, 68, 60, 85, 61, 50, 22 per scene). At 145 words a minute
-that is 2:50, and the scene times above run to 2:49 including short pauses between scenes;
+408 spoken words (64, 68, 60, 85, 61, 48, 22 per scene). At 145 words a minute
+that is 2:49, and the scene times above run to 2:49 including short pauses between scenes;
 at 140 words a minute it is 2:55, so do not read it slower than that. If a take runs
 long, the last two sentences of scene 4 can be cut after "A subtlety appeared as well."
 
