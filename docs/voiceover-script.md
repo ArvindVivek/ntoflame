@@ -8,6 +8,13 @@ Every number spoken here is in `evidence/`; the table at the end says where. The
 are from the quiet-machine run of 2026-12-01 (one guest, idle PC, QNX 8.0 x86_64 under QEMU 10.2.1 with KVM inside WSL2 (nested under Hyper-V); `scripts/qnx-rerun-all.sh`, `docs/windows-runbook.md` section 7). The shot list is
 `docs/video-script.md`.
 
+## Recording note
+
+Record the whole script as one file, `video/voiceover.mp3`, and pause about 2 seconds between paragraphs. Each
+paragraph under "The script" is one scene of the video, so one paragraph is read straight through without a
+long pause inside it. The build finds the gaps, cuts the paragraphs, times the scenes and the subtitles to the
+voice, and checks the length: see `video/README.md`, "Record and rebuild on the Mac".
+
 ## The script
 
 ### Scene 1. The problem (0:00 to 0:26)

@@ -6,7 +6,7 @@ from the real inputs in this repo, and one command renders the MP4. Nothing is e
 - `clips/*.cast`: terminal recordings made against the QNX 8.0 guest. They are replayed as text.
 - `../media/*.svg`: the real flame graphs. Their frames and colors are read from the files.
 - `src/data.ts`: the timeline, the narration and every number on screen, each with its source.
-- `../docs/voiceover-script.md`: the narration; the scene times in `src/data.ts` come from it.
+- `../docs/voiceover-script.md`: the narration; the words in `src/data.ts` must match it, and with a recording the scene times come from the voice.
 
 ## Render it (macOS, Linux or Windows)
 
@@ -22,27 +22,125 @@ npm run frames        # optional: review frames every 5 s into out/frames/
 npm run studio        # optional: preview and scrub in the browser
 ```
 
-## Add the voiceover
+## Record and rebuild on the Mac
 
-Save the recorded narration as `video/voiceover.mp3` and run `npm run render` again.
+Everything the build needs is committed. On the Mac: clone the repo, record one file, run one command.
 
-- With the file present, it is the soundtrack and the captions are left out.
-- Without it, the video is silent and the narration is burned in as captions.
-- Scene lengths are the same either way; they come from `src/data.ts`, not from the audio.
-  Record to the scene times in `docs/voiceover-script.md`.
-- To force captions on or off: `npm run render -- --props='{"captions":"on"}'` (or `"off"`).
+### 1. Prerequisites
+
+- Node 20 or newer and npm. Nothing else: the audio steps use the ffmpeg that ships inside Remotion
+  (`node_modules/@remotion/compositor-*`), so there is no Homebrew step and no Xcode command-line tools.
+- `cd video && npm ci`. The first render also downloads Remotion's headless browser (about 100 MB).
+
+### 2. Record one file
+
+Read `../docs/voiceover-script.md` (the section "The script") from the first paragraph to the last, in one
+take. One paragraph is one scene.
+
+- Pause about 2 seconds between paragraphs (count "one-thousand-one, one-thousand-two"). Keep the pauses
+  inside a paragraph under a second; the step treats the longest gaps as the paragraph breaks.
+- Leave about a second of silence at the start and at the end. Both are trimmed.
+- If a sentence goes wrong, do not restart the file: pause 2 seconds and read the whole paragraph again, then
+  cut the bad take out of the recording (or list the spans, see "Fix a mis-split"). A retake left in the file is
+  one paragraph too many and the step stops with a message saying so.
+- Quiet room, mouth about a hand-width from the microphone, normal speaking level, no clipping. The level does
+  not need to be exact: every paragraph is normalized to one loudness (about -18 LUFS) and the finished
+  soundtrack to -16 LUFS.
+- Mono or stereo; mp3, wav or m4a (anything ffmpeg reads). Save it as `video/voiceover.mp3`, or pass another
+  file with `npm run voice -- --input path/to/file.m4a`. On macOS the Voice Memos folder cannot be read by other
+  programs ("Operation not permitted"): drag the recording to Downloads first.
+- Commit `voiceover.mp3`. It is a few MB, and it is the source of truth: with it the repo rebuilds the same
+  video on any machine.
+
+### 3. Build
+
+```
+cd video
+npm run render
+```
+
+`npm run render` runs the voice step (`scripts/voice.mjs`) and then renders. To run only the voice step and look
+at what it found, without rendering: `npm run voice`. To review the whole cut before recording, with a
+placeholder voice (macOS `say`, or the Windows synthesizer): `npm run render -- --say`; do not commit the
+`src/voice-timing.json` that run writes (run `npm run voice` with no placeholder to restore it).
+
+The voice step:
+
+1. reads the scenes and their words from `src/data.ts` and checks them against the paragraphs of
+   `../docs/voiceover-script.md`; it stops, naming the first differing word, if they disagree;
+2. finds the paragraph gaps with ffmpeg's silence detector (-38 dB). The N-1 longest gaps (N = the number of
+   spoken scenes) are the paragraph breaks, provided they clearly stand out from every other pause;
+3. cuts the N takes, trims the silence at both ends of each (-42 dB) and levels them;
+4. finds where each sentence, clause and word starts, from the pauses inside the take;
+5. sets every scene to its real length (lead + voice + tail; the silent end card keeps its own length) with a
+   tidy gap of about 0.9 s between paragraphs, so the video has no dead air; every picture cue follows the
+   words it is tied to;
+6. writes the outputs below, prints a table (script time, new start, voice length, scene length) and the film
+   length. It fails if the film would run over 2:58, saying by how much; if it is only a little long, it first
+   speeds the voice up by at most 10 percent (pitch kept) and says so.
+
+| Output | Where | Committed |
+|---|---|---|
+| `src/voice-timing.json`: scene times, word times, subtitle cues | `src/` | yes, so a render is reproducible |
+| `out/voice-clean.wav`: the soundtrack | `out/` | no, rebuilt from the mp3 on every run |
+| `out/ntoflame-demo-draft.srt`: subtitles for YouTube | `out/` | no, rebuilt |
+
+The renders are `out/ntoflame-demo-draft-nosubs.mp4` (upload this one to YouTube together with the `.srt`) and
+`out/ntoflame-demo-draft.mp4` (subtitles burned in; skip it with `--no-burned`). Subtitle cues are at most two
+lines of 42 characters, split between words only. Timing is by pauses, not by speech recognition, so it is
+accurate to a fraction of a second, not to the frame.
+
+### 4. Fix a mis-split
+
+If the number of paragraphs found is not the number in the script, the step stops and prints every gap of 0.6 s
+or more with its time, and a suggested command. Then either run it with a threshold, so that every gap at least
+that long splits (`npm run voice -- --min-silence 1.4`), or give the cut times yourself in
+`video/voice-splits.json`, which is committed and used automatically:
+
+```
+{ "splits": [29.8, 63.6, 90.4, 144.2, 173.9] }
+```
+
+That is N-1 times in seconds into the recording, one inside each paragraph gap (read them in any audio player).
+To leave a retake out, give `"spans": [[from, to], ...]` instead, one `[from, to]` per paragraph.
+
+Other options: `--limit <seconds>` (default 178) and `--script-check off` (skip the comparison with the
+script). They can also be set in `kit.config.json` under `"voice"`: `minSilence`, `limit`, `scriptCheck`,
+`splits` and `script`.
+
+### 5. Re-time or adjust
+
+Do not edit scene times in `src/data.ts` while a recording exists; the voice step writes them. To move one
+picture change, nudge its cue in the scene file: `cue(s, 'this flame graph', -0.3)` (seconds). To change a
+scene's length, record it again. If the words in `src/data.ts` change, run `npm run voice` again; the render
+stops with "voice-timing.json is stale" otherwise. To go back to estimated times, delete `voiceover.mp3` and run
+`npm run voice`.
+
+### 6. What was tested where
+
+Tested on Windows 11 with a synthetic voice (next section). The pipeline uses only Node and Remotion's own
+ffmpeg, so it is meant to behave the same on macOS; the macOS-specific parts (the `say` placeholder, the arm64
+ffmpeg package) have not been run on a Mac.
+
+### Tests
+
+`scripts/dev/` (Windows only) builds a test recording from the narration in `src/data.ts` with System.Speech,
+placing every word itself, so the exact word times are known:
+
+```
+node scripts/dev/make-test-voice.mjs                 # out/test-voice/test.mp3 and truth.json
+node scripts/voice.mjs --input out/test-voice/test.mp3 --script-check off
+node scripts/dev/check-voice.mjs                     # split accuracy, word and subtitle error, silences
+node scripts/dev/show-cues.mjs                       # every cue(...) in frames, flags out-of-order ones
+```
 
 ## Re-time a scene
 
-Open `src/data.ts` and change that scene's `start` and `end` (seconds), then shift the scenes
-after it so they still follow one another. That is all: inside a scene, every picture change is
-tied to a phrase of the narration (`cue(scene, 'One more command')`), so it moves with the
-words. If you change the words, change them in `narration` too; a cue whose phrase is no longer
-in the narration stops the render with a message naming it.
-
-Phrase times are estimated from the words (longer words and punctuation take longer). If a cue
-lands early or late against the real recording, nudge it with the third argument, in seconds:
-`cue(s, 'this flame graph', -0.3)`.
+With a recording, scene and phrase times are measured from the voice (see above). Without one, open
+`src/data.ts` and change that scene's `start` and `end` (seconds), then shift the scenes after it. Inside a
+scene, every picture change is tied to a phrase of the narration (`cue(scene, 'One more command')`), so it moves
+with the words. If you change the words, change them in `narration` too; a cue whose phrase is no longer in the
+narration stops the render with a message naming it.
 
 ## Change a number
 
@@ -65,7 +163,9 @@ drawn as text instead. No other logos are used; other projects are named in plai
 ```
 kit.config.json     which clips and flame graphs to load, and the output names
 scripts/prep.mjs    casts -> screen snapshots (via a terminal emulator), SVG -> frames, assets -> public/
-scripts/render.mjs  prep, then render
+scripts/voice.mjs   the voice step: split, cut, level, time the words, subtitles
+scripts/render.mjs  voice step, prep, then render
+scripts/dev/        Windows-only test harness for the voice step
 scripts/frames.mjs  review frames from the MP4
 src/kit/            reusable: nothing in here knows about ntoflame
   theme.ts          colors, type scale, layout bands, easing, brand file names
@@ -75,6 +175,7 @@ src/kit/            reusable: nothing in here knows about ntoflame
   Charts.tsx        Counter, StatCard, BarChart, StackedBar, RangeChart, SourceLine
   ArchDiagram.tsx   boxes, arrows that draw themselves, moving packets
   UI.tsx            Header, TargetBadge, QnxLogo, SceneTitle, LowerThird, Chip, Rise, Captions
+src/voice-timing.json  written by the voice step; committed
 src/data.ts         entry-specific: scenes, narration, numbers, sources
 src/scenes/         entry-specific: one file per scene
 src/Video.tsx       scenes in order, header, captions or voiceover
@@ -88,7 +189,7 @@ Copy `video/` (without `clips/`, `out/` and `node_modules/`) into the other repo
 
 1. `kit.config.json`: list that entry's `.cast` files (with the column count to re-wrap at)
    and, if it has them, flame graph SVGs; set the output file name.
-2. `src/data.ts`: the product block, the scenes with their times and narration from that
+2. `src/data.ts`: keep the `baseScenes` array and the `withVoice` line below it; the product block, the scenes with their times and narration from that
    entry's voiceover script, and its numbers with sources.
 3. `src/scenes/`: one component per scene, built from the kit. Map scene ids to components
    in `src/Video.tsx`.
