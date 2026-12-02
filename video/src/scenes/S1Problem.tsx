@@ -50,16 +50,16 @@ export const S1Problem: React.FC = () => {
   return (
     <AbsoluteFill>
       {/* The schematic flame rows are already rising at frame 0 */}
-      <div style={{ position: 'absolute', left: space.margin, top: band.contentBottom - 6 * 44, width: contentW, opacity: 0.22 * a1 }}>
-        <Sketch start={0} width={contentW} rowH={44} />
+      <div style={{ position: 'absolute', left: space.margin, top: band.contentBottom - 6 * 44, width: contentW, opacity: 0.38 * a1 }}>
+        <Sketch start={-16} width={contentW} rowH={44} />
       </div>
       {/* Beat 1: the human moment */}
       <div style={{ position: 'absolute', left: space.margin, top: 190, width: contentW, opacity: a1 }}>
-        <Rise start={2} style={{ fontSize: type.title, fontWeight: 700, letterSpacing: -1.5, lineHeight: '84px' }}>One process is slow.</Rise>
+        <Rise start={-6} style={{ fontSize: type.title, fontWeight: 700, letterSpacing: -1.5, lineHeight: '84px' }}>One process is slow.</Rise>
                 {/* one process, contents unknown: a thread list of ? */}
         <div style={{ display: 'flex', gap: 6, marginTop: 30, height: 64 }}>
           {[22, 9, 17, 6, 14, 11, 21].map((w, i) => {
-            const a = tw(frame, 4 + i * 4, 14);
+            const a = tw(frame, -10 + i * 3, 14);
             return (
               <div key={i} style={{ flex: w, borderRadius: 6, background: color.panelHi, border: `2px solid ${color.line}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: font.mono, fontSize: type.body, color: color.faint, opacity: a, boxSizing: 'border-box' }}>
                 ?

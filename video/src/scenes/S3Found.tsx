@@ -12,9 +12,12 @@ import { FLAME, fullView } from './layout';
 const s = scene('found');
 const total = sceneFrames(s);
 const cCpu = cue(s, 'SQLite running on the processor');
+const cForty = cue(s, 'about forty percent');
 const cReply = cue(s, 'blocked in a message send');
+const cThird = cue(s, 'about a third');
 const cLabels = cue(s, 'ntoflame labels each wait');
 const c17 = cue(s, 'and for about a quarter', -0.5);
+const cQuarter = cue(s, 'about a quarter');
 
 const data = flames.sqliteWall;
 const sync = data.frames.find((f) => f.n === 'unixSync');
@@ -25,7 +28,7 @@ const pal = data.palette;
 export const S3Found: React.FC = () => {
   const frame = useCurrentFrame();
   const statesA = fade(frame, cCpu - 12, cLabels + 4, 14);
-  const cardA = tw(frame, c17 + 22, 16);
+  const cardA = tw(frame, cQuarter - 30, 16);
   const st = numbers.sqlite;
   const panelX = 330;
   const panelW = 1920 - space.margin - panelX;
@@ -61,6 +64,7 @@ export const S3Found: React.FC = () => {
             { label: 'READY: waiting for CPU', value: st.states[2].value, tone: color.faint },
             { label: 'MUTEX', value: st.states[3].value, tone: color.line },
           ]}
+          labelStarts={[cForty - 24, cThird - 24, cThird - 4, cThird]}
           emphasis={[
             { index: 0, from: cCpu + 6, to: cReply },
             { index: 1, from: cReply, to: cLabels + 20 },
@@ -71,7 +75,7 @@ export const S3Found: React.FC = () => {
       {/* The measured share on the disk driver */}
       <div style={{ position: 'absolute', right: space.margin, top: band.contentTop + 4, opacity: cardA, transform: `translateY(${(1 - cardA) * 14}px)`, display: 'flex', alignItems: 'center', gap: 34, padding: '18px 34px', background: color.panel, border: `2px solid ${color.line}`, borderRadius: space.radius }}>
         <div style={{ fontSize: 124, fontWeight: 700, color: color.accent, letterSpacing: -3, lineHeight: '130px' }}>
-          <Counter value={st.devb.percent} decimals={1} suffix="%" start={c17 + 24} dur={30} />
+          <Counter value={st.devb.percent} decimals={1} suffix="%" start={cQuarter - 26} dur={22} />
         </div>
         <div>
           <div style={{ fontSize: type.lead, fontWeight: 700, lineHeight: '54px' }}>

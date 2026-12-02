@@ -17,25 +17,25 @@ export const S6Close: React.FC = () => {
   const w = (contentW - 3 * gap) / 4;
   const cards = [
     { value: n.accuracy.rows[0].value, decimals: 1, suffix: '%', label: 'against a known 70%' },
-    { value: n.replyLabel.percent, decimals: 1, suffix: '%', label: 'waits name their server' },
+    { value: n.replyLabel.percent, decimals: 1, suffix: '%', label: 'of waits labelled with their server' },
     { value: n.sqlite.devb.percent, decimals: 1, suffix: '%', label: 'waiting on the disk driver' },
-    { value: n.sqlite.samplerCpu.percent, decimals: 1, suffix: '%', label: 'of one CPU for sampling' },
+    { value: n.sqlite.samplerCpu.percent, decimals: 1, suffix: '%', label: 'of one CPU for sampling, quiet run' },
   ];
   return (
     <AbsoluteFill>
-      <div style={{ position: 'absolute', left: space.margin, top: band.contentTop + 6, width: contentW }}>
+      <div style={{ position: 'absolute', left: space.margin, top: band.contentTop + 50, width: contentW }}>
         <SceneTitle
           kicker={`Open source · ${product.license}`}
           title="Measured on QNX 8.0"
           size={58}
           start={2}
         />
-        <div style={{ display: 'flex', gap, marginTop: 34 }}>
+        <div style={{ display: 'flex', gap, marginTop: 44 }}>
           {cards.map((c, i) => (
-            <StatCard key={i} {...c} width={w} height={300} start={12 + i * 9} />
+            <StatCard key={i} {...c} width={w} height={340} start={12 + i * 9} />
           ))}
         </div>
-        <Rise start={cEvery} style={{ fontFamily: font.mono, fontSize: type.small, fontWeight: 700, color: color.muted, letterSpacing: 2, marginTop: 32 }}>
+        <Rise start={cEvery} style={{ fontFamily: font.mono, fontSize: type.small, fontWeight: 700, color: color.muted, letterSpacing: 2, marginTop: 56 }}>
           BUILT WITH
         </Rise>
         <div style={{ display: 'flex', alignItems: 'center', gap: 18, marginTop: 14 }}>

@@ -40,7 +40,7 @@ export const StatCard: React.FC<{
   return (
     <div style={{ width, height, boxSizing: 'border-box', padding: '26px 30px', background: color.panel, border: `2px solid ${color.line}`, borderRadius: space.radius, opacity: a, transform: `translateY(${(1 - a) * 18}px)`, fontFamily: font.sans }}>
       <div style={{ fontSize: 92, fontWeight: 700, color: tone, lineHeight: '96px', letterSpacing: -2 }}>
-        <Counter value={value} decimals={decimals} suffix={suffix} start={start + 4} />
+        <Counter value={value} decimals={decimals} suffix={suffix} start={start + 4} dur={14} />
       </div>
       <div style={{ fontSize: type.body, fontWeight: 600, color: color.ink, marginTop: 12, lineHeight: '42px' }}>{label}</div>
       {detail ? <div style={{ fontSize: type.small, color: color.muted, marginTop: 6, lineHeight: '38px' }}>{detail}</div> : null}
@@ -87,7 +87,7 @@ export const BarChart: React.FC<{ rows: BarRow[]; max: number; width: number; la
 export type Segment = { label: string; value: number; tone: string; hatch?: boolean };
 
 /** One bar split into shares of a whole. `emphasis` picks the segment that gets the big number. */
-export const StackedBar: React.FC<{ segments: Segment[]; width: number; start: number; emphasis?: { index: number; from: number; to: number }[]; height?: number }> = ({ segments, width, start, emphasis = [], height = 56 }) => {
+export const StackedBar: React.FC<{ segments: Segment[]; width: number; start: number; emphasis?: { index: number; from: number; to: number }[]; height?: number; labelStarts?: number[] }> = ({ segments, width, start, emphasis = [], height = 56, labelStarts }) => {
   const frame = useCurrentFrame();
   const total = segments.reduce((n, s) => n + s.value, 0);
   const grow = tw(frame, start, 34);
@@ -128,9 +128,9 @@ export const StackedBar: React.FC<{ segments: Segment[]; width: number; start: n
             if (w < 90) return null;
             const e = emph(i);
             return (
-              <div key={i} style={{ position: 'absolute', left: x, width: w, opacity: tw(frame, start + 14 + i * 5, 12) * (lerp(1, 0.45, anyEmph) + e * 0.55) }}>
+              <div key={i} style={{ position: 'absolute', left: x, width: w, opacity: tw(frame, labelStarts ? labelStarts[i] : start + 14 + i * 5, 12) * (lerp(1, 0.45, anyEmph) + e * 0.55) }}>
                 <div style={{ fontSize: lerp(38, 46, e), fontWeight: 700, color: e > 0.5 ? color.ink : color.ink, lineHeight: '50px', fontVariantNumeric: 'tabular-nums' }}>
-                  <Counter value={s.value} decimals={1} suffix="%" start={start + 14 + i * 5} />
+                  <Counter value={s.value} decimals={1} suffix="%" start={labelStarts ? labelStarts[i] : start + 14 + i * 5} dur={20} />
                 </div>
                 <div style={{ fontSize: type.small, fontWeight: 500, color: color.muted, lineHeight: '36px', whiteSpace: 'nowrap' }}>{s.label}</div>
               </div>
@@ -145,7 +145,7 @@ export const StackedBar: React.FC<{ segments: Segment[]; width: number; start: n
 export type RangeRow = { label: string; value: number; lo: number; hi: number; detail?: string };
 
 /** Measured values with their ranges against a known true value. */
-export const RangeChart: React.FC<{ rows: RangeRow[]; min: number; max: number; truth: number; truthLabel: string; width: number; labelW: number; start: number; suffix?: string; ticks?: number[] }> = ({ rows, min, max, truth, truthLabel, width, labelW, start, suffix = '%', ticks = [] }) => {
+export const RangeChart: React.FC<{ rows: RangeRow[]; min: number; max: number; truth: number; truthLabel: string; width: number; labelW: number; start: number; suffix?: string; ticks?: number[]; rowStarts?: number[] }> = ({ rows, min, max, truth, truthLabel, width, labelW, start, suffix = '%', ticks = [], rowStarts }) => {
   const frame = useCurrentFrame();
   const valueW = 230;
   const plotW = width - labelW - valueW;
@@ -168,7 +168,7 @@ export const RangeChart: React.FC<{ rows: RangeRow[]; min: number; max: number; 
         </React.Fragment>
       ))}
       {rows.map((r, i) => {
-        const s = start + 14 + i * 16;
+        const s = rowStarts ? rowStarts[i] : start + 14 + i * 16;
         const a = tw(frame, s, 14);
         const g = tw(frame, s, 26);
         const y = 52 + i * rowH;
@@ -183,7 +183,7 @@ export const RangeChart: React.FC<{ rows: RangeRow[]; min: number; max: number; 
             <div style={{ position: 'absolute', left: labelW + mid - (mid - px(r.lo)) * g, width: (px(r.hi) - px(r.lo)) * g, top: rowH / 2 - 4, height: 8, background: color.accent, opacity: 0.45, borderRadius: 4 }} />
             <div style={{ position: 'absolute', left: labelW + mid - 15, top: rowH / 2 - 15, width: 30, height: 30, borderRadius: 15, background: color.accent, border: `4px solid ${color.bg}`, boxSizing: 'border-box' }} />
             <div style={{ position: 'absolute', left: labelW + plotW + 26, top: 0, height: rowH, display: 'flex', alignItems: 'center', fontSize: 58, fontWeight: 700, color: color.accent, fontVariantNumeric: 'tabular-nums' }}>
-              <Counter value={r.value} decimals={1} suffix={suffix} start={s} dur={26} />
+              <Counter value={r.value} decimals={1} suffix={suffix} start={s} dur={rowStarts ? 20 : 26} />
             </div>
           </div>
         );

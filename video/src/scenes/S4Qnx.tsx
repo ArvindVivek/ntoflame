@@ -8,8 +8,9 @@ import { BarChart, SourceLine } from '../kit/Charts';
 import { Terminal } from '../kit/Terminal';
 import { band, color, contentW, fade, font, space, tw, type } from '../kit/theme';
 import { cue, sceneFrames } from '../kit/timing';
-import { QnxLogo, Rise, SceneTitle } from '../kit/UI';
-import { TERM_TITLE } from './layout';
+import { Chip, QnxLogo, Rise, SceneTitle } from '../kit/UI';
+import { TERM_BOTTOM, TERM_TITLE } from './layout';
+import { TargetChip } from './TargetChip';
 
 const s = scene('qnx');
 const total = sceneFrames(s);
@@ -61,18 +62,18 @@ export const S4Qnx: React.FC = () => {
             [cFile + 18, 14.12],
             [cFile + 50, 15.05],
           ]}
-          camera={[{ at: 0, top: "The blocked thread's stack", lead: 0, fontSize: 30 }]}
+          camera={[{ at: 0, top: "The blocked thread's stack", lead: 0, fontSize: 28 }]}
           highlights={[{ from: cFile + 62, to: cTaught, match: '[REPLY: waiting on nftarget]', dim: false }]}
         />
         <ArchDiagram
           width={contentW}
-          height={440}
+          height={380}
           style={{ marginTop: 44 }}
           nodes={[
             { id: 'client', x: 0, y: 20, w: 520, h: 150, title: 'client thread', sub: 'sends a message, waits', at: cFile + 10 },
             { id: 'server', x: 1240, y: 20, w: 520, h: 150, title: 'server process', sub: 'a driver or a service', at: cFile + 22 },
-            { id: 'kernel', x: 560, y: 260, w: 640, h: 150, title: 'kernel', sub: 'knows who each thread waits on', tone: 'wait', at: cKernel, adorn: <QnxLogo height={26} /> },
-            { id: 'tool', x: 0, y: 260, w: 400, h: 150, title: 'ntoflame', sub: 'reads it', mono: true, tone: 'accent', at: cAsks },
+            { id: 'kernel', x: 560, y: 210, w: 640, h: 150, title: 'kernel', sub: 'knows who each thread waits on', tone: 'wait', at: cKernel, adorn: <QnxLogo height={26} /> },
+            { id: 'tool', x: 0, y: 210, w: 400, h: 150, title: 'ntoflame', sub: 'reads it', mono: true, tone: 'accent', at: cAsks },
           ]}
           edges={[
             { from: 'client', to: 'server', at: cFile + 30, label: 'file I/O = a message', offset: -30, packets: { from: cFile + 40, to: cKernel + 30 } },
@@ -87,7 +88,7 @@ export const S4Qnx: React.FC = () => {
         <Terminal
           clip={clips.stale}
           width={contentW}
-          height={band.contentBottom - band.contentTop}
+          height={TERM_BOTTOM - band.contentTop}
           title={TERM_TITLE}
           badge="re-run, values vary"
           timeMap={[
@@ -106,14 +107,28 @@ export const S4Qnx: React.FC = () => {
           ]}
           camera={[
             { at: 0, top: 0, fontSize: 28 },
-            { at: cPause - 40, top: 2, fontSize: 28, ease: 24 },
+            { at: cPause - 40, top: 4, fontSize: 28, ease: 24 },
           ]}
           highlights={[
-            { from: cOne4, to: cPause - 4, match: 'RESULT P5 FAIL variant=nohold', tone: 'fail', label: 'no pause: stale reads', labelPos: 'above' },
-            { from: cPause + 28, to: cHad - 2, match: 'RESULT P5 FAIL variant=hold ', tone: 'fail', label: 'pause first: still not enough', labelPos: 'above' },
-            { from: cHad + 4, to: cAfter, match: 'RESULT P5 PASS variant=hold+wait', tone: 'pass', label: 'pause, then wait until stopped', labelPos: 'above' },
+            { from: cOne4, to: cPause - 4, match: 'RESULT P5 FAIL variant=nohold', whole: true, tone: 'fail' },
+            { from: cPause + 28, to: cHad - 2, match: 'RESULT P5 FAIL variant=hold ', whole: true, tone: 'fail' },
+            { from: cHad + 4, to: cAfter, match: 'RESULT P5 PASS variant=hold+wait', whole: true, tone: 'pass' },
           ]}
         />
+      </div>
+
+      <TargetChip from={cFile} to={cAfter - 14} />
+      {/* What each of the three probe runs shows, in the slot row under the terminal */}
+      <div style={{ position: 'absolute', right: space.margin, top: band.contentBottom - 58, opacity: staleA }}>
+        <Rise start={cOne4} end={cPause - 4} style={{ position: 'absolute', right: 0, whiteSpace: 'nowrap' }}>
+          <Chip tone={color.fail} filled>no pause: stale reads</Chip>
+        </Rise>
+        <Rise start={cPause + 28} end={cHad - 2} style={{ position: 'absolute', right: 0, whiteSpace: 'nowrap' }}>
+          <Chip tone={color.fail} filled>pause first: still not enough</Chip>
+        </Rise>
+        <Rise start={cHad + 4} end={cAfter} style={{ position: 'absolute', right: 0, whiteSpace: 'nowrap' }}>
+          <Chip tone={color.pass} filled>pause, then wait until stopped</Chip>
+        </Rise>
       </div>
 
       {/* The graded run */}
@@ -125,7 +140,7 @@ export const S4Qnx: React.FC = () => {
             labelW={600}
             max={100}
             start={cAfter}
-            starts={[cAfter - 4, cAfter + 6, c999 - 6]}
+            starts={[cAfter - 4, cAfter + 6, c999 - 38]}
             rowH={150}
             rows={r.rows.map((x) => ({ label: x.label, value: x.percent, decimals: 1, suffix: '%', tone: tone(x.result), tag: x.result }))}
           />

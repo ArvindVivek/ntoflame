@@ -10,7 +10,8 @@ import { Terminal } from '../kit/Terminal';
 import { band, color, contentW, easeInOut, fade, font, lerp, space, tw, type } from '../kit/theme';
 import { cue } from '../kit/timing';
 import { Chip, QnxLogo, Rise } from '../kit/UI';
-import { FLAME, fullView, TERM_TITLE } from './layout';
+import { FLAME, fullView, TERM_BOTTOM, TERM_TITLE } from './layout';
+import { TargetChip } from './TargetChip';
 
 const s = scene('demo');
 const cHere = cue(s, 'Here ntoflame is applied');
@@ -19,16 +20,16 @@ const cCopies = cue(s, 'copies a small agent');
 const cSamples = cue(s, 'samples every');
 const c499 = cue(s, '499 times');
 const cBrings = cue(s, 'and the recording returns');
-const cNoRebuild = cue(s, 'with no rebuild');
+const cNoRebuild = cue(s, 'nothing is rebuilt');
 const cOneMore = cue(s, 'A second command');
 const cGraph = cue(s, 'a flame graph', -0.3);
 const cWider = cue(s, 'the width of each box');
 
 export const S2Demo: React.FC = () => {
   const frame = useCurrentFrame();
-  const fullH = band.contentBottom - band.contentTop;
+  const fullH = TERM_BOTTOM - band.contentTop;
   const shrink = tw(frame, cCmd + 14, 22, easeInOut);
-  const termH = lerp(fullH, 318, shrink);
+  const termH = lerp(fullH, 336, shrink);
   const termA = 1 - tw(frame, cGraph - 6, 14);
   const diagA = fade(frame, cCmd + 24, cOneMore + 6, 14);
   const flameA = tw(frame, cGraph, 12);
@@ -62,9 +63,9 @@ export const S2Demo: React.FC = () => {
           ]}
           camera={[
             { at: 0, top: 0, fontSize: 28 },
-            { at: cCmd + 14, top: 'ntoflame record', lead: 0, fontSize: 32, ease: 22 },
-            { at: cBrings + 30, top: 'ntoflame record', lead: 0, fontSize: 28, ease: 14 },
-            { at: cOneMore - 12, top: 'ntoflame svg', lead: 0, fontSize: 32, ease: 16 },
+            { at: cCmd + 14, top: 'ntoflame record', lead: 4, fontSize: 28, ease: 22 },
+            { at: cBrings + 14, top: 'ntoflame record', lead: 0, fontSize: 28, ease: 12 },
+            { at: cOneMore - 12, top: 'ntoflame svg', lead: 0, fontSize: 30, ease: 16 },
           ]}
           highlights={[
             { from: 54, to: cHere + 20, match: 'QNX ntoflame 8.0.0', whole: true, label: 'the target: QNX 8.0' },
@@ -77,7 +78,7 @@ export const S2Demo: React.FC = () => {
       </div>
 
       {/* Architecture, while the narration walks through what the one command does */}
-      <div style={{ position: 'absolute', left: space.margin, top: band.contentTop + 318 + 36, opacity: diagA }}>
+      <div style={{ position: 'absolute', left: space.margin, top: band.contentTop + 336 + 16, opacity: diagA }}>
         <ArchDiagram
           width={contentW}
           height={430}
@@ -93,9 +94,9 @@ export const S2Demo: React.FC = () => {
             { from: 'agent', to: 'host', at: cBrings, label: 'the recording', offset: 34, labelSide: 'b', packets: { from: cBrings + 8, to: cNoRebuild + 30 } },
           ]}
         />
-        <Rise start={c499} style={{ position: 'absolute', left: 1005, top: 262, width: 500, textAlign: 'center', fontFamily: font.sans, fontSize: type.body, color: color.muted, lineHeight: '60px' }}>
+        <Rise start={c499 - 28} style={{ position: 'absolute', left: 1005, top: 262, width: 500, textAlign: 'center', fontFamily: font.sans, fontSize: type.body, color: color.muted, lineHeight: '60px' }}>
           <span style={{ fontSize: 54, fontWeight: 700, color: color.accent }}>
-            <Counter value={numbers.sampleRate.value} start={c499} dur={24} />
+            <Counter value={numbers.sampleRate.value} start={c499 - 26} dur={22} />
           </span>{' '}
           samples a second
         </Rise>
@@ -103,6 +104,8 @@ export const S2Demo: React.FC = () => {
           <Chip start={cNoRebuild}>no rebuild</Chip>
         </div>
       </div>
+
+      <TargetChip from={0} to={cGraph - 2} />
 
       {/* The real flame graph */}
       <div style={{ position: 'absolute', left: FLAME.x, top: FLAME.top, opacity: flameA }}>

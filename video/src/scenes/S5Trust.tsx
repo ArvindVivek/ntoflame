@@ -2,19 +2,22 @@
 // with its range, and the plain statement of where all of it ran.
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
-import { clips, flames, numbers, scene } from '../data';
+import { clips, flames, numbers, product, scene } from '../data';
 import { RangeChart, SourceLine } from '../kit/Charts';
 import { FlameGraph } from '../kit/FlameGraph';
 import { Terminal } from '../kit/Terminal';
 import { band, color, contentW, fade, font, space, tw, type } from '../kit/theme';
 import { cue } from '../kit/timing';
 import { QnxLogo, Rise } from '../kit/UI';
-import { TERM_TITLE } from './layout';
+import { TargetChip } from './TargetChip';
+import { TERM_BOTTOM, TERM_TITLE } from './layout';
 
 const s = scene('trust');
 const cCheck = cue(s, 'ntoflame was checked');
 const cThis = cue(s, 'The test program spends');
 const cMeas = cue(s, 'and ntoflame reported');
+const c700 = cue(s, '70.0 percent');
+const c706 = cue(s, '70.6 on one');
 const cUpfront = cue(s, 'These runs took place');
 const cVm = cue(s, 'virtual machine');
 const cShares = cue(s, 'so the figures are shares');
@@ -51,7 +54,7 @@ export const S5Trust: React.FC = () => {
         <Terminal
           clip={clips.accuracy}
           width={contentW}
-          height={band.contentBottom - band.contentTop}
+          height={TERM_BOTTOM - band.contentTop}
           title={TERM_TITLE}
           badge="re-run, values vary"
           timeMap={[
@@ -72,6 +75,7 @@ export const S5Trust: React.FC = () => {
           camera={[
             { at: 0, top: 0, fontSize: 28 },
             { at: cThis - 30, top: 'ntoflame report', lead: 0, fontSize: 28, ease: 20 },
+            { at: cThis + 56, top: 11, fontSize: 28, ease: 14 },
           ]}
           highlights={[
             { from: cCheck + 6, to: cCheck + 84, match: '7 ms in spin_a, then 3 ms in spin_b, forever', label: 'the known answer: 70 / 30', labelPos: 'above' },
@@ -80,6 +84,8 @@ export const S5Trust: React.FC = () => {
           ]}
         />
       </div>
+
+      <TargetChip from={cCheck} to={cMeas} />
 
       {/* The graded run */}
       <div style={{ position: 'absolute', left: space.margin, top: band.contentTop + 6, width: contentW, opacity: resA }}>
@@ -98,7 +104,8 @@ export const S5Trust: React.FC = () => {
             truth={acc.truth}
             truthLabel={`known answer: ${acc.truth}%`}
             ticks={[67, 73]}
-            start={cMeas + 24}
+            start={cMeas + 10}
+            rowStarts={[c700 - 24, c706 - 24]}
             rows={acc.rows.map((r) => ({ label: r.label, value: r.value, lo: r.lo, hi: r.hi, detail: r.count }))}
           />
         </div>
@@ -108,7 +115,7 @@ export const S5Trust: React.FC = () => {
       </div>
 
       {/* Where it ran */}
-      <div style={{ position: 'absolute', left: space.margin, top: band.contentTop + 50, width: contentW, opacity: envA, display: 'flex', gap: 60 }}>
+      <div style={{ position: 'absolute', left: space.margin, top: band.contentTop + 150, width: contentW, opacity: envA, display: 'flex', gap: 60 }}>
         <div style={{ width: 1100 }}>
           <Nest start={cUpfront} label={env.host}>
             <Nest start={cUpfront + 10} label={env.qemu}>
@@ -122,12 +129,11 @@ export const S5Trust: React.FC = () => {
           </Nest>
         </div>
         <div style={{ flex: 1, paddingTop: 30 }}>
-          <Rise start={cVm} style={{ fontSize: type.lead, color: color.muted, fontWeight: 600, lineHeight: '58px' }}>A virtual machine, so:</Rise>
-          <Rise start={cShares} style={{ fontSize: 84, fontWeight: 700, letterSpacing: -2, lineHeight: '96px', marginTop: 20 }}>
-            shares of samples, <span style={{ color: color.accent }}>not timings.</span>
+          <Rise start={cUpfront + 8} style={{ fontSize: type.lead, color: color.ink, fontWeight: 600, lineHeight: '58px' }}>
+            {product.disclosure}
           </Rise>
-          <Rise start={cShares + 30} style={{ fontSize: type.body, color: color.muted, marginTop: 36, lineHeight: '48px' }}>
-            QNX 8.0 in a QEMU/KVM virtual machine, not device hardware
+          <Rise start={cShares} style={{ fontSize: 84, fontWeight: 700, letterSpacing: -2, lineHeight: '96px', marginTop: 44 }}>
+            shares of samples, <span style={{ color: color.accent }}>not timings.</span>
           </Rise>
         </div>
       </div>
