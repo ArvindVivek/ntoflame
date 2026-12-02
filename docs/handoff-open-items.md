@@ -29,11 +29,16 @@ URLs, submit). Each section says what was done, with the commit and the evidence
 - Measured on the development PC, whole runs (`evidence/explain/summary.txt`, `diff.txt`): 52,734
   samples before, 16,076 after; `getPageNormal` on the stack 70.5% before, 0.6% after. Second
   pair, `evidence/explain-repeat/`: 53,308 and 16,956 samples.
-- Measured again on the quiet machine, four quiet before-and-after pairs (`evidence/explain-rerun/`, `explain-rerun-2/`, `-3/`, `-4/`): the default-cache run took 39,652 to 40,670 samples every time, the run with the larger cache 24,725, 16,175, 15,110 and 25,900 (35% to 62% fewer; a fifth recording made for the video clip gave 13,920, 66% fewer); `getPageNormal` on the stack in 61.5% to 63.3% of the samples before and 0.3% to 0.6% after. The long
-  runs are the ones with many samples waiting on `devb-eide` (14,053 and 15,635 against 5,875 and
-  4,808 in the fast ones), so the length of the run after the change moves with the disk; why it
-  moves was not determined (the guest's disk is a file on the host's virtual disk). It helped every
-  time, by 35% to 66% of the samples, where the development pairs had shown 70%.
+- Measured again on the quiet machine, four quiet before-and-after pairs (`evidence/explain-rerun/`, `explain-rerun-2/`, `-3/`, `-4/`): the default-cache run took 39,652 to 40,670 samples every time, the run with the larger cache 24,725, 16,175, 15,110 and 25,900 (35% to 62% fewer; a fifth recording made for the video clip gave 13,920, 66% fewer; nine more pairs on 2026-12-02 gave 62.0% each time, see below); `getPageNormal` on the stack in 61.5% to 63.3% of the samples before and 0.3% to 0.6% after. The long
+  runs (24,725 and 25,900 samples) differ from the fast ones only in samples waiting on `devb-eide`
+  (14,053 and 15,635 against 5,875 and 4,808); the other samples are 10,265 to 10,672 in all four.
+  Root cause (`evidence/defects/after_bimodal_root_cause.txt`, commit below): the longer run is the guest
+  waiting 18 to 20 s longer for its virtual disk; on the quiet host the after run is 29.8 s and 62.0% fewer
+  samples in 9 of 9 repeated pairs and 69 of 69 runs, with the profiler, host disk load, host CPU load, the
+  vmdk boot path, the image and file system state each ruled out; the host stall itself did not come back and
+  its trigger is not claimed. The number that does not depend on it: samples not waiting on the disk are
+  40.5% to 43.0% fewer in all 13 pairs. It helped every
+  time: 62% fewer samples on a quiet host (35% to 39% in two stalled runs), where the development pairs had shown 70%.
 - Found on the way: the agent hung a target that exited while recorded (item 9 below).
 
 ## Item 2. W11, the tune loop: done, live comparison reduced
@@ -151,8 +156,8 @@ scene narration, which is `docs/voiceover-script.md` (already updated, 419 words
 | explain, applied | `getPageNormal` 63.3% to 0.3% (first pair); 40,670 to 24,725 samples (first pair; the others: 40,118 to 16,175, 39,659 to 15,110, 39,652 to 25,900; the development pair had shown 52,734 to 16,076) | `evidence/explain-rerun*/diff.txt`, `summary.txt` |
 
 Two things changed in meaning, not only in value: the applied page cache cut the whole run's
-samples by 35% to 62%, where the development run had shown 70% fewer (so the narration now says "a third to
-two thirds fewer samples", not "a third as many"); and the share of samples waiting on
+samples by about 62% on a quiet host (35% to 39% when the host's disk stalled; cause in
+`evidence/defects/after_bimodal_root_cause.txt`), where the development run had shown 70% fewer (so the narration now says "around sixty percent fewer samples"); and the share of samples waiting on
 `devb-eide` is 24.0%, so the narration says "about a quarter", not "about a fifth". The flame
 graphs in `media/` and all six clips in `video/clips/` were regenerated from this run
 (`video/scripts/prep.mjs` has to be run again).

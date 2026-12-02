@@ -41,7 +41,7 @@ run, on a QNX 8.0.0 x86_64 guest under QEMU 10.2.1 with KVM inside WSL2 on Windo
 | W10 footage | clips done (six, recorded with the final agent); the cut is the coordinator's | `video/clips/`, `docs/voiceover-script.md`, `docs/video-script.md` |
 | W11 tune loop (stretch) | done: harness, two recorded sessions on QNX, and a reduced live comparison (4 sessions, 19 live calls instead of 12 sessions and 96) | `docs/tune.md`, `evidence/tune/` |
 | W12 submit | open, Arvind | `docs/submission-form.md` is filled in |
-| W13 apply an `explain --live` suggestion | done | `evidence/explain/` (one live call on the whole-run profile; the saved reply replays with no key), `evidence/explain-rerun/` and `-2` to `-4` (suggestion applied; before and after diff, four pairs measured on the quiet machine), `evidence/explain-repeat/` (an earlier second pair, busy PC), `evidence/explain/first-attempt-20s/` (a first try that was redone, with the reason) |
+| W13 apply an `explain --live` suggestion | done | `evidence/explain/` (one live call on the whole-run profile; the saved reply replays with no key), `evidence/explain-rerun/` and `-2` to `-4` (suggestion applied; before and after diff, four pairs measured on the quiet machine; two of them 20 s slower because the guest waited on its disk, cause and nine repeats in `evidence/defects/`), `evidence/explain-repeat/` (an earlier second pair, busy PC), `evidence/explain/first-attempt-20s/` (a first try that was redone, with the reason) |
 | M3.6 host tests on a real QNX ELF | done | `make test-qnx-fixtures` builds the two QNX files from source and runs the gate with none skipped (`docs/windows-runbook.md` 4.3) |
 
 What changed in the code because of what QNX did, each with its evidence file:
