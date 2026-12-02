@@ -63,7 +63,7 @@ $ mkdir -p ~/qnx-vm/ntoflame && cd ~/qnx-vm/ntoflame
 $ mkqnximage --noprompt --type=qemu --arch=x86_64 --cpu=2 --ram=1G --secure-procfs=no \
     --graphics=no --hostname=ntoflame --ssh-ident=$HOME/.ssh/id_ed25519.pub --data-size=400
 $ qemu-system-x86_64 -smp 2 -enable-kvm -cpu host -m 1G \
-    -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 \
+    -drive file=output/disk-qemu,format=raw,if=ide,id=drv0 \
     -netdev user,id=net0,hostfwd=tcp:127.0.0.1:2301-:22 -device virtio-net-pci,netdev=net0 \
     -object rng-random,filename=/dev/urandom,id=rng0 -device virtio-rng-pci,rng=rng0 \
     -kernel output/ifs.bin -display none -serial file:output/console.log \
@@ -248,3 +248,8 @@ staged: each command runs against the guest while it is recorded. The script nee
 | "No space left" under `/tmp` on the guest | `/tmp` lives on `/data`. Build the image with `--data-size=400`. |
 | `cannot create /data/nf/speedtest1: Resource busy` | A `speedtest1` killed with `slay` was still being torn down when the next copy overwrote its file. The scripts now wait until `pidin` no longer lists it. |
 | The target hangs when it ends while being recorded (thread STOPPED, process flag `_NTO_PF_TERMING`) | QNX debug-stops a terminating process that another process has open until it lets go. Fixed in the agent (it reports the target gone and closes its descriptors); `scripts/qnx-exit-check.sh` checks it. Older agents: kill the agent. |
+
+Boot the raw disk file, not `disk-qemu.vmdk`. QEMU's vmdk driver appends a `parentCID=` line to the 512-byte
+descriptor at every start; after about 19 starts the extent line is cut off and the guest boots with no disk
+("cannot mount /boot, /system, /data"). The disk data is untouched. Found and verified on 2026-12-01 (budgetd,
+`evidence/defects/io_sock_core_on_shutdown.txt`).
