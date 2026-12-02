@@ -20,6 +20,13 @@ after it for 2026-12-01 are current. Security
 fixes after review are in: escaped control characters in text output, labeled AI lines in
 explain, no shell for speedscope on Windows, a fresh agent in a private directory per record.
 
+**Status 2026-12-02: the Windows phase is finished; resume on the Mac.** The QNX work and the demo
+video are done. The no-voice draft `video/out/ntoflame-demo-draft.mp4` (2:54) includes the fixes from the
+final review (`qnx-hackathon/docs/14-final-review.md`); the screenshots are regenerated from it and
+`video/src/voice-timing.json` is `{}`. What remains is on the Mac: record `video/voiceover.mp3` as one
+file with a pause of about 2 s between paragraphs, run `npm run render` in `video/` (see "Record and
+rebuild on the Mac" in `video/README.md`), upload the video, and submit from `docs/submission-form.md`.
+
 ### Status on 2026-12-01: the QNX phase is done
 
 **Read this section first; the older sections below are history.** Everything here was
