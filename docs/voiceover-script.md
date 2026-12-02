@@ -68,12 +68,12 @@ voice, and checks the length: see `video/README.md`, "Record and rebuild on the 
 
 ### Scene 6. Claude's suggestion, applied (2:19 to 2:40)
 
-*Picture: `video/clips/05-diff-one-change.cast`: the recorded Claude reply, then the diff of the two whole runs (`getPageNormal` 63.3% to 0.3%; the run needed 35% to 62% fewer samples).*
+*Picture: `video/clips/05-diff-one-change.cast`: the recorded Claude reply, then the diff of the two whole runs (`getPageNormal` 63.3% to 0.3%; the run needed around sixty percent fewer samples).*
 
 > Claude was then asked to read the SQLite profile and suggest a change, and its first
 > suggestion was a larger page cache. After that single change, the page reads on over
-> sixty percent of the stacks nearly vanished, and the whole run needed a third to two
-> thirds fewer samples.
+> sixty percent of the stacks nearly vanished, and the whole run needed around sixty
+> percent fewer samples.
 
 ### Scene 7. Close (2:40 to 2:49)
 
@@ -106,7 +106,7 @@ long, the last two sentences of scene 4 can be cut after "A subtlety appeared as
 | "a QNX 8.0 virtual machine under QEMU" | QEMU 10.2.1 with KVM, inside WSL2 on Windows 11 | `evidence/accuracy/2cpu/setup.txt` |
 | "Claude ... a larger page cache" | suggestion 1 of the live reply | `evidence/explain/suggestions.txt`, `applied.txt` |
 | "the page reads on over sixty percent of the stacks nearly vanished" | `getPageNormal` 61.5% to 63.3% before, 0.3% to 0.6% after, in four quiet pairs (first: change -63.0 points, range -63.4 to -62.5) | `evidence/explain-rerun*/diff.txt` |
-| "a third to two thirds fewer samples" | before 40,670, 40,118, 39,659, 39,652; after 24,725, 16,175, 15,110, 25,900 (39%, 60%, 62%, 35% fewer; 25,900 / 39,652 = 0.65) | `evidence/explain-rerun*/summary.txt` |
+| "around sixty percent fewer samples" | before 38,364 to 40,670; after 14,544 to 16,175 in 11 of 13 pairs (59.7% to 62.1% fewer; the clip shows 40,670 to 13,920, 66%); two stalled pairs of 2026-12-01 (24,725, 25,900) gave 39% and 35%, a host disk stall explained in the evidence file | `evidence/defects/after_bimodal_root_cause.txt`, `evidence/explain-rerun*/summary.txt` |
 
 ## Rules for anyone editing this
 
