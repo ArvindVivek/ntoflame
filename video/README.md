@@ -163,7 +163,7 @@ drawn as text instead. No other logos are used; other projects are named in plai
 
 ```
 kit.config.json     which clips and flame graphs to load, and the output names
-scripts/prep.mjs    casts -> screen snapshots (via a terminal emulator), SVG -> frames, assets -> public/
+scripts/prep.mjs    casts -> screen snapshots (via a terminal emulator, then wrapped at word boundaries), SVG -> frames, assets -> public/
 scripts/voice.mjs   the voice step: split, cut, level, time the words, subtitles
 scripts/render.mjs  voice step, prep, then render
 scripts/dev/        Windows-only test harness for the voice step
@@ -188,7 +188,7 @@ src/Video.tsx       scenes in order, header, captions or voiceover
 
 Copy `video/` (without `clips/`, `out/` and `node_modules/`) into the other repo, then:
 
-1. `kit.config.json`: list that entry's `.cast` files (with the column count to re-wrap at)
+1. `kit.config.json`: list that entry's `.cast` files (with the column count to wrap at, at word boundaries, so no word is ever split)
    and, if it has them, flame graph SVGs; set the output file name.
 2. `src/data.ts`: keep the `baseScenes` array and the `withVoice` line below it; the product block, the scenes with their times and narration from that
    entry's voiceover script, and its numbers with sources.

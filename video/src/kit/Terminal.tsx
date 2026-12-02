@@ -30,7 +30,7 @@ export type TermHighlight = {
   /** Box the whole line instead of only the match. */
   whole?: boolean;
   label?: string;
-  labelPos?: 'right' | 'above' | 'below';
+  labelPos?: 'right' | 'above' | 'below' | 'none';
   tone?: 'accent' | 'pass' | 'fail' | 'wait';
   /** Dim every other line while this is up (default true). */
   dim?: boolean;
@@ -64,6 +64,17 @@ export function clipSnapshots(clip: ClipData): Run[][][] {
   return out;
 }
 
+/** Indexes of the final lines from the first one containing `text` to the end of its block (the next empty line). */
+export function clipBlock(clip: ClipData, text: string): number[] {
+  const snaps = clipSnapshots(clip);
+  const fin = (snaps[snaps.length - 1] ?? []).map(textOf);
+  const first = fin.findIndex((l) => l.includes(text));
+  if (first < 0) throw new Error(`clip ${clip.id}: no line contains "${text}"`);
+  const out = [first];
+  for (let i = first + 1; i < fin.length && fin[i].trim() !== ''; i++) out.push(i);
+  return out;
+}
+
 /** The recording's time for the event that first prints `text`; handy for building a timeMap. */
 export function clipTimeOf(clip: ClipData, text: string): number {
   for (const e of clip.events) for (const k of Object.keys(e.set)) if (textOf(e.set[k]).includes(text)) return e.t;
@@ -84,10 +95,12 @@ export const Terminal: React.FC<{
   badge?: string;
   /** ANSI color index the recording uses for its narration comments (drawn muted and italic). */
   commentFg?: number;
+  /** Show only these lines of the final screen, in this order, packed together (the rest stays in the recording). */
+  rowMap?: number[];
   /** Type commands (lines that start with "$ ") instead of popping them in. */
   typing?: boolean;
   style?: React.CSSProperties;
-}> = ({ clip, width, height, timeMap: timeMapRaw, camera, highlights = [], title, badge, typing = true, commentFg = 6, style }) => {
+}> = ({ clip, width, height, timeMap: timeMapRaw, camera, highlights = [], title, badge, typing = true, commentFg = 6, rowMap, style }) => {
   const frame = useCurrentFrame();
   // Cues follow the real voice, so two keys can land out of order when it is quicker than the scene was drawn for:
   // keep the frames strictly increasing (interpolate requires it) rather than stopping the render.
@@ -175,16 +188,18 @@ export const Terminal: React.FC<{
 
   const active = highlights
     .map((h) => ({ h, a: fade(frame, h.from, h.to, 8), line: findLine(h.match, h.nth) }))
-    .filter((x) => x.a > 0 && x.line < lines.length);
+    .filter((x) => x.a > 0 && x.line < lines.length && (!rowMap || rowMap.includes(x.line)));
+  const disp = (line: number) => (rowMap ? rowMap.indexOf(line) : line);
   const dimAmt = Math.max(0, ...active.filter((x) => x.h.dim !== false).map((x) => x.a));
   const lit = new Set(active.map((x) => x.line));
 
   const firstRow = Math.max(0, Math.floor(cam.top) - 1);
-  const lastRow = Math.min(lines.length - 1, Math.ceil(cam.top + innerH / lineH) + 1);
+  const lastRow = Math.min((rowMap ? rowMap.length : lines.length) - 1, Math.ceil(cam.top + innerH / lineH) + 1);
   const rows: React.ReactNode[] = [];
   let budget = typed ? typed.chars : Infinity;
-  for (let i = firstRow; i <= lastRow; i++) {
-    let runs = lines[i];
+  for (let d = firstRow; d <= lastRow; d++) {
+    const i = rowMap ? rowMap[d] : d;
+    let runs = lines[i] ?? [];
     let cursor = false;
     if (typed && i >= typed.first && i <= typed.last) {
       const full = textOf(runs).length;
@@ -202,11 +217,11 @@ export const Terminal: React.FC<{
     }
     rows.push(
       <div
-        key={i}
+        key={d}
         style={{
           position: 'absolute',
           left: -cam.col * charW,
-          top: (i - cam.top) * lineH,
+          top: (d - cam.top) * lineH,
           height: lineH,
           lineHeight: `${lineH}px`,
           whiteSpace: 'pre',
@@ -229,7 +244,7 @@ export const Terminal: React.FC<{
     const len = h.whole ? text.length : h.match.length;
     const tone = toneColor[h.tone ?? 'accent'];
     const x = (c0 - cam.col) * charW - 8;
-    const y = (line - cam.top) * lineH + 1;
+    const y = (disp(line) - cam.top) * lineH + 1;
     const w = len * charW + 16;
     const pos = h.labelPos ?? 'right';
     const labelStyle: React.CSSProperties =
@@ -254,7 +269,7 @@ export const Terminal: React.FC<{
             transform: `scale(${lerp(1.06, 1, a)})`,
           }}
         />
-        {h.label ? (
+        {h.label && pos !== 'none' ? (
           <div
             style={{
               position: 'absolute',

@@ -8,7 +8,7 @@
     { "id": "accuracy", "file": "clips/02-accuracy-70-30.cast", "cols": 100 },
     { "id": "reply", "file": "clips/03-reply-wait.cast", "cols": 100 },
     { "id": "stale", "file": "clips/04-stale-ip-probe.cast", "cols": 100 },
-    { "id": "diff", "file": "clips/05-diff-one-change.cast", "cols": 100 }
+    { "id": "diff", "file": "clips/05-diff-one-change.cast", "cols": 78 }
   ],
   "flames": [
     { "id": "sqliteWall", "file": "../media/sqlite-qnx-wall.svg" },

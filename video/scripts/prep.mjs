@@ -51,10 +51,52 @@ function lineRuns(line, cols, cell) {
   });
 }
 
+
+// A recording is replayed at its own text, wrapped at word boundaries to `wrap` columns (the width the scene can draw at
+// its font size). The terminal itself runs very wide so it never breaks a word mid-way; lines laid out in aligned columns
+// are left alone, and a word with no space (a path) breaks after a slash, semicolon, comma or equals sign.
+const EMU_COLS = 400;
+function sliceRuns(runs, from, to) {
+  const out = [];
+  let pos = 0;
+  for (const r of runs) {
+    const a = Math.max(from, pos);
+    const b = Math.min(to, pos + r.t.length);
+    if (b > a) out.push({ ...r, t: r.t.slice(a - pos, b - pos) });
+    pos += r.t.length;
+  }
+  return out;
+}
+function wrapRuns(runs, wrap) {
+  const text = runs.map((r) => r.t).join('');
+  if (text.length <= wrap || /\S {2,}\S/.test(text.replace(/^ +/, ''))) return [runs];
+  const lead = text.match(/^ */)[0].length;
+  const indent = text.startsWith('$ ') ? 2 : lead;
+  const rows = [];
+  let start = 0;
+  while (start < text.length) {
+    const width = rows.length ? wrap - indent : wrap;
+    if (text.length - start <= width) { rows.push([start, text.length]); break; }
+    let end = -1;
+    let next = -1;
+    const sp = text.lastIndexOf(' ', start + width);
+    if (sp > start + width * 0.5) { end = sp; next = sp + 1; }
+    else {
+      for (let i = start + width; i > start + width * 0.5; i--) if ('/;,='.includes(text[i - 1])) { end = i; next = i; break; }
+      if (end < 0) { end = start + width; next = end; }
+    }
+    rows.push([start, end]);
+    start = next;
+    while (text[start] === ' ') start++;
+  }
+  return rows.map(([a, b], i) => (i ? [{ t: ' '.repeat(indent) }, ...sliceRuns(runs, a, b)] : sliceRuns(runs, a, b)));
+}
+
 async function convertCast(spec) {
   const raw = fs.readFileSync(path.join(root, spec.file), 'utf8').split('\n').filter((l) => l.trim());
   const header = JSON.parse(raw[0]);
-  const cols = spec.cols ?? header.width;
+  const wrap = spec.cols ?? header.width;
+  const cols = EMU_COLS;
   const rows = spec.rows ?? header.height;
   const term = new xterm.Terminal({ cols, rows, scrollback: 20000, allowProposedApi: true, convertEol: false });
   const events = [];
@@ -66,7 +108,7 @@ async function convertCast(spec) {
     await new Promise((res) => term.write(data, res));
     const buf = term.buffer.active;
     const now = [];
-    for (let y = 0; y < buf.length; y++) now.push(JSON.stringify(lineRuns(buf.getLine(y), cols, cell)));
+    for (let y = 0; y < buf.length; y++) for (const row of wrapRuns(lineRuns(buf.getLine(y), cols, cell), wrap)) now.push(JSON.stringify(row));
     while (now.length && now[now.length - 1] === '[]') now.pop();
     const set = {};
     for (let y = 0; y < now.length; y++) if (now[y] !== prev[y]) set[y] = JSON.parse(now[y]);
@@ -75,7 +117,7 @@ async function convertCast(spec) {
     else events.push({ t: Math.round(t * 1000) / 1000, len: now.length, set });
     prev = now;
   }
-  return { id: spec.id, source: spec.file, title: header.title ?? '', cols, events };
+  return { id: spec.id, source: spec.file, title: header.title ?? '', cols: wrap, events };
 }
 
 // ---- flame graphs ------------------------------------------------------------------------
