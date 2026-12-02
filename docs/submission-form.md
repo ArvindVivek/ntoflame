@@ -2,9 +2,8 @@
 
 Answers for the qnx.devpost.com form, ready to paste. Category: **Developer Tooling**.
 
-Two things are still open and only Arvind can close them: the two URLs under Links (the
-repo is private until he makes it public, and the video is not cut yet), and the list of
-his other entries. Every number below is from the quiet-machine run of 2026-12-01 (one guest, idle PC, QNX 8.0 x86_64 under QEMU 10.2.1 with KVM inside WSL2 (nested under Hyper-V); `scripts/qnx-rerun-all.sh`, `docs/windows-runbook.md` section 7), from the files named beside them.
+Two things are still open and only Arvind can close them: the video URL under Links (the
+video is rendered on the Mac once the voice is recorded), and the list of his other entries. Every number below is from the quiet-machine run of 2026-12-01 (one guest, idle PC, QNX 8.0 x86_64 under QEMU 10.2.1 with KVM inside WSL2 (nested under Hyper-V); `scripts/qnx-rerun-all.sh`, `docs/windows-runbook.md` section 7), from the files named beside them.
 
 ## Project name
 
@@ -137,8 +136,7 @@ Claude (optional `explain`).
 
 ## Try it out / Links
 
-- Repository: https://github.com/ArvindVivek/ntoflame (private until Arvind makes it
-  public; confirm the link opens in a private window before submitting)
+- Repository: https://github.com/ArvindVivek/ntoflame (public since 2026-12-02)
 - Video: [URL, once the video is uploaded]
 
 ## Image gallery
