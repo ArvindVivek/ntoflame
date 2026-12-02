@@ -33,8 +33,8 @@ voice, and checks the length: see `video/README.md`, "Record and rebuild on the 
 
 > Here ntoflame is applied to the benchmark that ships with SQLite, running on QNX 8.0.
 > One command copies a small agent to the target over ssh. The agent samples every
-> thread's stack 499 times a second through /proc, and the recording returns to the host
-> with no rebuild. A second command produces a flame graph, in which the width of each box
+> thread's stack 499 times a second through /proc, and the recording returns to the host;
+> nothing is rebuilt or instrumented. A second command produces a flame graph, in which the width of each box
 > shows its share of the samples.
 
 ### Scene 3. What it found (0:54 to 1:19)
@@ -71,9 +71,9 @@ voice, and checks the length: see `video/README.md`, "Record and rebuild on the 
 *Picture: `video/clips/05-diff-one-change.cast`: the recorded Claude reply, then the diff of the two whole runs (`getPageNormal` 63.3% to 0.3%; the run needed around sixty percent fewer samples).*
 
 > Claude was then asked to read the SQLite profile and suggest a change, and its first
-> suggestion was a larger page cache. After that single change, the page reads on over
-> sixty percent of the stacks nearly vanished, and the whole run needed around sixty
-> percent fewer samples.
+> suggestion was a larger page cache. After that single change, page reads, which had
+> appeared on over sixty percent of the stacks, nearly vanished, and the whole run
+> needed around sixty percent fewer samples.
 
 ### Scene 7. Close (2:40 to 2:49)
 
@@ -84,9 +84,9 @@ voice, and checks the length: see `video/README.md`, "Record and rebuild on the 
 
 ## Word count and timing
 
-408 spoken words (64, 68, 60, 85, 61, 48, 22 per scene). At 145 words a minute
-that is 2:49, and the scene times above run to 2:49 including short pauses between scenes;
-at 140 words a minute it is 2:55, so do not read it slower than that. If a take runs
+412 spoken words (64, 70, 60, 85, 61, 50, 22 per scene). At 145 words a minute
+that is 2:50, and the scene times above run to 2:49 including short pauses between scenes;
+at 140 words a minute it is 2:57, so do not read it slower than that. If a take runs
 long, the last two sentences of scene 4 can be cut after "A subtlety appeared as well."
 
 ## Where each spoken number comes from
@@ -105,7 +105,7 @@ long, the last two sentences of scene 4 can be cut after "A subtlety appeared as
 | "70.6 on one" | 70.6% (69.7 to 71.5; 7,045 of 9,976 samples) | `evidence/accuracy/1cpu/summary.md` |
 | "a QNX 8.0 virtual machine under QEMU" | QEMU 10.2.1 with KVM, inside WSL2 on Windows 11 | `evidence/accuracy/2cpu/setup.txt` |
 | "Claude ... a larger page cache" | suggestion 1 of the live reply | `evidence/explain/suggestions.txt`, `applied.txt` |
-| "the page reads on over sixty percent of the stacks nearly vanished" | `getPageNormal` 61.5% to 63.3% before, 0.3% to 0.6% after, in four quiet pairs (first: change -63.0 points, range -63.4 to -62.5) | `evidence/explain-rerun*/diff.txt` |
+| "page reads, which had appeared on over sixty percent of the stacks, nearly vanished" | `getPageNormal` 61.5% to 63.3% before, 0.3% to 0.6% after, in four quiet pairs (first: change -63.0 points, range -63.4 to -62.5) | `evidence/explain-rerun*/diff.txt` |
 | "around sixty percent fewer samples" | before 38,364 to 40,670; after 14,544 to 16,175 in 11 of 13 pairs (59.7% to 62.1% fewer; the clip shows 40,670 to 13,920, 66%); two stalled pairs of 2026-12-01 (24,725, 25,900) gave 39% and 35%, a host disk stall explained in the evidence file | `evidence/defects/after_bimodal_root_cause.txt`, `evidence/explain-rerun*/summary.txt` |
 
 ## Rules for anyone editing this

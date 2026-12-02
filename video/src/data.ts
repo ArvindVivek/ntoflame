@@ -14,7 +14,8 @@ export const flames = flamesJson as unknown as Record<'sqliteWall' | 'spinCpu', 
 export const product = {
   name: 'ntoflame',
   tagline: 'Sampling profiler and flame graphs for QNX 8.0, from the command line.',
-  target: '8.0 in a QEMU/KVM virtual machine, not device hardware',
+  target: '8.0 · QEMU guest',
+  disclosure: 'QNX 8.0 in a QEMU/KVM virtual machine, not device hardware',
   repo: 'github.com/ArvindVivek/ntoflame',
   license: 'Apache-2.0',
   category: 'Developer Tooling',
@@ -38,7 +39,7 @@ const baseScenes: SceneSpec[] = [
     start: 26,
     end: 54,
     narration:
-      "Here ntoflame is applied to the benchmark that ships with SQLite, running on QNX 8.0. One command copies a small agent to the target over ssh. The agent samples every thread's stack 499 times a second through /proc, and the recording returns to the host with no rebuild. A second command produces a flame graph, in which the width of each box shows its share of the samples.",
+      "Here ntoflame is applied to the benchmark that ships with SQLite, running on QNX 8.0. One command copies a small agent to the target over ssh. The agent samples every thread's stack 499 times a second through /proc, and the recording returns to the host; nothing is rebuilt or instrumented. A second command produces a flame graph, in which the width of each box shows its share of the samples.",
   },
   {
     id: 'found',
@@ -70,7 +71,7 @@ const baseScenes: SceneSpec[] = [
     start: 139,
     end: 160,
     narration:
-      "Claude was then asked to read the SQLite profile and suggest a change, and its first suggestion was a larger page cache. After that single change, the page reads on over sixty percent of the stacks nearly vanished, and the whole run needed around sixty percent fewer samples.",
+      "Claude was then asked to read the SQLite profile and suggest a change, and its first suggestion was a larger page cache. After that single change, page reads, which had appeared on over sixty percent of the stacks, nearly vanished, and the whole run needed around sixty percent fewer samples.",
   },
   {
     id: 'close',
