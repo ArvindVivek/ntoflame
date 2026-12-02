@@ -11,6 +11,7 @@ import { S2Demo } from './scenes/S2Demo';
 import { S3Found } from './scenes/S3Found';
 import { S4Qnx } from './scenes/S4Qnx';
 import { S5Trust } from './scenes/S5Trust';
+import { S6Claude } from './scenes/S6Claude';
 import { Outro, S6Close } from './scenes/S6Close';
 
 // Scene id -> picture. `hardIn` / `hardOut` skip the fade where two scenes share a picture.
@@ -20,6 +21,7 @@ const pictures: Record<string, { C: React.FC; hardIn?: boolean; hardOut?: boolea
   found: { C: S3Found, hardIn: true },
   qnx: { C: S4Qnx },
   trust: { C: S5Trust },
+  claude: { C: S6Claude },
   close: { C: S6Close },
   outro: { C: Outro, hardOut: true },
 };
