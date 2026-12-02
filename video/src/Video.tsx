@@ -54,7 +54,7 @@ export const Video: React.FC<VideoProps> = ({ captions }) => {
       })}
       {current.label ? <Header product={product.name} label={current.label} target={product.target} /> : null}
       {showCaptions ? <Captions scenes={scenes} /> : null}
-      {hasVoiceover ? <Audio src={staticFile('voiceover.mp3')} /> : null}
+      {hasVoiceover ? <Audio src={staticFile('voiceover.wav')} /> : null}
     </Backdrop>
   );
 };

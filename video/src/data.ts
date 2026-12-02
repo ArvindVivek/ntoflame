@@ -5,7 +5,8 @@ import clipsJson from './generated/clips.json';
 import flamesJson from './generated/flames.json';
 import type { FlameData } from './kit/FlameGraph';
 import type { ClipData } from './kit/Terminal';
-import type { SceneSpec } from './kit/timing';
+import { withVoice, type SceneSpec } from './kit/timing';
+import voiceTiming from './voice-timing.json';
 
 export const clips = clipsJson as unknown as Record<'record' | 'accuracy' | 'reply' | 'stale', ClipData>;
 export const flames = flamesJson as unknown as Record<'sqliteWall' | 'spinCpu', FlameData>;
@@ -22,7 +23,7 @@ export const product = {
 
 // Scene times and words are copied from docs/voiceover-script.md. To re-time a scene, change its
 // start and end here (and the scenes after it); cues inside a scene follow the words automatically.
-export const scenes: SceneSpec[] = [
+const baseScenes: SceneSpec[] = [
   {
     id: 'problem',
     label: 'The problem',
@@ -73,6 +74,9 @@ export const scenes: SceneSpec[] = [
   // Silent end card after the last word.
   { id: 'outro', label: '', start: 167, end: 172, narration: '' },
 ];
+
+// With a recording (npm run voice), every scene's start and end follow its real voice: see video/README.md.
+export const scenes: SceneSpec[] = withVoice(baseScenes, voiceTiming as never);
 
 export const scene = (id: string): SceneSpec => {
   const s = scenes.find((x) => x.id === id);
