@@ -1,0 +1,6 @@
+pair 1: before:  38364 samples,  21408 (55.8%) wait on devb-eide|after:  14544 samples,   4661 (32.0%) wait on devb-eide|
+pair 2: before:  38503 samples,  21528 (55.9%) wait on devb-eide|after:  14606 samples,   4708 (32.2%) wait on devb-eide|
+pair 3: before:  38593 samples,  21497 (55.7%) wait on devb-eide|after:  14611 samples,   4829 (33.1%) wait on devb-eide|
+pair 4: before:  38638 samples,  21458 (55.5%) wait on devb-eide|after:  14631 samples,   4839 (33.1%) wait on devb-eide|
+pair 5: before:  38474 samples,  21303 (55.4%) wait on devb-eide|after:  14607 samples,   4823 (33.0%) wait on devb-eide|
+finished

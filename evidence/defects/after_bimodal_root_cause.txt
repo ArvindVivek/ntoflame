@@ -1,0 +1,87 @@
+The "after" run of the explain demo: why 35% to 62% fewer samples
+==================================================================
+Measured 2026-12-02 on the same PC, one guest at a time (QNX 8.0.0 x86_64, 2 vCPUs, QEMU 10.2.1
+with KVM inside WSL2 under Hyper-V). Scripts: scripts/qnx-bimodal-check.sh, -rec.sh, -load.sh,
+-pairs.sh, -mempress.py. Raw lines: the bimodal_*.txt files in this folder.
+
+What was seen
+-------------
+Of the first four before-and-after pairs of 2026-12-01 (evidence/explain-rerun*/), two had the
+"after" run (speedtest1 --cachesize 100000) at 15,110 and 16,175 samples (62% and 60% fewer than
+before) and two at 24,725 and 25,900 (39% and 35% fewer). The "before" run was 39,652 to 40,670
+samples every time. A wall-mode recording takes 499 samples per second until the target exits,
+so samples are time: the slow runs lasted 49.5 and 51.9 s, the fast ones 30.3 and 32.4 s.
+
+Cause, proven to the layer it sits in
+-------------------------------------
+Split every pair into samples waiting on the disk driver (devb-eide) and all the others
+(table below). The others are the same in every pair, fast or slow: 10,265 to 10,672 after the
+change (17,381 to 17,929 before). The whole difference between a slow and a fast "after" run is
+9,000 to 10,000 extra samples waiting on devb-eide, 18 to 20 s. So: not the workload, not the
+sampler (the agent skipped at most 1 tick in a run and used 1.1% to 1.2% of one CPU), and not the
+fix (the non-disk part is the same count each time). The run is longer only because the guest waited longer for its
+virtual disk, which is a file on the host.
+
+What was tried to provoke the slow run (every number is the wall time of one whole
+`speedtest1 --size 100 --cachesize 100000` run, seconds, no profiler unless stated)
+----------------------------------------------------------------------------------
+Baseline, interleaved with the default-cache run (A) so slow phases of the host hit both:
+  12 rounds, raw disk (as the guest runs now): B 29.7 to 29.9 s (12 of 12); A 77.4 to 79.4 s.
+  (A, 77.5 s, is 38,700 samples; B, 29.8 s, is 14,870: 61.5% fewer, from time alone.)
+Recorded by ntoflame against not recorded, alternating, 8 rounds each: 30.2 to 30.5 s recorded,
+  29.5 to 31.2 s not recorded. The profiler costs about 0.5 s.
+Host disk traffic (a writer fsyncing 256 MB files in the same filesystem), 6 rounds: 30.8 to
+  31.2 s against 29.5 to 29.9 s quiet. Plus 1.2 s.
+Host CPU saturated (24 busy loops on 24 CPUs), 4 rounds: 32.9 to 34.2 s against 29.6 to 29.7 s.
+  Plus 4.6 s, all of it in the guest's ordinary running, not a 20 s stall.
+The old way of booting the disk (through the vmdk descriptor, QEMU's vmdk driver), 6 rounds:
+  B 29.5 to 30.3 s, A 77.0 to 83.3 s. No slow run.
+The disk image on the host fully allocated at build (image_allocation.txt: 501,640 KB of
+  501,640 KB), so first-touch of sparse blocks is excluded.
+The guest's /data fragmented (330 x 1 MB files, every second one deleted), 3 rounds: B 29.4 to
+  29.6 s.
+12 GB of host memory taken from a 15.9 GB WSL VM (page cache squeezed), 3 rounds: B 29.5 to 29.6 s;
+  the one A run right after the squeeze took 93.3 s against 79.7 s, i.e. host memory pressure
+  can add about 14 s to one run, in the first run after it.
+The whole explain flow itself (before, then after, as scripts/qnx-explain-live.sh does it),
+  9 pairs, 4 on a guest that had run for hours, 5 on a freshly built guest: after = 14,544 to
+  14,790 samples (62.0% fewer, range 61.7% to 62.1%) every time. Not one slow run.
+Totals this session: 69 runs of the after configuration (recorded or not); none took more than
+34.2 s (the CPU-saturated ones); none showed the 49 to 52 s of the slow mode.
+
+Table of every pair (samples; "disk" = waiting on devb-eide, "other" = everything else)
+---------------------------------------------------------------------------------------
+pair                       before   disk  other |  after   disk  other |
+2026-12-01 pair 1 (slow)    40670  22741  17929 |  24725  14053  10672 |  39.2% fewer,  40.5% fewer without disk waits
+2026-12-01 pair 2           40118  22498  17620 |  16175   5875  10300 |  59.7% fewer,  41.5% fewer without disk waits
+2026-12-01 pair 3           39659  22129  17530 |  15110   4808  10302 |  61.9% fewer,  41.2% fewer without disk waits
+2026-12-01 pair 4 (slow)    39652  22271  17381 |  25900  15635  10265 |  34.7% fewer,  40.9% fewer without disk waits
+2026-12-02 pair 1           38775  21493  17282 |  14730   4797   9933 |  62.0% fewer,  42.5% fewer without disk waits
+2026-12-02 pair 2           38620  21621  16999 |  14785   4909   9876 |  61.7% fewer,  41.9% fewer without disk waits
+2026-12-02 pair 3           38609  21579  17030 |  14700   4870   9830 |  61.9% fewer,  42.3% fewer without disk waits
+2026-12-02 pair 4           38684  21601  17083 |  14790   4809   9981 |  61.8% fewer,  41.6% fewer without disk waits
+2026-12-02 pair 5           38364  21408  16956 |  14544   4661   9883 |  62.1% fewer,  41.7% fewer without disk waits
+2026-12-02 pair 6           38503  21528  16975 |  14606   4708   9898 |  62.1% fewer,  41.7% fewer without disk waits
+2026-12-02 pair 7           38593  21497  17096 |  14611   4829   9782 |  62.1% fewer,  42.8% fewer without disk waits
+2026-12-02 pair 8           38638  21458  17180 |  14631   4839   9792 |  62.1% fewer,  43.0% fewer without disk waits
+2026-12-02 pair 9           38474  21303  17171 |  14607   4823   9784 |  62.0% fewer,  43.0% fewer without disk waits
+
+What can and cannot be said
+---------------------------
+Proven: (1) the run-to-run difference of the "after" run is waiting for the guest's virtual
+disk and nothing else; the non-disk samples are constant to 4% (10,265 to 10,672) in the 4 pairs of 2026-12-01; (2) with the host
+quiet, as it was for all 69 runs of this session, the after run takes 29.8 s (29.4 to 30.5 s)
+and the pair gives 62.0% fewer samples (11 of the 13 pairs: 59.7% to 62.1%); (3) the
+profiler, the guest's boot path, the disk image, file system fragmentation and the order of the
+runs are not the cause; host CPU saturation and host disk traffic are not enough alone to
+produce 18 to 20 s of extra waiting; host memory pressure produces a stall of the order of 14 s
+in one run.
+The slow runs of 2026-12-01 happened before the PC was restarted (the Windows scheduled
+tasks and the memory monitor log show a boot at 2026-12-01 18:31). The stall in the host's storage path that held the guest's
+disk was episodic and external to ntoflame; it could not be brought back on demand, so its
+trigger is the one thing not identified, and it is not claimed as identified.
+What the product gets from that: the number to quote is the quiet-host one, 62% fewer samples
+for the whole run (the video clip shows a run that took 66% fewer), with the stated cost that
+when the host's storage stalls, the same fix looks like 35% to 39% fewer. The part of the run
+not waiting on the disk is 40.5% to 43.0% shorter in all 13 pairs, stalled or not; that is the
+figure that does not depend on the host.

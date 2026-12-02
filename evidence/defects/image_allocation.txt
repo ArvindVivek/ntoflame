@@ -1,0 +1,3 @@
+501633	/home/arvind/qnx-vm/ntoflame/output/disk-qemu
+501640	/home/arvind/qnx-vm/ntoflame/output/disk-qemu
+501640	/home/arvind/qnx-vm/ntoflame/output/disk-qemu

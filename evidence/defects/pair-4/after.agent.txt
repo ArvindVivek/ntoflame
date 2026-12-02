@@ -1,0 +1,2 @@
+ntoflame-agent: recorded 14631 samples of process 4288534 over 29.3 s at 499 per second (14632 ticks, 0 skipped because the agent fell behind, 0.0%); 13279 threads paused for their sample, 4 pauses failed, 1348 idle stacks reused, 0 stacks cut short, 0 with no valid instruction address; the agent used 1.1% of one CPU; it ended because the target exited after 29.3 s; output: /tmp/ntoflame.Y012EQ/out.nfl
+Saved the recording to evidence/raw/pair-4/after.nfl
