@@ -13,16 +13,16 @@ import { TERM_TITLE } from './layout';
 
 const s = scene('qnx');
 const total = sceneFrames(s);
-const cFile = cue(s, 'File I/O here');
-const cKernel = cue(s, 'so the kernel knows');
-const cAsks = cue(s, 'and ntoflame simply asks');
-const cTaught = cue(s, 'QNX also taught me');
-const cWhen = cue(s, 'When I read');
-const cOne4 = cue(s, 'about one read in four');
-const cPause = cue(s, 'and pausing the thread');
-const cHad = cue(s, 'I had to pause');
-const cAfter = cue(s, 'and after that');
-const c999 = cue(s, 'agreed 99.9');
+const cFile = cue(s, 'File access works');
+const cKernel = cue(s, 'so the kernel records');
+const cAsks = cue(s, 'and the tool reads it');
+const cTaught = cue(s, 'A subtlety appeared');
+const cWhen = cue(s, 'Reading the registers');
+const cOne4 = cue(s, 'about one time in five');
+const cPause = cue(s, 'even after the thread');
+const cHad = cue(s, 'The sampler therefore waits');
+const cAfter = cue(s, 'after which the readings');
+const c999 = cue(s, 'essentially every time');
 
 const pal = flames.sqliteWall.palette;
 const hatch = `repeating-linear-gradient(45deg, ${pal['wait-bg']} 0 8px, ${pal['wait-line']} 8px 12px)`;
@@ -72,7 +72,7 @@ export const S4Qnx: React.FC = () => {
             { id: 'client', x: 0, y: 20, w: 520, h: 150, title: 'client thread', sub: 'calls MsgSend(), then is blocked', at: cFile + 10 },
             { id: 'server', x: 1240, y: 20, w: 520, h: 150, title: 'server process', sub: 'a driver, a filesystem, a service', at: cFile + 22 },
             { id: 'kernel', x: 560, y: 260, w: 640, h: 150, title: 'kernel', sub: 'knows which server each thread waits on', tone: 'wait', at: cKernel, adorn: <QnxLogo height={26} /> },
-            { id: 'tool', x: 0, y: 260, w: 400, h: 150, title: 'ntoflame', sub: 'asks, through /proc', mono: true, tone: 'accent', at: cAsks },
+            { id: 'tool', x: 0, y: 260, w: 400, h: 150, title: 'ntoflame', sub: 'reads it, through /proc', mono: true, tone: 'accent', at: cAsks },
           ]}
           edges={[
             { from: 'client', to: 'server', at: cFile + 30, label: 'file I/O = a message', offset: -30, packets: { from: cFile + 40, to: cKernel + 30 } },
@@ -131,7 +131,7 @@ export const S4Qnx: React.FC = () => {
           />
         </div>
         <SourceLine start={cAfter + 10} style={{ marginTop: 26 }}>
-          {r.source} · {r.reads.toLocaleString('en-US')} reads each, 2 vCPUs
+          {r.reads.toLocaleString('en-US')} reads each, 2 vCPUs
         </SourceLine>
       </div>
       <div style={{ display: 'none' }}>{total}</div>

@@ -11,10 +11,10 @@ import { FLAME, fullView } from './layout';
 
 const s = scene('found');
 const total = sceneFrames(s);
-const cCpu = cue(s, 'SQLite was on the CPU');
-const cReply = cue(s, 'For more than a quarter');
-const cLabels = cue(s, 'Because ntoflame labels');
-const c17 = cue(s, 'and for seventeen percent', -0.5);
+const cCpu = cue(s, 'SQLite running on the processor');
+const cReply = cue(s, 'blocked in a message send');
+const cLabels = cue(s, 'ntoflame labels each wait');
+const c17 = cue(s, 'and for about a quarter', -0.5);
 
 const data = flames.sqliteWall;
 const sync = data.frames.find((f) => f.n === 'unixSync');
@@ -50,7 +50,7 @@ export const S3Found: React.FC = () => {
       <div style={{ position: 'absolute', left: panelX, top: band.contentTop + 4, width: panelW, opacity: statesA }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
           <span style={{ fontSize: type.body, fontWeight: 700 }}>What SQLite's thread was doing, by share of samples</span>
-          <SourceLine start={cCpu}>{st.statesSource}</SourceLine>
+          <SourceLine start={cCpu}>{fmt(st.samples)} samples</SourceLine>
         </div>
         <StackedBar
           width={panelW}
@@ -81,7 +81,6 @@ export const S3Found: React.FC = () => {
           <div style={{ fontSize: type.body, color: color.muted, lineHeight: '46px' }}>
             the disk driver · {fmt(st.devb.count)} of {fmt(st.devb.of)} samples
           </div>
-          <div style={{ fontFamily: font.mono, fontSize: type.small, color: color.faint, lineHeight: '38px' }}>{st.devb.source}</div>
         </div>
       </div>
     </AbsoluteFill>

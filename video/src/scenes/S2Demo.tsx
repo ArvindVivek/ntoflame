@@ -13,16 +13,16 @@ import { Chip, QnxLogo, Rise } from '../kit/UI';
 import { FLAME, fullView, TERM_TITLE } from './layout';
 
 const s = scene('demo');
-const cHere = cue(s, "Here I'm pointing");
-const cCmd = cue(s, 'That one command');
+const cHere = cue(s, 'Here ntoflame is applied');
+const cCmd = cue(s, 'One command copies');
 const cCopies = cue(s, 'copies a small agent');
 const cSamples = cue(s, 'samples every');
 const c499 = cue(s, '499 times');
-const cBrings = cue(s, 'and brings the recording');
+const cBrings = cue(s, 'and the recording returns');
 const cNoRebuild = cue(s, 'with no rebuild');
-const cOneMore = cue(s, 'One more command');
-const cGraph = cue(s, 'this flame graph', -0.3);
-const cWider = cue(s, 'where the wider');
+const cOneMore = cue(s, 'A second command');
+const cGraph = cue(s, 'a flame graph', -0.3);
+const cWider = cue(s, 'the width of each box');
 
 export const S2Demo: React.FC = () => {
   const frame = useCurrentFrame();
@@ -101,7 +101,6 @@ export const S2Demo: React.FC = () => {
         </Rise>
         <div style={{ position: 'absolute', left: 0, top: 290, display: 'flex', gap: 18 }}>
           <Chip start={cNoRebuild}>no rebuild</Chip>
-          <Chip start={cNoRebuild + 12}>no IDE</Chip>
         </div>
       </div>
 
@@ -114,10 +113,10 @@ export const S2Demo: React.FC = () => {
           SQLite's benchmark on QNX 8.0
         </Rise>
         <Rise start={cWider} style={{ fontSize: type.body, color: color.accent, fontWeight: 600, lineHeight: '48px' }}>
-          wider box = more of the time
+          wider box = bigger share of the samples
         </Rise>
         <SourceLine start={cGraph + 30} style={{ marginTop: 4 }}>
-          {data.source} · {numbers.sqlite.samples.toLocaleString('en-US')} samples, {numbers.sqlite.seconds} s
+          {numbers.sqlite.samples.toLocaleString('en-US')} samples, {numbers.sqlite.seconds} s
         </SourceLine>
       </div>
     </AbsoluteFill>

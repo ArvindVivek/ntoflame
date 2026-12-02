@@ -16,17 +16,17 @@ export const S6Close: React.FC = () => {
   const gap = 24;
   const w = (contentW - 3 * gap) / 4;
   const cards = [
-    { value: n.accuracy.rows[0].value, decimals: 1, suffix: '%', label: `measured, where the true share is ${n.accuracy.truth}%`, detail: `range ${n.accuracy.rows[0].lo} to ${n.accuracy.rows[0].hi}`, source: 'accuracy/2cpu/' },
-    { value: n.replyLabel.percent, decimals: 1, suffix: '%', label: 'of a waiting thread’s samples name its server', detail: n.replyLabel.count, source: 'accuracy/2cpu/' },
-    { value: n.sqlite.devb.percent, decimals: 1, suffix: '%', label: 'of SQLite’s samples: waiting on the disk driver', detail: `${n.sqlite.devb.count.toLocaleString('en-US')} of ${n.sqlite.devb.of.toLocaleString('en-US')} samples`, source: 'demo/st1-wall.*' },
-    { value: n.sqlite.samplerCpu.percent, decimals: 1, suffix: '%', label: 'of one CPU used by the sampler itself', detail: `at ${n.sampleRate.value} samples a second`, source: 'demo/st1-wall.*' },
+    { value: n.accuracy.rows[0].value, decimals: 1, suffix: '%', label: `measured, where the true share is ${n.accuracy.truth}%`, detail: `range ${n.accuracy.rows[0].lo} to ${n.accuracy.rows[0].hi}` },
+    { value: n.replyLabel.percent, decimals: 1, suffix: '%', label: 'of a waiting thread’s samples name its server', detail: n.replyLabel.count },
+    { value: n.sqlite.devb.percent, decimals: 1, suffix: '%', label: 'of SQLite’s samples: waiting on the disk driver', detail: `${n.sqlite.devb.count.toLocaleString('en-US')} of ${n.sqlite.devb.of.toLocaleString('en-US')} samples` },
+    { value: n.sqlite.samplerCpu.percent, decimals: 1, suffix: '%', label: 'of one CPU used by the sampler itself', detail: `at ${n.sampleRate.value} samples a second` },
   ];
   return (
     <AbsoluteFill>
       <div style={{ position: 'absolute', left: space.margin, top: band.contentTop + 6, width: contentW }}>
         <SceneTitle
           kicker={`Open source · ${product.license}`}
-          title="Every number is in the repo, under evidence/"
+          title="Every number is in the repo's evidence folder"
           size={58}
           start={2}
         />

@@ -11,13 +11,12 @@ import { QnxLogo, Rise } from '../kit/UI';
 const s = scene('problem');
 const total = sceneFrames(s);
 const cProcess = cue(s, 'One process');
-const cPeople = cue(s, 'people are waiting');
-const cWhere = cue(s, 'and all you want');
-const cLinux = cue(s, 'On Linux');
-const cFlame = cue(s, 'look at a flame graph');
-const cQnx = cue(s, 'QNX has good tools');
-const cMissed = cue(s, 'but I missed');
-const cBuilt = cue(s, 'so I built it', -0.4);
+const cEvidence = cue(s, 'and the only evidence');
+const cNothing = cue(s, 'shows nothing unusual');
+const cQnx = cue(s, 'QNX already offers');
+const cMissed = cue(s, 'but a single terminal command');
+const cFlame = cue(s, 'produces a flame graph');
+const cBuilt = cue(s, 'and ntoflame was written', -0.4);
 
 // A schematic flame graph (not data): rows of blocks that grow upward.
 const sketch: [number, number, number][] = [
@@ -44,8 +43,8 @@ const Sketch: React.FC<{ start: number; width: number; rowH: number }> = ({ star
 
 export const S1Problem: React.FC = () => {
   const frame = useCurrentFrame();
-  const a1 = 1 - tw(frame, cLinux - 16, 14);
-  const a2 = fade(frame, cLinux - 4, cBuilt, 14);
+  const a1 = 1 - tw(frame, cQnx - 16, 14);
+  const a2 = fade(frame, cQnx - 4, cBuilt, 14);
   const a3 = tw(frame, cBuilt, 18);
   const colW = (contentW - 60) / 2;
   const sqlite = flames.sqliteWall;
@@ -53,13 +52,13 @@ export const S1Problem: React.FC = () => {
     <AbsoluteFill>
       {/* Beat 1: the human moment */}
       <div style={{ position: 'absolute', left: space.margin, top: 170, width: contentW, opacity: a1 }}>
-        <Rise start={6} style={{ fontSize: type.title, fontWeight: 700, letterSpacing: -1.5, lineHeight: '84px' }}>A long day at the test bench.</Rise>
+        <Rise start={6} style={{ fontSize: type.title, fontWeight: 700, letterSpacing: -1.5, lineHeight: '84px' }}>A QNX target on the bench.</Rise>
         <Rise start={cProcess} style={{ fontSize: type.lead, color: color.muted, marginTop: 44, lineHeight: '62px' }}>
-          One process on your QNX target is taking far longer than it should.
+          One process on it runs far more slowly than expected.
         </Rise>
-        <Rise start={cPeople} style={{ fontSize: type.lead, color: color.muted, lineHeight: '62px' }}>People are waiting on you.</Rise>
-        <Rise start={cWhere} style={{ fontSize: 120, fontWeight: 700, color: color.accent, marginTop: 70, letterSpacing: -3, lineHeight: '132px' }}>
-          Where is the time going?
+        <Rise start={cEvidence} style={{ fontSize: type.lead, color: color.muted, lineHeight: '62px' }}>The only evidence: a list of running threads.</Rise>
+        <Rise start={cNothing} style={{ fontSize: 120, fontWeight: 700, color: color.accent, marginTop: 70, letterSpacing: -3, lineHeight: '132px' }}>
+          Nothing unusual.
         </Rise>
         {/* one process, contents unknown */}
         <div style={{ display: 'flex', gap: 6, marginTop: 44, height: 64 }}>
@@ -74,18 +73,8 @@ export const S1Problem: React.FC = () => {
         </div>
       </div>
 
-      {/* Beat 2: the habit on Linux, and the tools QNX already has */}
+      {/* Beat 2: the tools QNX already has, and the missing one-command habit */}
       <div style={{ position: 'absolute', left: space.margin, top: band.contentTop + 24, width: contentW, height: 740, opacity: a2, display: 'flex', gap: 60 }}>
-        <div style={{ width: colW }}>
-          <Rise start={cLinux} style={{ fontFamily: font.mono, fontSize: type.small, fontWeight: 700, color: color.muted, letterSpacing: 2 }}>ON LINUX</Rise>
-          <Rise start={cLinux + 6} style={{ fontSize: 56, fontWeight: 700, marginTop: 14, lineHeight: '68px', letterSpacing: -1 }}>
-            Run <span style={{ fontFamily: font.mono, color: color.accent }}>perf</span>, look at a flame graph.
-          </Rise>
-          <Rise start={cLinux + 18} style={{ fontSize: type.body, color: color.muted, marginTop: 14, lineHeight: '46px' }}>A habit. One command in a terminal.</Rise>
-          <div style={{ marginTop: 54 }}>
-            <Sketch start={cFlame} width={colW - 40} rowH={50} />
-          </div>
-        </div>
         <div style={{ width: colW }}>
           <Rise start={cQnx} style={{ display: 'flex', alignItems: 'center', gap: 16, fontFamily: font.mono, fontSize: type.small, fontWeight: 700, color: color.muted, letterSpacing: 2 }}>
             <span>ON</span>
@@ -99,14 +88,16 @@ export const S1Problem: React.FC = () => {
                 <div style={{ fontSize: type.small, color: color.muted, lineHeight: '40px' }}>{t.what}</div>
               </Rise>
             ))}
-            <Rise start={cMissed} style={{ padding: '18px 24px', marginTop: 8, border: `3px dashed ${color.accent}`, borderRadius: 12 }}>
-              <div style={{ fontFamily: font.mono, fontSize: type.body, fontWeight: 700, color: color.accent, lineHeight: '44px' }}>the missing habit</div>
-              <div style={{ fontSize: type.small, color: color.ink, lineHeight: '40px' }}>{context.gap}</div>
-            </Rise>
           </div>
-          <SourceLine start={cQnx + 30} style={{ marginTop: 18 }}>
-            source: {context.source}
-          </SourceLine>
+        </div>
+        <div style={{ width: colW }}>
+          <Rise start={cMissed} style={{ padding: '18px 24px', border: `3px dashed ${color.accent}`, borderRadius: 12 }}>
+            <div style={{ fontFamily: font.mono, fontSize: type.body, fontWeight: 700, color: color.accent, lineHeight: '44px' }}>missing</div>
+            <div style={{ fontSize: type.body, color: color.ink, lineHeight: '46px' }}>{context.gap}</div>
+          </Rise>
+          <div style={{ marginTop: 54 }}>
+            <Sketch start={cFlame} width={colW - 40} rowH={50} />
+          </div>
         </div>
       </div>
 

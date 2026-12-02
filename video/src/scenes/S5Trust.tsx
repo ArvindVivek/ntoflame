@@ -12,12 +12,12 @@ import { QnxLogo, Rise } from '../kit/UI';
 import { TERM_TITLE } from './layout';
 
 const s = scene('trust');
-const cCheck = cue(s, 'I check it');
-const cThis = cue(s, 'This one spends');
-const cMeas = cue(s, 'and ntoflame measured');
-const cUpfront = cue(s, 'I should be upfront');
+const cCheck = cue(s, 'ntoflame was checked');
+const cThis = cue(s, 'The test program spends');
+const cMeas = cue(s, 'and ntoflame reported');
+const cUpfront = cue(s, 'These runs took place');
 const cVm = cue(s, 'virtual machine');
-const cShares = cue(s, 'so these are shares');
+const cShares = cue(s, 'so the figures are shares');
 
 const Nest: React.FC<{ start: number; label: string; children?: React.ReactNode; accent?: boolean; pad?: number }> = ({ start, label, children, accent, pad = 26 }) => {
   const frame = useCurrentFrame();
@@ -87,7 +87,6 @@ export const S5Trust: React.FC = () => {
           <div style={{ fontSize: 50, fontWeight: 700, letterSpacing: -1 }}>
             Share of samples in <span style={{ fontFamily: font.mono }}>spin_a</span>, graded run
           </div>
-          <SourceLine>media/spin-70-30-qnx-cpu.svg</SourceLine>
         </div>
         <FlameGraph data={spin} width={contentW} height={4 * 58} style={{ marginTop: 20 }} views={[{ at: 0, x0: 0, x1: spin.total, d0: 0, rowH: 58 }]} reveal={{ start: cMeas + 4, perDepth: 6 }} fontSize={30} />
         <div style={{ marginTop: 26 }}>
@@ -104,7 +103,7 @@ export const S5Trust: React.FC = () => {
           />
         </div>
         <SourceLine start={cMeas + 30} style={{ marginTop: 0 }}>
-          evidence/accuracy/2cpu/summary.md, 1cpu/summary.md · bars are 95% ranges
+          bars are 95% ranges
         </SourceLine>
       </div>
 
@@ -123,9 +122,6 @@ export const S5Trust: React.FC = () => {
               </Nest>
             </Nest>
           </Nest>
-          <SourceLine start={cUpfront + 20} style={{ marginTop: 18 }}>
-            {env.source}
-          </SourceLine>
         </div>
         <div style={{ flex: 1, paddingTop: 30 }}>
           <Rise start={cVm} style={{ fontSize: type.lead, color: color.muted, fontWeight: 600, lineHeight: '58px' }}>A virtual machine, so:</Rise>
