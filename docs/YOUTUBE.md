@@ -48,8 +48,11 @@ place, so drag the recording to Downloads first and then copy it in:
 cp ~/Downloads/<your recording>.m4a "/Users/arvind/Documents/Hackathons/QNX Global Hackathon 2026/ntoflame/video/voiceover.mp3"
 ```
 
-(ffmpeg reads the file by its contents, so an m4a saved under that name works; or keep the real
-extension and pass it with `npm run voice -- --input <file>`.)
+If the recording is not already an mp3, convert it instead (replace `Recording.m4a` with the real file name):
+
+```
+ffmpeg -i ~/Downloads/Recording.m4a -codec:a libmp3lame -q:a 2 "/Users/arvind/Documents/Hackathons/QNX Global Hackathon 2026/ntoflame/video/voiceover.mp3"
+```
 
 ### 2. Build the video
 
@@ -61,7 +64,9 @@ npm run render
 
 `npm run render` runs the voice step (`scripts/voice.mjs`: splits the paragraphs, levels them, times
 the scenes and subtitles to the voice) and then renders. It stops with a message if the paragraph
-count does not match the script; the fix is in `video/README.md`, section 4 "Fix a mis-split".
+count does not match the script. In that case run `npm --prefix video run voice -- --min-silence 1.4` until it
+passes, then add `"voice": { "minSilence": 1.4 }` to `video/kit.config.json`, because render runs the voice step
+again without the flag, and render again. More detail is in `video/README.md`, section 4 "Fix a mis-split".
 
 Outputs:
 
