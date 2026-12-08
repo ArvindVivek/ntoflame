@@ -18,7 +18,7 @@ ntoflame: flame graphs for QNX 8.0
 
 **Elevator pitch** (200 characters max)
 
-A command-line profiler for QNX 8.0: point it at a running process and get a flame graph of where the time goes, with each blocked thread labeled with the server process it was waiting on.
+A command-line profiler for QNX 8.0: point it at a running process and get a flame graph of where the time goes, with every thread blocked on a message labeled with the server it was waiting on.
 
 **Thumbnail** (3:2)
 
@@ -56,7 +56,7 @@ I wrote and tested the portable core first against a simulated target with known
 
 ### Challenges I ran into
 
-Honestly the hardest part was that a running thread on another CPU cannot simply be read. With no pause, about one register read in five was stale (agreement 0.797 with a live reference over 2,000 samples), and pausing the thread and reading at once was barely better (0.823), because the pause call returns before the thread has actually left its CPU. Pausing and then waiting until the thread's state says it has stopped gave 0.999, so the agent does that for every read. Blocked threads caused a related problem while recording SQLite, since a thread waiting on the disk driver would get its reply and run on between my register read and my stack read, and 842 of 4,985 stacks came out cut short until the agent paused every thread for the few microseconds of its read, which brought it to 0 of 4,983.
+The part that took longest was that a running thread on another CPU cannot simply be read. With no pause, about one register read in five was stale (agreement 0.797 with a live reference over 2,000 samples), and pausing the thread and reading at once was barely better (0.823), because the pause call returns before the thread has actually left its CPU. Pausing and then waiting until the thread's state says it has stopped gave 0.999, so the agent does that for every read. Blocked threads caused a related problem while recording SQLite, since a thread waiting on the disk driver would get its reply and run on between my register read and my stack read, and 842 of 4,985 stacks came out cut short until the agent paused every thread for the few microseconds of its read, which brought it to 0 of 4,983.
 
 One CPU changed the rules again, because there the profiler itself is the running thread at every sample and `/proc` shows a thread the agent pushed off the CPU exactly like one that was only waiting (3,000 of 3,000 ticks identical). The agent now raises its priority on a one-CPU target and tells the two apart by CPU time, which put two busy threads at 50.0% against 49.2% by their own CPU clocks. I also found that a profiler can hang what it profiles: when a target exited mid-recording, the kernel held it at exit because the agent still had its `/proc` entry open, so the agent now sees that state and lets go.
 
@@ -64,7 +64,7 @@ One CPU changed the rules again, because there the profiler itself is the runnin
 
 I'm proud that every claim is checked against a known answer on QNX itself rather than argued from the code, and that the whole evidence trail is in the repo, so a judge can open `evidence/accuracy/2cpu/summary.md` and see the 70% workload, the reply label and the `fsync()` label graded against the target's own truth file.
 
-I'm also happy with how `explain` turned out on a real workload. I made one live call on SQLite's whole-run profile, and its first suggestion was a larger page cache. Applied as `--cachesize 100000`, the stacks reading pages (`getPageNormal`) went from 63.3% to 0.3% of samples, and the whole run needed 59.7% to 62.1% fewer samples in 11 of 13 repeated pairs. The other two pairs only improved 35% and 39% because the guest stalled on its virtual disk, which is written up in `evidence/defects/` rather than hidden.
+What pleased me almost as much was how `explain` turned out on a real workload. I made one live call on SQLite's whole-run profile, and its first suggestion was a larger page cache. Applied as `--cachesize 100000`, the stacks reading pages (`getPageNormal`) went from 63.3% to 0.3% of samples, and the whole run needed 59.7% to 62.1% fewer samples in 11 of 13 repeated pairs. The other two pairs only improved 35% and 39% because the guest stalled on its virtual disk, which is written up in `evidence/defects/` rather than hidden.
 
 ### What I learned
 
@@ -76,7 +76,7 @@ The two QNX unwinding libraries taught me something too. libunwind-nto and libba
 
 The first thing I'd add is unwinding for code built without frame pointers. Both QNX libraries already work on QNX 8.0, so the plan is to let the agent give up its write open of `/proc/<pid>/as` for targets where pausing isn't needed and hand the stack to libunwind-nto. That matters because a lot of production code ships without frame pointers, and right now those stacks stop at the function that was running.
 
-After that I'd like to run it on real hardware and on aarch64, starting with a Raspberry Pi 4 running QNX 8.0, and rerun every measurement in `evidence/` there, since a virtual machine is exactly where I had to be careful about what the numbers mean. I'd also like a VS Code command that records and opens the flame graph in one step, because today that is a task in `.vscode/tasks.json`, and the whole point of ntoflame is that looking at a profile should take one command.
+Beyond that, I want to run it on real hardware and on aarch64, starting with a Raspberry Pi 4 running QNX 8.0, and rerun every measurement in `evidence/` there, since a virtual machine is exactly where I had to be careful about what the numbers mean. I'd also like a VS Code command that records and opens the flame graph in one step, because today that is a task in `.vscode/tasks.json`, and the whole point of ntoflame is that looking at a profile should take one command.
 ```
 
 **Built with** (comma-separated, 25 max)
