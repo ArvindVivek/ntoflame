@@ -152,14 +152,37 @@ output, and touches nothing it may not.
 
 ## Build and test
 
+- **QNX version:** QNX SDP 8.0 (QNX OS 8.0.0).
+- **Target:** a QNX 8.0 x86_64 guest under QEMU 10.2.1 with KVM, built with the SDP's
+  `mkqnximage` (`--secure-procfs=no`, 1 or 2 CPUs, 1 GB of RAM), inside WSL2 on
+  Windows 11. No hardware. Only x86_64 has been run.
+- **Toolchain:** `qcc -Vgcc_ntox86_64` (gcc 12.2) from the Linux-host SDP 8.0, here in
+  WSL2. The host side needs Node 22.18 or newer (it runs the TypeScript directly) and npm;
+  the host gate also needs `cc` and `make`, but no QNX SDK.
+
 ```
 npm install
-make test            # C unit tests, QNX syntax check, host tests, typecheck
-make demo            # simulated recordings in build/demo/
-scripts/fetch-sources.sh && make sqlite   # SQLite's speedtest1, the demo workload
-make qnx             # cross-build for QNX 8.0 x86_64 (needs qnxsdp-env loaded)
-make qnx-sqlite      # speedtest1 for QNX
+make test                      # host gate on macOS or Linux: C unit tests, QNX syntax check, host tests, typecheck
+make demo                      # simulated recordings in build/demo/
+. ~/qnx800/qnxsdp-env.sh       # then, on a machine with QNX SDP 8.0:
+scripts/fetch-sources.sh       # SQLite's sources, for the demo workload
+make qnx                       # build/qnx/ntoflame-agent, nftarget and nfprobe for QNX 8.0 x86_64
+make qnx-sqlite                # build/qnx/speedtest1
 ```
+
+On the target, there is nothing to install: `record` copies the agent over ssh, checks
+its SHA-256, runs it and removes it. From the host, with the guest's ssh on port 2301:
+
+```
+host/bin/ntoflame.ts record root@127.0.0.1 --port 2301 -p <pid> -d 10 -o run.nfl
+host/bin/ntoflame.ts report run.nfl --bin build/qnx
+host/bin/ntoflame.ts svg    run.nfl --bin build/qnx
+scripts/qnx-accuracy.sh evidence/accuracy/2cpu 20   # the known-answer runs
+scripts/qnx-demo.sh                                 # SQLite's speedtest1, wall and CPU mode
+```
+
+Making and booting the guest, and every run behind `evidence/`, are step by step in
+[docs/windows-runbook.md](docs/windows-runbook.md).
 
 ## VS Code
 
