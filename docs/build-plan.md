@@ -25,7 +25,7 @@ video are done. The no-voice draft `video/out/ntoflame-demo-draft.mp4` (2:54) in
 final review (`qnx-hackathon/docs/14-final-review.md`); the screenshots are regenerated from it and
 `video/src/voice-timing.json` is `{}`. What remains is on the Mac: record `video/voiceover.mp3` as one
 file with a pause of about 2 s between paragraphs, run `npm run render` in `video/` (see "Record and
-rebuild on the Mac" in `video/README.md`), upload the video, and submit from `docs/submission-form.md`.
+rebuild on the Mac" in `video/README.md`), upload the video, and submit from `docs/SUBMISSION.md` (YouTube sheet: `docs/YOUTUBE.md`).
 
 ### Status on 2026-12-01: the QNX phase is done
 
@@ -47,7 +47,7 @@ run, on a QNX 8.0.0 x86_64 guest under QEMU 10.2.1 with KVM inside WSL2 on Windo
 | W9 SQLite demo | done | `evidence/demo/`, copies in `media/` |
 | W10 footage | clips done (six, recorded with the final agent); the cut is the coordinator's | `video/clips/`, `docs/voiceover-script.md`, `docs/video-script.md` |
 | W11 tune loop (stretch) | done: harness, two recorded sessions on QNX, and a reduced live comparison (4 sessions, 19 live calls instead of 12 sessions and 96) | `docs/tune.md`, `evidence/tune/` |
-| W12 submit | open, Arvind | `docs/submission-form.md` is filled in |
+| W12 submit | open, Arvind | `docs/SUBMISSION.md` is filled in |
 | W13 apply an `explain --live` suggestion | done | `evidence/explain/` (one live call on the whole-run profile; the saved reply replays with no key), `evidence/explain-rerun/` and `-2` to `-4` (suggestion applied; before and after diff, four pairs measured on the quiet machine; two of them 20 s slower because the guest waited on its disk, cause and nine repeats in `evidence/defects/`), `evidence/explain-repeat/` (an earlier second pair, busy PC), `evidence/explain/first-attempt-20s/` (a first try that was redone, with the reason) |
 | M3.6 host tests on a real QNX ELF | done | `make test-qnx-fixtures` builds the two QNX files from source and runs the gate with none skipped (`docs/windows-runbook.md` 4.3) |
 
@@ -78,7 +78,7 @@ target that exits while recorded no longer hangs (`probes/target-exit-*.txt`); t
    `docs/handoff-open-items.md`, "Numbers the video must update", lists the old and new value
    and the file for each; `video/src/data.ts` is the coordinator's.
 2. Cut the video from `video/clips/` and `docs/voiceover-script.md` (under 3 minutes).
-3. Make the repo public and fill in the two URLs in `docs/submission-form.md` (Arvind).
+3. Make the repo public and paste the video URL into `docs/SUBMISSION.md` (Arvind).
 4. W12: submit by Dec 14.
 
 ### Status on 2026-11-30, morning (Windows PC, first pass, before the SDP was installed)
@@ -181,7 +181,7 @@ results can change Mac code.
 | W9 | [WIN] done | SQLite speedtest1 for QNX; wall and CPU profiles; svg and speedscope | Flame graphs in `evidence/demo/` with the filesystem wait leaf visible; shares only, no timings |
 | W10 | [WIN] done | Record video footage per `docs/video-script.md` (editing happens on the Mac) | Raw clips plus final cut under 3 minutes |
 | W11 | [WIN] done (reduced live run) | (Stretch) tune loop: `demo/tally` on the guest, 12 half-size ablation sessions | Gate log with bootstrap intervals in `evidence/tune/` |
-| W12 | [MAC] | Submit on Devpost per `docs/submission-form.md` (browser only) | Submission page live before 2026-12-15 2:00 pm ET |
+| W12 | [MAC] | Submit on Devpost per `docs/SUBMISSION.md` (browser only) | Submission page live before 2026-12-15 2:00 pm ET |
 | W13 | [WIN] done | Apply one `ntoflame explain --live` suggestion on the SQLite demo, record again, `ntoflame diff` | The suggested function's share changes with a diff interval that excludes zero; explain output and diff saved in `evidence/demo/`; the reply saved with `--save-reply` so it replays |
 
 ## M5. Optional extras (only if time remains)

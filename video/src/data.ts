@@ -156,5 +156,5 @@ export const context = {
   gap: 'one command, one flame graph',
 };
 
-// "How it was built", from docs/submission-form.md (facts only; no counts that are not in evidence/).
+// "How it was built", from docs/SUBMISSION.md (facts only; no counts that are not in evidence/).
 export const built = ['C agent on the target', 'TypeScript host on Node', 'probed on the guest first'];

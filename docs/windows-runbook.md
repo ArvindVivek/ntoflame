@@ -220,7 +220,7 @@ ends with `git status --short evidence`. About 40 minutes. Then:
   and the date it was produced from.
 - Copy the refreshed flame graphs to `media/` if they are to replace the ones there
   (`evidence/demo/st1-wall.svg` is `media/sqlite-qnx-wall.svg`, and so on).
-- Update the numbers quoted in `README.md`, `docs/submission-form.md` and
+- Update the numbers quoted in `README.md`, `docs/SUBMISSION.md` and
   `docs/voiceover-script.md` to the new files, keep the "dated records" listed in `evidence/README.md` as they are, and commit.
 
 ## 8. Terminal clips for the video (W10)
