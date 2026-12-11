@@ -2,6 +2,7 @@
 //   - asciinema v2 .cast files -> terminal screen snapshots (through a real terminal emulator)
 //   - ntoflame flame graph .svg files -> frame lists with the file's own dark palette
 //   - brand art and the optional voiceover -> public/, plus a manifest saying what is present
+//   - the recorded demo take, fitted to the scenes -> src/generated/take.json and public/footage/ (scripts/take.mjs)
 // Everything it writes (src/generated/, public/) is disposable and gitignored.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -165,3 +166,6 @@ fs.writeFileSync(path.join(gen, 'clips.json'), JSON.stringify(clips));
 fs.writeFileSync(path.join(gen, 'flames.json'), JSON.stringify(flames));
 fs.writeFileSync(path.join(gen, 'manifest.json'), JSON.stringify({ voiceover, brand }, null, 1));
 console.log(`prep: ${Object.keys(clips).length} clips, ${Object.keys(flames).length} flame graphs, brand [${brand.join(', ')}], voiceover ${voiceover ? 'present (out/voice-clean.wav)' : 'absent (captions on)'}`);
+
+// The demo take last: it writes into the folders cleared above.
+await (await import('./take.mjs')).runTake();

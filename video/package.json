@@ -11,6 +11,8 @@
     "thumbnail": "node scripts/render.mjs --thumbnail",
     "frames": "node scripts/frames.mjs",
     "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test src/kit/edl.test.ts",
+    "take": "node scripts/take.mjs",
     "audit": "node scripts/prep.mjs && node scripts/audit.mjs"
   },
   "dependencies": {
