@@ -1,7 +1,7 @@
 // The edit decision list (EDL) for a film built on one continuous real recording of the app (the "take").
 // footage/EDL.json maps each demo scene (its id in src/data.ts, "demo") to stretches of the take; fitSegments decides
 // how fast each stretch plays so the footage fills the narrated scene exactly.
-// Copied unchanged from hackathon-kit/templates/video/motion/src/edl.ts. Pure, erasable TypeScript (no enums,
+// From hackathon-kit/templates/video/motion/src/edl.ts; the one change is the optional mark value. Pure, erasable TypeScript (no enums,
 // namespaces or parameter properties): the tests run it directly in Node, scripts/take.mjs transpiles it with
 // the TypeScript compiler (any Node 20+), and Remotion bundles it for the scenes.
 
@@ -9,7 +9,7 @@ export type TakeEvent =
   | { t: number; kind: "move"; x: number; y: number } // pointer position, take pixels, throttled to ~30/s
   | { t: number; kind: "click"; x: number; y: number }
   | { t: number; kind: "key"; x: number; y: number; w: number; h: number } // typing into the focused field (its box)
-  | { t: number; kind: "mark"; id: string; label?: string; box?: [number, number, number, number] }; // named moment
+  | { t: number; kind: "mark"; id: string; label?: string; value?: string; box?: [number, number, number, number] }; // named moment; value: text read from the screen at that moment
 
 /** footage/take.events.json. t is seconds from the first frame of take.mp4; coordinates are take-video pixels. */
 export type TakeEvents = { take: "take.mp4"; width: number; height: number; seconds: number; events: TakeEvent[] };

@@ -28,6 +28,7 @@ TAKE_LIB_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # Theme. TAKE_PALETTE holds the 16 ANSI colours, 0-15, as #rrggbb.
 : "${TAKE_FONT:=JetBrains Mono}"
 : "${TAKE_FONT_SIZE:=22}"
+: "${TAKE_LINE_SCALE:=1.0}"                  # xterm scaleHeight: line height as a multiple of the font's (0.9 to 1.5)
 : "${TAKE_BORDER:=24}"                       # xterm inner padding, pixels
 : "${TAKE_BG:=#111111}"
 : "${TAKE_FG:=#eeeeee}"
@@ -50,6 +51,7 @@ TAKE_FFMPEG_PID=""
 TAKE_WID=""
 TAKE_T0=""
 TAKE_PANE0=""
+TAKE_KILL_PIDS=()
 TAKE_CW=0; TAKE_CH=0; TAKE_X0=0; TAKE_Y0=0; TAKE_ROW_OFF=0
 
 take_die() { printf '\nTAKE FAILED: %s\n\n' "$*" >&2; exit 1; }
@@ -76,6 +78,8 @@ _take_cleanup() {
     kill -INT "$TAKE_FFMPEG_PID" 2>/dev/null; sleep 1; kill -KILL "$TAKE_FFMPEG_PID" 2>/dev/null
   fi
   tmux -L "$TAKE_SOCK" kill-server 2>/dev/null
+  # Extra processes a film starts on the display (a browser): TAKE_KILL_PIDS+=(pid).
+  local k; for k in "${TAKE_KILL_PIDS[@]}"; do kill "$k" 2>/dev/null; done
   [ -n "$TAKE_XTERM_PID" ] && kill "$TAKE_XTERM_PID" 2>/dev/null
   if [ -n "$TAKE_XVFB_PID" ]; then
     kill "$TAKE_XVFB_PID" 2>/dev/null
@@ -132,7 +136,7 @@ take_start() {
   LANG=C.UTF-8 LC_ALL=C.UTF-8 _x xterm -fa "$TAKE_FONT" -fs "$TAKE_FONT_SIZE" -b "$TAKE_BORDER" -bw 0 +sb -u8 \
     -bg "$TAKE_BG" -fg "$TAKE_FG" -cr "$TAKE_CURSOR" -title take -geometry 80x24+0+0 \
     -xrm 'XTerm*cursorBlink: false' -xrm 'XTerm*allowBoldFonts: true' -xrm 'XTerm*boldMode: false' \
-    -xrm 'XTerm*internalBorder: '"$TAKE_BORDER" "${xrm[@]}" \
+    -xrm 'XTerm*internalBorder: '"$TAKE_BORDER" -xrm "XTerm*scaleHeight: $TAKE_LINE_SCALE" "${xrm[@]}" \
     -e tmux -L "$TAKE_SOCK" -f "$TAKE_TMP/tmux.conf" new-session -s take >"$TAKE_TMP/xterm.log" 2>&1 &
   TAKE_XTERM_PID=$!
   TAKE_WID=$(_x timeout 10 xdotool search --sync --pid "$TAKE_XTERM_PID" 2>/dev/null | head -1)
@@ -297,12 +301,12 @@ _take_find_line() {
     END { if (!found) exit 1; sub(/[ \t]+$/, "", line); m = match(line, /[^ ]/); print r, m - 1, length(line) - (m - 1) }'
 }
 
-# take_mark <id> [label] [--line <pane> <regex>] [--block <pane> <first regex> <last regex>] [--box x y w h]
+# take_mark <id> [label] [--line <pane> <regex>] [--block <pane> <first regex> <last regex>] [--box x y w h] [--value v]
 # A named moment at the current take time. --line boxes the last visible line matching the regex;
 # --block boxes from the last line matching the first regex to the last line after it matching the second.
 take_mark() {
   local id=$1; shift
-  local label="" box="" r c n h f rows bx by bw bh
+  local label="" box="" value="" r c n h f rows bx by bw bh
   if [ $# -gt 0 ] && [ "${1#--}" = "$1" ]; then label=$1; shift; fi
   local t=$EPOCHREALTIME
   while [ $# -gt 0 ]; do
@@ -324,12 +328,14 @@ take_mark() {
         read -r r c n h <<<"$rows"
         box=$(take_cellbox "$2" "$c" "$r" "$n" "$h"); shift 4 ;;
       --box) box="$2 $3 $4 $5"; shift 5 ;;
+      --value) value=$2; shift 2 ;;
       *) take_die "mark $id: unknown option $1" ;;
     esac
   done
   local ev
   ev="\"kind\":\"mark\",\"id\":$(_take_json_str "$id")"
   [ -n "$label" ] && ev+=",\"label\":$(_take_json_str "$label")"
+  [ -n "$value" ] && ev+=",\"value\":$(_take_json_str "$value")"
   if [ -n "$box" ]; then read -r bx by bw bh <<<"$box"; ev+=",\"box\":[$bx,$by,$bw,$bh]"; fi
   printf '%s\t%s\n' "$t" "$ev" >>"$TAKE_TMP/events.tsv"
   take_log "mark $id${box:+ box [$box]}"

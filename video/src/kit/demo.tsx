@@ -10,19 +10,24 @@
 //     <ArchPip steps={[{ id: 'host', label: 'Host CLI', at: 0 }, { id: 'agent', label: 'QNX agent', at: 'rec-start' }]} />
 //   </DemoTake>
 // <Camera> must be a direct child of <DemoTake>. Overlays work in take pixels and follow the camera.
-// `fit` instead of `scene` plays a fit computed elsewhere (TakeTest does this).
+// `fit` instead of `scene` plays a fit computed elsewhere.
+// ntoflame changes (docs/15 of the planning repo): the take plays on a fixed stage, 1651x929 px top-centred, so
+// the tmux status line is the film's header and the bottom 150 px stay free; <StatusBadge> puts the QNX logo
+// into the status line; the dive (<Camera diveOut/diveIn>) pushes through a terminal line into the browser;
+// overlays that fall back inside the picture keep clear of the status line.
 import React, { createContext, useContext, useMemo } from 'react';
 import { AbsoluteFill, Freeze, interpolate, OffthreadVideo, Sequence, spring, staticFile, useCurrentFrame } from 'remotion';
 import raw from '../generated/take.json';
 import { resolveTime } from './edl';
 import type { Edl, Fit, Piece, TakeEvent, TakeEvents } from './edl';
 import { band, color, font, FPS, H, type, W } from './theme';
+import { QnxLogo } from './UI';
 
 export const DEMO = raw as unknown as { events: TakeEvents | null; edl: Edl | null; fits: Record<string, Fit> };
 /** True when the scene with this id has footage from the take (an EDL entry that fit). */
 export const hasTake = (id: string) => !!DEMO.events && !!DEMO.fits[id]?.ok;
 
-const SAFE_BOTTOM = H - 16;
+const SAFE_BOTTOM = H - 150; // the bottom 150 px stay free for subtitles
 const FONT = font.sans;
 const ACCENT = color.accent;
 const ACCENT_RGB = '242,154,74';
@@ -35,7 +40,7 @@ const fade = (t: number, start: number, end: number, ramp = 0.25) =>
 
 type Rect = { x: number; y: number; w: number; h: number };
 type Cam = { cx: number; cy: number; s: number };
-export type FrameKind = 'window' | 'browser' | 'phone' | 'none';
+export type FrameKind = 'stage' | 'window' | 'browser' | 'phone' | 'none';
 
 // ---------- layout: the take sits large and centred under the header band ----------
 const TAKE_H = Math.round(0.8 * H); // owner rule: the take is at least 80% of the frame height
@@ -43,8 +48,17 @@ const RIM = 3; // window frame
 const BAR = 46; // browser title bar
 const BEZEL = 16; // phone bezel
 const TOP = band.headerY + band.headerH + 10;
+/** The stage: where every take paragraph plays, fixed, top-centred, 86 % of the frame height. */
+export const STAGE: Rect = { x: (W - 1651) / 2, y: 0, w: 1651, h: 929 };
+/** Below the status line and the pane titles: where in-picture overlays start. */
+const CLEAR_TOP = 64;
 function layout(kind: FrameKind, tw: number, th: number): { outer: Rect; area: Rect } {
   const ar = tw / th;
+  if (kind === 'stage') {
+    const h = STAGE.w / ar <= STAGE.h ? STAGE.w / ar : STAGE.h;
+    const area = { x: (W - h * ar) / 2, y: 0, w: h * ar, h };
+    return { outer: area, area };
+  }
   if (kind === 'window' || kind === 'none') {
     let h = TAKE_H;
     let w = h * ar;
@@ -80,11 +94,24 @@ function sceneOf(pieces: Piece[], t: number): number | null {
 // ---------- camera ----------
 /** A zoom at a take time or mark. `box` (take pixels) overrides the mark's box; with neither it zooms the centre. */
 export type Zoom = { at: number | string; box?: [number, number, number, number]; scale?: number; hold?: number };
-export type CameraProps = { auto?: boolean; zooms?: Zoom[] };
+export type CameraProps = {
+  auto?: boolean;
+  zooms?: Zoom[];
+  /** The dive, first half: over the scene's last DIVE_OUT seconds the camera keeps pushing into this mark's box. */
+  diveOut?: string;
+  /** The dive, second half: the scene opens close on this mark's box and springs out to the whole take. */
+  diveIn?: string;
+  /** Open already close on this mark's box (where the previous take scene ended, across a hard cut). */
+  openOn?: string;
+  openScale?: number;
+  openHold?: number;
+};
 /** Zoom and pan on the take. Renders nothing itself: <DemoTake> reads its props (keep it a direct child). */
 export const Camera: React.FC<CameraProps> = () => null;
 
-type CamKey = { at: number } & Cam; // scene seconds
+type CamKey = { at: number; fast?: boolean } & Cam; // scene seconds
+export const DIVE_OUT = 1.1; // seconds of the final push
+export const DIVE_BLUR = 4; // frames of blur and flash on each side of the cut (8 in all)
 const ZOOM = 1.6;
 const MIN_HOLD = 2.5; // owner rule: a zoom holds at least 2.5 s once it has settled
 const SETTLE = 0.8; // about how long the spring takes to arrive
@@ -129,6 +156,15 @@ function cameraKeys(props: CameraProps | null, pieces: Piece[], ev: TakeEvents):
       if (e.kind === 'mark' && e.box) targets.push({ t, last: t, cam: { cx: e.box[0] + e.box[2] / 2, cy: e.box[1] + e.box[3] / 2, s: boxScale(e.box[2], e.box[3], ev) }, hold: MIN_HOLD });
     }
   }
+  let open: Cam | null = null;
+  if (props.openOn) {
+    const m = ev.events.find((e) => e.kind === 'mark' && e.id === props.openOn);
+    const b = m?.kind === 'mark' ? m.box : undefined;
+    if (b) {
+      open = { cx: b[0] + b[2] / 2, cy: b[1] + b[3] / 2, s: props.openScale ?? boxScale(b[2], b[3], ev) };
+      targets.push({ t: 0, last: 0, cam: open, hold: Math.max(0, (props.openHold ?? MIN_HOLD) - SETTLE) });
+    }
+  }
   targets.sort((a, b) => a.t - b.t);
   // Nearby targets share one zoom: the camera pans between them instead of zooming out and back in.
   const keys: CamKey[] = [{ at: 0, ...full }];
@@ -145,6 +181,15 @@ function cameraKeys(props: CameraProps | null, pieces: Piece[], ev: TakeEvents):
     end = Math.max(end, at + SETTLE + tg.hold, tg.last + 1.6);
   }
   if (keys.length > 1) keys.push({ at: end, ...full });
+  if (open) keys.shift(); // the first key is the opening close-up itself, not a spring into it
+  if (props.diveIn) {
+    const m = ev.events.find((e) => e.kind === 'mark' && e.id === props.diveIn);
+    const b = m?.kind === 'mark' ? m.box : undefined;
+    if (b) {
+      keys[0] = { ...keys[0], fast: true };
+      keys.unshift({ at: 0, ...clampCam({ cx: b[0] + b[2] / 2, cy: b[1] + b[3] / 2, s: 3.2 }, ev.width, ev.height) });
+    }
+  }
   return keys;
 }
 
@@ -153,13 +198,26 @@ function camAt(keys: CamKey[], frame: number, tw: number, th: number): Cam {
   let to: Cam = keys[0];
   let t0 = 0;
   const mix = (a: Cam, b: Cam, p: number): Cam => ({ cx: a.cx + (b.cx - a.cx) * p, cy: a.cy + (b.cy - a.cy) * p, s: a.s * Math.pow(b.s / a.s, p) });
-  const prog = (f: number) => spring({ frame: f, fps: FPS, config: SPRING });
+  let fast = false;
+  const prog = (f: number) => spring({ frame: f, fps: FPS, config: fast ? FAST : SPRING });
   for (let k = 1; k < keys.length && keys[k].at * FPS <= frame; k++) {
     from = mix(from, to, prog(keys[k].at * FPS - t0));
     to = keys[k];
+    fast = !!keys[k].fast;
     t0 = keys[k].at * FPS;
   }
   return clampCam(mix(from, to, prog(frame - t0)), tw, th);
+}
+const FAST = { damping: 200, stiffness: 240 };
+
+/** The push at the end of a diveOut scene: the scale grows (ease-in) toward the box centre. */
+function diveOutCam(c: Cam, box: [number, number, number, number] | undefined, p: number, tw: number, th: number): Cam {
+  if (!box || p <= 0) return c;
+  const e = p * p * p;
+  const q = Math.min(1, 2 * p);
+  const tx = box[0] + box[2] / 2;
+  const ty = box[1] + box[3] / 2;
+  return clampCam({ cx: c.cx + (tx - c.cx) * q, cy: c.cy + (ty - c.cy) * q, s: c.s * (1 + 4 * e) }, tw, th);
 }
 
 // ---------- context ----------
@@ -196,11 +254,20 @@ export const DemoTake: React.FC<{ scene?: string; fit?: Fit; frame?: FrameKind; 
   }, [children]);
   const keys = useMemo(() => (ev && fit?.ok ? cameraKeys(camProps, fit.pieces, ev) : []), [camProps, ev, fit]);
   if (!ev || !fit?.ok) return null;
-  const kind: FrameKind = kindProp ?? (ev.height > ev.width ? 'phone' : 'window');
+  const kind: FrameKind = kindProp ?? (ev.height > ev.width ? 'phone' : 'stage');
   const { outer, area } = layout(kind, ev.width, ev.height);
   const sceneTime = f / FPS;
   const { take, rate } = takeAt(fit.pieces, sceneTime);
-  const cam = camAt(keys, f, ev.width, ev.height);
+  const total = fit.pieces[fit.pieces.length - 1].sceneTo + fit.holdSeconds;
+  let cam = camAt(keys, f, ev.width, ev.height);
+  // The dive: blur and a warm flash over the last frames of the diveOut scene and the first of the diveIn scene.
+  let veil = 0;
+  if (camProps?.diveOut) {
+    const m = ev.events.find((e) => e.kind === 'mark' && e.id === camProps.diveOut);
+    cam = diveOutCam(cam, m?.kind === 'mark' ? m.box : undefined, clamp((sceneTime - (total - DIVE_OUT)) / DIVE_OUT, 0, 1), ev.width, ev.height);
+    veil = Math.max(veil, clamp((f - (total * FPS - DIVE_BLUR)) / DIVE_BLUR, 0, 1));
+  }
+  if (camProps?.diveIn) veil = Math.max(veil, clamp(1 - f / DIVE_BLUR, 0, 1));
   const k = area.w / ev.width;
   const px = k * cam.s;
   const toScreen = (x: number, y: number): [number, number] => [area.x + area.w / 2 + (x - cam.cx) * px, area.y + area.h / 2 + (y - cam.cy) * px];
@@ -211,12 +278,12 @@ export const DemoTake: React.FC<{ scene?: string; fit?: Fit; frame?: FrameKind; 
   const video = (p: Piece) => (
     <OffthreadVideo src={src} trimBefore={Math.round(p.takeFrom * FPS)} playbackRate={p.rate} muted={!p.audio} style={{ width: '100%', height: '100%', display: 'block' }} />
   );
-  const radius = kind === 'phone' ? 46 : kind === 'browser' ? '0 0 12px 12px' : kind === 'window' ? 10 : 8;
+  const radius = kind === 'phone' ? 46 : kind === 'browser' ? '0 0 12px 12px' : kind === 'window' ? 10 : kind === 'stage' ? '0 0 10px 10px' : 8;
   return (
     <Ctx.Provider value={value}>
       <AbsoluteFill>
         <DeviceFrame kind={kind} outer={outer} />
-        <div style={{ position: 'absolute', left: area.x, top: area.y, width: area.w, height: area.h, overflow: 'hidden', background: '#000', borderRadius: radius }}>
+        <div style={{ position: 'absolute', left: area.x, top: area.y, width: area.w, height: area.h, overflow: 'hidden', background: '#000', borderRadius: radius, filter: veil > 0 ? `blur(${(veil * 14).toFixed(1)}px)` : undefined }}>
           <div style={{ position: 'absolute', left: area.w / 2 - cam.cx * px, top: area.h / 2 - cam.cy * px, width: ev.width * px, height: ev.height * px }}>
             {fit.pieces.map((p, n) => {
               const from = Math.round(p.sceneFrom * FPS);
@@ -236,6 +303,7 @@ export const DemoTake: React.FC<{ scene?: string; fit?: Fit; frame?: FrameKind; 
             ) : null}
           </div>
         </div>
+        {veil > 0 ? <div style={{ position: 'absolute', left: area.x, top: area.y, width: area.w, height: area.h, background: `rgba(${ACCENT_RGB},${(0.35 * veil).toFixed(3)})` }} /> : null}
         {children}
       </AbsoluteFill>
     </Ctx.Provider>
@@ -244,7 +312,7 @@ export const DemoTake: React.FC<{ scene?: string; fit?: Fit; frame?: FrameKind; 
 
 /** A thin neutral frame: no window buttons, no logos. */
 const DeviceFrame: React.FC<{ kind: FrameKind; outer: Rect }> = ({ kind, outer }) => {
-  if (kind === 'none') return null;
+  if (kind === 'none' || kind === 'stage') return null;
   const box: React.CSSProperties = { position: 'absolute', left: outer.x, top: outer.y, width: outer.w, height: outer.h, boxSizing: 'border-box' };
   if (kind === 'phone') return <div style={{ ...box, borderRadius: 62, background: '#05060c', boxShadow: '0 30px 80px rgba(0,0,0,0.45), inset 0 0 0 2px #2a2e44' }} />;
   if (kind === 'window') return <div style={{ ...box, borderRadius: 13, background: color.line, boxShadow: '0 28px 70px rgba(0,0,0,0.55)' }} />;
@@ -300,19 +368,19 @@ export const Cursor: React.FC = () => {
   );
 };
 
-/** An expanding ring at every click, plus a soft focus ring on the line while it is typed. */
-export const ClickRipple: React.FC = () => {
+/** An expanding ring at every click, plus (unless `typing` is false) a soft focus ring on the line while it is typed. */
+export const ClickRipple: React.FC<{ typing?: boolean }> = ({ typing = true }) => {
   const { sceneTime, sceneOf: so, toScreen, events, cam, px } = useTake();
   const spans = useMemo(() => {
     const out: { t0: number; t1: number; box: [number, number, number, number] }[] = [];
     for (const e of events.events) {
-      if (e.kind !== 'key') continue;
+      if (e.kind !== 'key' || !typing) continue;
       const prev = out[out.length - 1];
       if (prev && e.t - prev.t1 < 1.5 && prev.box[1] === e.y && prev.box[0] === e.x) prev.t1 = e.t;
       else out.push({ t0: e.t, t1: e.t, box: [e.x, e.y, e.w, e.h] });
     }
     return out;
-  }, [events]);
+  }, [events, typing]);
   const rings: React.ReactNode[] = [];
   events.events.forEach((e, n) => {
     if (e.kind !== 'click') return;
@@ -361,7 +429,7 @@ export const SpeedBadge: React.FC = () => {
   const o = p ? fade(sceneTime, p.sceneFrom, p.sceneTo, 0.15) : 1;
   const label = rate < 2 ? rate.toFixed(1) : String(Math.round(rate));
   const slot = sideSlot(outer, 1);
-  const place: React.CSSProperties = slot ? { left: slot.x, top: slot.y, width: slot.w, boxSizing: 'border-box', justifyContent: 'center' } : { right: W - (area.x + area.w) + 18, top: area.y + 18 };
+  const place: React.CSSProperties = slot ? { left: slot.x, top: slot.y, width: slot.w, boxSizing: 'border-box', justifyContent: 'center' } : { right: W - (area.x + area.w) + 18, top: area.y + CLEAR_TOP };
   return (
     <div style={{ ...pill, position: 'absolute', ...place, fontSize: 30, padding: '10px 18px', display: 'flex', alignItems: 'center', gap: 10, opacity: o }}>
       <svg width={26} height={26} viewBox="0 0 24 24"><path d="M4 5l8 7-8 7V5zm8 0l8 7-8 7V5z" fill={ACCENT} /></svg>
@@ -371,7 +439,7 @@ export const SpeedBadge: React.FC = () => {
 };
 
 /** Real elapsed take time between two marks, ticking in take time so it stays true when the footage is sped up. */
-export const LatencyTimer: React.FC<{ from: string; to: string; label?: string }> = ({ from, to, label = 'Real time' }) => {
+export const LatencyTimer: React.FC<{ from: string; to: string; label?: string; corner?: 'top-left' | 'top-right'; below?: number }> = ({ from, to, label = 'Real time', corner = 'top-left', below = 0 }) => {
   const { takeTime, events, area, outer, sceneOf: so, sceneTime } = useTake();
   const t0 = resolveTime(from, events);
   const t1 = resolveTime(to, events);
@@ -395,7 +463,7 @@ export const LatencyTimer: React.FC<{ from: string; to: string; label?: string }
       </div>
     );
   return (
-    <div style={{ ...pill, position: 'absolute', left: area.x + 18, top: area.y + 18, fontSize: 32, padding: '10px 20px', display: 'flex', alignItems: 'center', gap: 12, fontVariantNumeric: 'tabular-nums', opacity: o, background: done ? DONE : INK }}>
+    <div style={{ ...pill, position: 'absolute', ...(corner === 'top-right' ? { right: W - (area.x + area.w) + 18 } : { left: area.x + 18 }), top: area.y + CLEAR_TOP + below, fontSize: 32, padding: '10px 20px', display: 'flex', alignItems: 'center', gap: 12, fontVariantNumeric: 'tabular-nums', opacity: o, background: done ? DONE : INK }}>
       {icon}
       {label} {v.toFixed(1)} s
     </div>
@@ -417,15 +485,15 @@ export const Callout: React.FC<{ at: number | string; text: string; box?: [numbe
   const pw = text.length * fontSize * 0.54 + 44; // estimated pill width, for keeping it on screen
   const ph = fontSize * 1.25 + 24;
   if (!box) {
-    return <div style={{ ...pill, position: 'absolute', left: area.x + area.w / 2 - pw / 2, top: area.y + 24, fontSize, padding: '12px 22px', opacity: o }}>{text}</div>;
+    return <div style={{ ...pill, position: 'absolute', left: area.x + area.w / 2 - pw / 2, top: area.y + CLEAR_TOP, fontSize, padding: '12px 22px', opacity: o }}>{text}</div>;
   }
   const [bx, by] = toScreen(box[0], box[1]);
   const bw = box[2] * px;
   const bh = box[3] * px;
   const gap = 64;
-  let s = side ?? (by - gap - ph > area.y ? 'top' : 'bottom');
+  let s = side ?? (by - gap - ph > area.y + CLEAR_TOP ? 'top' : 'bottom');
   if (s === 'bottom' && by + bh + gap + ph > SAFE_BOTTOM - 10) s = 'top';
-  const py = s === 'top' ? Math.max(12, by - gap - ph) : by + bh + gap;
+  const py = s === 'top' ? Math.max(area.y + CLEAR_TOP, by - gap - ph) : by + bh + gap;
   const cx = clamp(bx + bw / 2, 20 + pw / 2, W - 20 - pw / 2);
   const ly0 = s === 'top' ? py + ph : py;
   const ly1 = s === 'top' ? by - 6 : by + bh + 6;
@@ -450,8 +518,12 @@ export type ArchStep = { id: string; label: string; at: number | string };
  * A small diagram in the side margin (over the take's lower-left corner when there is no margin). The step
  * whose time most recently passed lights up; the others dim. Edges default to a chain in step order.
  */
-export const ArchPip: React.FC<{ steps: ArchStep[]; edges?: [string, string][]; title?: string; corner?: 'top-left' | 'bottom-left' | 'top-right' | 'bottom-right' }> = ({ steps, edges, title = 'How it works', corner = 'bottom-right' }) => {
-  const { takeTime, events, outer, area, sceneTime } = useTake();
+export const ArchPip: React.FC<{ steps: ArchStep[]; edges?: [string, string][]; title?: string; corner?: 'top-left' | 'bottom-left' | 'top-right' | 'bottom-right'; from?: number | string; to?: number | string }> = ({ steps, edges, title = 'How it works', corner = 'bottom-right', from, to }) => {
+  const { takeTime, events, outer, area, sceneTime, sceneOf: so } = useTake();
+  const s0 = from === undefined ? -1e9 : (so(resolveTime(from, events)) ?? -1e9);
+  const s1 = to === undefined ? 1e9 : (so(resolveTime(to, events)) ?? 1e9);
+  const vis = fade(sceneTime, s0, s1, 0.3);
+  if (vis <= 0) return null;
   const times = steps.map((s) => resolveTime(s.at, events));
   let active = -1;
   times.forEach((t, i) => {
@@ -467,13 +539,13 @@ export const ArchPip: React.FC<{ steps: ArchStep[]; edges?: [string, string][]; 
   const right = corner.endsWith('right');
   const bottom = corner.startsWith('bottom');
   const x = inMargin ? (margin - w) / 2 : right ? area.x + area.w - w - 18 : area.x + 18;
-  const y = inMargin ? outer.y + 10 : bottom ? area.y + area.h - h - 18 : area.y + 18;
+  const y = inMargin ? outer.y + 10 : bottom ? area.y + area.h - h - 18 : area.y + CLEAR_TOP;
   const pos = (i: number) => ({ x: 14, y: top + i * (nodeH + gapY), w: w - 28, h: nodeH });
   const es = edges ?? steps.slice(1).map((s, i) => [steps[i].id, s.id] as [string, string]);
   const idx = (id: string) => steps.findIndex((s) => s.id === id);
   const flow = (sceneTime * 40) % 20;
   return (
-    <div style={{ position: 'absolute', left: x, top: y, width: w, height: h, borderRadius: 16, background: INK, boxShadow: '0 12px 32px rgba(0,0,0,0.45), inset 0 0 0 2px rgba(255,255,255,0.12)', fontFamily: FONT, color: color.ink }}>
+    <div style={{ position: 'absolute', left: x, top: y, width: w, height: h, opacity: vis, borderRadius: 16, background: INK, boxShadow: '0 12px 32px rgba(0,0,0,0.45), inset 0 0 0 2px rgba(255,255,255,0.12)', fontFamily: FONT, color: color.ink }}>
       <div style={{ position: 'absolute', left: 16, top: 12, fontSize: type.small, fontWeight: 600, color: color.muted }}>{title}</div>
       <svg width={w} height={h} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}>
         {es.map(([a, b], n) => {
@@ -501,5 +573,27 @@ export const ArchPip: React.FC<{ steps: ArchStep[]; edges?: [string, string][]; 
         );
       })}
     </div>
+  );
+};
+
+// ---------- the badge in the status line ----------
+/**
+ * The official QNX logo in the blank right end of the tmux status line (the take's `status-right` mark), drawn on
+ * the take so it moves with the camera and never covers the product. Wordmark only, in its own colours.
+ */
+export const StatusBadge: React.FC = () => {
+  const { events, toScreen, px } = useTake();
+  const m = events.events.find((e) => e.kind === 'mark' && e.id === 'status-right');
+  if (!m || m.kind !== 'mark' || !m.box) return null;
+  const [bx, by, bw, bh] = m.box;
+  const [x0, y0] = toScreen(bx, by);
+  const lh = bh * px * 0.74;
+  const lw = (lh * 444) / 154; // the wordmark's box in the logo file (theme.ts brand.qnxLogoBox)
+  return (
+    <OnTake>
+      <div style={{ position: 'absolute', left: x0 + bw * px - lw - bh * px * 0.5, top: y0 + (bh * px - lh) / 2, height: lh, display: 'flex' }}>
+        <QnxLogo height={lh} />
+      </div>
+    </OnTake>
   );
 };
