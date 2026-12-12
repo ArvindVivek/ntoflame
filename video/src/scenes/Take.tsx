@@ -93,6 +93,7 @@ export const Record: React.FC = () => {
       <ArchPip
         title="How it records"
         corner="bottom-right"
+        compact
         from="rec-start"
         to="rec-read"
         steps={[

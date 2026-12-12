@@ -588,7 +588,7 @@ export type ArchStep = { id: string; label: string; at: number | string };
  * A small diagram in the side margin (over the take's lower-left corner when there is no margin). The step
  * whose time most recently passed lights up; the others dim. Edges default to a chain in step order.
  */
-export const ArchPip: React.FC<{ steps: ArchStep[]; edges?: [string, string][]; title?: string; corner?: 'top-left' | 'bottom-left' | 'top-right' | 'bottom-right'; from?: number | string; to?: number | string }> = ({ steps, edges, title = 'How it works', corner = 'bottom-right', from, to }) => {
+export const ArchPip: React.FC<{ steps: ArchStep[]; edges?: [string, string][]; title?: string; corner?: 'top-left' | 'bottom-left' | 'top-right' | 'bottom-right'; from?: number | string; to?: number | string; compact?: boolean }> = ({ steps, edges, title = 'How it works', corner = 'bottom-right', from, to, compact = false }) => {
   const { takeTime, events, outer, area, sceneTime, sceneOf: so } = useTake();
   const s0 = from === undefined ? -1e9 : (so(resolveTime(from, events)) ?? -1e9);
   const s1 = to === undefined ? 1e9 : (so(resolveTime(to, events)) ?? 1e9);
@@ -602,8 +602,9 @@ export const ArchPip: React.FC<{ steps: ArchStep[]; edges?: [string, string][]; 
   const margin = outer.x;
   const inMargin = margin >= 270;
   const w = inMargin ? Math.min(260, margin - 36) : 300;
-  const nodeH = 58;
-  const gapY = 34;
+  // compact: shorter nodes and gaps, so the inset clears a zoomed box near the bottom of the frame
+  const nodeH = compact ? 50 : 58;
+  const gapY = compact ? 20 : 34;
   const top = 58; // room for the title
   const h = top + steps.length * nodeH + (steps.length - 1) * gapY + 18;
   const right = corner.endsWith('right');
