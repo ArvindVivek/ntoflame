@@ -40,9 +40,9 @@ the voice, and checks the length: see `video/README.md`, "Record and rebuild on 
 
 *Picture: The take: the report's tables; zoom on the first wait line, `52.2% [REPLY: waiting on devb-eide] in MsgSend`, "blocked on the disk driver".*
 
-> ntoflame report turns the recording into text, giving every thread state and every wait a share of the samples
-> with a 95 percent range. The largest wait comes first: a message send to devb-eide, the disk driver, blocked
-> 52.2 percent of all samples.
+> ntoflame report turns the recording into text, giving every thread state and wait a share of the samples with
+> a 95 percent range. The largest wait comes first: a message send to devb-eide, the disk driver, blocked 52.2
+> percent of all samples.
 
 ### Scene 4. The flame graph
 
@@ -50,23 +50,23 @@ the voice, and checks the length: see `video/README.md`, "Record and rebuild on 
 
 > The same recording opens as a flame graph in the browser, where blocked time is drawn in blue grey and
 > labelled with the process it waits for. A search for devb-eide lights about two thirds of the samples, and a
-> click on the SQLite function that reads database pages, getPageNormal, shows most of those waits beneath it.
+> click on the function that reads database pages, getPageNormal, shows most of them beneath it.
 
 ### Scene 5. Why QNX
 
 *Picture: Graphic: a read is a MsgSend to devb-eide, so the kernel knows the server; then the register check, 79.7% without the pause, 99.9% after the thread stops.*
 
 > A file read on QNX is a message to the driver, so the kernel records which process each blocked thread waits
-> on, and the agent reads that through the process file system. Registers read while a thread runs were right
-> only 79.7 percent of the time, so the agent pauses each thread until it stops.
+> on, which the agent reads from the process file system. Registers read while a thread runs were right only
+> 79.7 percent of the time, so the agent stops each thread first.
 
 ### Scene 6. Explain
 
 *Picture: The take: `ntoflame explain --live`, with a timer labelled "Live model call"; suggestion 1 with its share checked against the report, and its Try line, which keeps more pages cached.*
 
 > ntoflame explain sends only the text report, not the recording, to a model in a live model call, and checks
-> each suggestion's share against the report. The first of its suggestions is to keep more database pages
-> cached, so that fewer pages are read from the disk.
+> each suggestion's share against the report. Its first suggestion is to keep more database pages cached, so
+> that fewer are read from disk.
 
 ### Scene 7. One change
 
@@ -94,14 +94,14 @@ the voice, and checks the length: see `video/README.md`, "Record and rebuild on 
 
 *Picture: Graphic: "Shares of samples, not timings"; three cards from `evidence/`, 70.0% for a true 70%, 99.9% of waits labelled, and 63% of samples in page reads, under 1% after one change, with the disclosure chip; then the end card with the repository, Apache-2.0, the category and the QNX logo.*
 
-> These are shares of samples, not timings, measured in a QNX 8.0 virtual machine, and each figure here is in
-> the repository's evidence folder. ntoflame is open source under the Apache 2.0 license.
+> These are shares of samples, not timings, measured in a QNX 8.0 virtual machine, and each figure is in the
+> repository's evidence folder. ntoflame is open source under the Apache 2.0 license.
 
 ## Word count and timing
 
-422 spoken words (34, 47, 43, 57, 55, 47, 46, 25, 35, 33 per scene). The placeholder voice (Windows System.Speech, rate -1) read it in 3:12.1; `npm run voice` sped that up by 10
-percent, the most it allows, and the film then ran 2:55.8, under the 2:58 limit, with the take on screen for
-69.6 percent of it. A recorded voice longer than about 3:14 makes `npm run voice` fail: cut words, not pauses.
+411 spoken words (34, 47, 42, 55, 52, 43, 46, 25, 35, 32 per scene). The placeholder voice (Windows System.Speech, rate -1) read it in 3:13.4; `npm run voice` sped that up by 10
+percent, the most it allows, and the film then ran 2:57.0, under the 2:58 limit, with the take on screen for
+70.9 percent of it (69.6 percent at the script timing). A recorded voice longer than about 3:15 makes `npm run voice` fail: cut words, not pauses.
 
 ## Where each spoken number comes from
 

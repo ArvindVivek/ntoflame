@@ -43,7 +43,7 @@ const sWhy = scene('why-qnx');
 const cFile = cue(sWhy, 'A file read');
 const cKernel = cue(sWhy, 'so the kernel records');
 const cRegs = cue(sWhy, 'Registers read while');
-const cPause = cue(sWhy, 'so the agent pauses');
+const cPause = cue(sWhy, 'so the agent stops');
 
 export const WhyQnx: React.FC = () => {
   const frame = useCurrentFrame();
