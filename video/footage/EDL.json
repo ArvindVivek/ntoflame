@@ -1,0 +1,32 @@
+{
+  "scenes": {
+    "instant": [
+      { "from": 0, "to": "pidin-hold", "kind": "action" }
+    ],
+    "record": [
+      { "from": "pidin-hold", "to": "rec-start", "kind": "action" },
+      { "from": "rec-start", "to": "rec-done", "kind": "wait" },
+      { "from": "rec-done", "to": "rec-read", "kind": "action" }
+    ],
+    "report": [
+      { "from": "rec-read", "to": "svg-open", "kind": "action" }
+    ],
+    "graph": [
+      { "from": "svg-open+1", "to": "svg-close", "kind": "action" }
+    ],
+    "explain": [
+      { "from": "svg-close+0.9", "to": "ai-start", "kind": "action" },
+      { "from": "ai-start", "to": "ai-done", "kind": "wait" },
+      { "from": "ai-done", "to": "fix-start", "kind": "action" }
+    ],
+    "change": [
+      { "from": "fix-start", "to": "rec2-start", "kind": "action" },
+      { "from": "rec2-start", "to": "rec2-done", "kind": "wait" },
+      { "from": "rec2-done", "to": "getpage-row+3.4", "kind": "action" }
+    ],
+    "known": [
+      { "from": "spin-rec", "to": "spin-rec-done", "kind": "wait" },
+      { "from": "spin-rec-done", "to": "truth-hold", "kind": "action" }
+    ]
+  }
+}

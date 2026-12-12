@@ -1,14 +1,12 @@
-// Everything entry-specific that is not picture: the timeline, the narration and every number on screen.
-// Each number names the file it came from. All of them are the quiet-machine run of 2026-12-01 (one guest, idle PC);
-// if a number changes, change it here and nowhere else.
-import clipsJson from './generated/clips.json';
+// Everything entry-specific that is not picture: the timeline, the narration and the numbers from evidence/.
+// The film is built on one continuous recording (footage/take.mp4, see video/take/README.md): numbers shown over
+// the take come from its marks (footage/take.events.json); numbers in the graphic scenes come from evidence/ and
+// name their file below. If a number changes, change it here and nowhere else.
 import flamesJson from './generated/flames.json';
 import type { FlameData } from './kit/FlameGraph';
-import type { ClipData } from './kit/Terminal';
 import { withVoice, type SceneSpec } from './kit/timing';
 import voiceTiming from './voice-timing.json';
 
-export const clips = clipsJson as unknown as Record<'record' | 'accuracy' | 'reply' | 'stale' | 'diff', ClipData>;
 export const flames = flamesJson as unknown as Record<'sqliteWall' | 'spinCpu', FlameData>;
 
 export const product = {
@@ -18,71 +16,44 @@ export const product = {
   disclosure: 'QNX 8.0 in a QEMU/KVM virtual machine, not device hardware',
   repo: 'github.com/ArvindVivek/ntoflame',
   license: 'Apache-2.0',
-  category: 'Developer Tooling',
+  category: 'Developer Tooling & Host Tools',
   event: 'QNX Global Hackathon 2026',
 };
 
-// Scene times and words are copied from docs/voiceover-script.md. To re-time a scene, change its
-// start and end here (and the scenes after it); cues inside a scene follow the words automatically.
+// Scene times and words are copied from docs/voiceover-script.md (one paragraph per scene). Take scenes (label '')
+// play their stretch of the take from footage/EDL.json; the tmux status line is their header. To re-time a scene,
+// change its start and end here (and the scenes after it); scripts/take.mjs refits the take to the new lengths.
 const baseScenes: SceneSpec[] = [
   {
-    id: 'problem',
-    label: 'The problem',
+    id: 'instant',
+    label: '',
     start: 0,
-    end: 26,
-    narration:
-      "A test engineer has a QNX target on the bench. One process on it runs far more slowly than expected, and the only evidence so far is a list of running threads that shows nothing unusual. QNX already offers a profiler inside the Momentics IDE, but a single terminal command that produces a flame graph is missing, and ntoflame was written to supply it.",
+    end: 14,
+    narration: 'A SQLite benchmark is running on a QNX 8.0 target, and the right pane keeps reading its thread state with pidin. Each line is true for one instant, but none of them says where the time goes.',
   },
+  { id: 'record', label: '', start: 14, end: 35, narration: 'Momentics profiles QNX programs inside the IDE. ntoflame works from a terminal: one command records the whole run. A small agent on the target samples every thread 499 times a second, and the recording returns to the host with 58,172 samples.' },
+  { id: 'report', label: '', start: 35, end: 50.7, narration: 'The report gives every thread state and every wait a share of the samples, with a 95 percent range. The largest wait comes first: 52.2 percent of all samples were blocked in a message send to devb-eide, the disk driver.' },
+  { id: 'graph', label: '', start: 50.7, end: 70.6, narration: 'The same recording opens as a flame graph in the browser, where blocked time is drawn in blue grey and labelled with the process it waits for. A search for devb-eide lights about two thirds of the samples, and a click on getPageNormal, the SQLite function that reads database pages, shows that most of those waits sit beneath it.' },
   {
-    id: 'demo',
-    label: 'Live on QNX 8.0',
-    start: 26,
-    end: 54,
+    id: 'why-qnx',
+    label: 'Why QNX',
+    start: 70.6,
+    end: 90.4,
     narration:
-      "Here ntoflame is applied to the benchmark that ships with SQLite, running on QNX 8.0. One command copies a small agent to the target over ssh. The agent samples every thread's stack 499 times a second through /proc, and the recording returns to the host; nothing is rebuilt or instrumented. A second command produces a flame graph, in which the width of each box shows its share of the samples.",
+      'A file read on QNX is a message to the driver, so the kernel records which process each blocked thread waits on, and the agent reads that through the process file system. Registers read while a thread runs were right only 79.7 percent of the time, so the agent pauses each thread until it stops.',
   },
-  {
-    id: 'found',
-    label: 'What it found',
-    start: 54,
-    end: 79,
-    narration:
-      "The graph shows SQLite running on the processor in about forty percent of the samples, and blocked in a message send, which on QNX means waiting for another process to reply, in about a third. ntoflame labels each wait with the process being waited on, and for about a quarter of all samples that process was devb-eide, the disk driver.",
-  },
-  {
-    id: 'qnx',
-    label: 'Why this is a QNX tool',
-    start: 79,
-    end: 114,
-    narration:
-      "This labelling depends on QNX itself. File access works by sending a message to a separate server process, so the kernel records which server each blocked thread is waiting for, and the tool reads it directly. A subtlety appeared as well. Reading the registers of a thread on the other processor gave a stale value about one time in five, even after the thread had been paused. The sampler therefore waits until the thread has actually stopped, after which the readings agreed essentially every time.",
-  },
-  {
-    id: 'trust',
-    label: 'Can you trust it?',
-    start: 114,
-    end: 139,
-    narration:
-      "To confirm the figures, ntoflame was checked against a program with a known answer. The test program spends exactly seventy percent of its time in one function, and ntoflame reported 70.0 percent on two processors and 70.6 on one. These runs took place in a QNX 8.0 virtual machine under QEMU, so the figures are shares of samples and not timings.",
-  },
-  {
-    id: 'claude',
-    label: "Claude's suggestion",
-    start: 139,
-    end: 160,
-    narration:
-      "Claude was then asked to read the SQLite profile and suggest a change, and its first suggestion was a larger page cache. After that single change, page reads, which had appeared on over sixty percent of the stacks, nearly vanished, and the whole run needed around sixty percent fewer samples.",
-  },
+  { id: 'explain', label: '', start: 90.4, end: 108.2, narration: "ntoflame explain sends only the text report, not the recording, to a model in a live model call, and checks each suggestion's share against the report. The first of its suggestions is a larger SQLite page cache, so that fewer pages have to be read from the disk." },
+  { id: 'change', label: '', start: 108.2, end: 127.2, narration: 'The benchmark is recorded again with one option changed, a page cache of one hundred thousand pages. ntoflame diff then compares the two recordings function by function: getPageNormal, which reads the pages, falls from 63.0 percent of the samples to 0.7 percent.' },
+  { id: 'before-after', label: 'Before and after', start: 127.2, end: 142.6, narration: 'The two flame graphs show the same benchmark before and after. The second run needed 17,263 samples instead of 58,172, because far fewer pages were read from the disk.' },
+  { id: 'known', label: '', start: 142.6, end: 157.6, narration: "A last test has a known answer: a planted program pinned to one processor spends 70 percent of its time in one function. ntoflame reports 69.4 percent, and the program's own clock measures 70.0 percent." },
   {
     id: 'close',
-    label: 'Close',
-    start: 160,
-    end: 169,
+    label: 'Measured on QNX 8.0',
+    start: 157.6,
+    end: 175.8,
     narration:
-      "ntoflame is open source, and every number in this video is in the evidence folder of the repository. Thank you for watching.",
+      "These are shares of samples, not timings, measured in a QNX 8.0 virtual machine, and each figure here is in the repository's evidence folder. ntoflame is open source under the Apache 2.0 licence.",
   },
-  // Silent end card after the last word.
-  { id: 'outro', label: '', start: 169, end: 174, narration: '' },
 ];
 
 // With a recording (npm run voice), every scene's start and end follow its real voice: see video/README.md.
@@ -94,23 +65,8 @@ export const scene = (id: string): SceneSpec => {
   return s;
 };
 
-// ---- numbers -----------------------------------------------------------------------------------
+// ---- numbers from evidence/ (graphic scenes only) --------------------------------------------------
 export const numbers = {
-  note: 'quiet-machine run of 2026-12-01',
-  sampleRate: { value: 499, source: 'evidence/demo/st1-wall.agent.txt' },
-  sqlite: {
-    samples: 9978,
-    seconds: 20,
-    states: [
-      { label: 'RUNNING', value: 39.1 },
-      { label: 'REPLY', value: 35.3 },
-      { label: 'READY', value: 24.6 },
-      { label: 'MUTEX', value: 1.0 },
-    ],
-    statesSource: 'evidence/demo/st1-wall.report.txt',
-    devb: { percent: 24.0, count: 2393, of: 9978, source: 'evidence/demo/st1-wall.folded.txt' },
-    samplerCpu: { percent: 1.2, source: 'evidence/demo/st1-wall.agent.txt' },
-  },
   staleRead: {
     reads: 2000,
     rows: [
@@ -128,33 +84,21 @@ export const numbers = {
       { label: '1 CPU', value: 70.6, lo: 69.7, hi: 71.5, count: '7,045 of 9,976 samples', source: 'evidence/accuracy/1cpu/summary.md' },
     ],
   },
-  // Claude's first suggestion (a larger page cache), applied once. The page-read share is the run shown in the clip
-  // (63.3% to 0.5%); the whole-run saving is the range over 11 of 13 before/after pairs.
+  // The page-cache change as shares (samples are time, so a sample count depends on how fast the host ran; a
+  // share does not): getPageNormal, the SQLite function that reads a page, in four quiet before/after pairs.
+  // The take's own pair (63.0% to 0.7%) is shown in the take; the card quotes the evidence runs.
   explain: {
     function: 'getPageNormal',
-    before: 63.3,
-    after: 0.5,
-    fewer: { percent: 60, lo: 59.7, hi: 62.1, pairs: 11, of: 13 },
-    stalled: 2, // pairs whose after-run was stretched by a host disk stall
-    source: 'evidence/explain/diff.txt (clip run); evidence/defects/after_bimodal_root_cause.txt (13 pairs)',
+    before: { lo: 61.5, hi: 63.3, mean: 62.55 },
+    after: { lo: 0.3, hi: 0.6 },
+    pairs: 4,
+    source: 'evidence/explain-rerun/diff.txt, explain-rerun-2..4/diff.txt',
   },
   replyLabel: { percent: 99.9, count: '9,963 of 9,971 samples', source: 'evidence/accuracy/2cpu/summary.md' },
   environment: {
     guest: 'QNX 8.0.0 x86_64 guest',
-    uname: 'QNX ntoflame 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64',
     qemu: 'QEMU 10.2.1 with KVM',
     host: 'WSL2 (Ubuntu) on a Windows 11 PC',
     source: 'evidence/accuracy/2cpu/setup.txt',
   },
 };
-
-// Context shown in scene 1, from README.md "Where it fits". No market statistics are shown:
-// neither this repo nor the planning repo's docs/04-market-and-judges.md has a sourced one.
-export const context = {
-  source: 'README.md, "Where it fits"',
-  tools: [{ name: 'System Profiler' }, { name: 'Application Profiler' }, { name: 'pidin' }],
-  gap: 'one command, one flame graph',
-};
-
-// "How it was built", from docs/SUBMISSION.md (facts only; no counts that are not in evidence/).
-export const built = ['C agent on the target', 'TypeScript host on Node', 'probed on the guest first'];

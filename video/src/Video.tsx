@@ -7,24 +7,22 @@ import { LayoutAudit } from './kit/Audit';
 import { fade, FPS } from './kit/theme';
 import { sceneFrames, sceneFrom } from './kit/timing';
 import { Backdrop, Captions, hasVoiceover, Header } from './kit/UI';
-import { S1Problem } from './scenes/S1Problem';
-import { S2Demo } from './scenes/S2Demo';
-import { S3Found } from './scenes/S3Found';
-import { S4Qnx } from './scenes/S4Qnx';
-import { S5Trust } from './scenes/S5Trust';
-import { S6Claude } from './scenes/S6Claude';
-import { Outro, S6Close } from './scenes/S6Close';
+import { BeforeAfter, Close, closeCardAt, WhyQnx } from './scenes/Graphics';
+import { Change, Explain, Graph, Instant, Known, Record, Report } from './scenes/Take';
 
-// Scene id -> picture. `hardIn` / `hardOut` skip the fade where two scenes share a picture.
+// Scene id -> picture. `hardIn` / `hardOut` skip the fade: across the cuts between take paragraphs, into the dive,
+// and between take paragraphs that continue the same stretch of footage.
 const pictures: Record<string, { C: React.FC; hardIn?: boolean; hardOut?: boolean }> = {
-  problem: { C: S1Problem, hardIn: true },
-  demo: { C: S2Demo, hardOut: true },
-  found: { C: S3Found, hardIn: true },
-  qnx: { C: S4Qnx },
-  trust: { C: S5Trust },
-  claude: { C: S6Claude },
-  close: { C: S6Close },
-  outro: { C: Outro, hardOut: true },
+  instant: { C: Instant, hardIn: true, hardOut: true },
+  record: { C: Record, hardIn: true, hardOut: true },
+  report: { C: Report, hardIn: true, hardOut: true },
+  graph: { C: Graph, hardIn: true },
+  'why-qnx': { C: WhyQnx },
+  explain: { C: Explain, hardOut: true },
+  change: { C: Change, hardIn: true },
+  'before-after': { C: BeforeAfter },
+  known: { C: Known },
+  close: { C: Close, hardOut: true },
 };
 
 export const totalFrames = Math.round(scenes[scenes.length - 1].end * FPS);
@@ -40,6 +38,10 @@ export type VideoProps = { captions: 'auto' | 'on' | 'off'; audit?: boolean };
 export const Video: React.FC<VideoProps> = ({ captions, audit }) => {
   const frame = useCurrentFrame();
   const current = scenes.find((s) => frame >= sceneFrom(s) && frame < sceneFrom(s) + sceneFrames(s)) ?? scenes[scenes.length - 1];
+  // Graphic scenes carry the header (take scenes have the tmux status line); it fades in with the scene and
+  // leaves before the end card.
+  const local = frame - sceneFrom(current);
+  const headerOpacity = Math.min(fade(local, 0, 1e9, 9), current.id === 'close' ? 1 - fade(local, closeCardAt - 9, 1e9, 9) : 1);
   const showCaptions = captions === 'on' || (captions === 'auto' && !hasVoiceover);
   return (
     <Backdrop>
@@ -56,7 +58,7 @@ export const Video: React.FC<VideoProps> = ({ captions, audit }) => {
           </Sequence>
         );
       })}
-      {current.label ? <Header product={product.name} label={current.label} target={product.target} /> : null}
+      {current.label ? <Header product={product.name} label={current.label} target={product.target} opacity={headerOpacity} /> : null}
       {showCaptions ? <Captions scenes={scenes} /> : null}
       {audit ? <LayoutAudit rootId="ntoflame-root" /> : null}
       </div>
