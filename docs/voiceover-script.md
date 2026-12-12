@@ -25,8 +25,8 @@ the voice, and checks the length: see `video/README.md`, "Record and rebuild on 
 
 *Picture: The take: `uname` on the target, the SQLite benchmark starts, and the right pane repeats `pidin` for its thread state. Zoom on that line, "one instant at a time". The disclosure chip for the first seconds.*
 
-> A SQLite benchmark is running on a QNX 8.0 target, and the right pane keeps reading its thread state with
-> pidin. Each line is true for one instant, but none of them says where the time goes.
+> A SQLite benchmark is started on a QNX 8.0 target, and the right pane then reads its thread state with pidin.
+> Each line is true for one instant, but none of them says where the time goes.
 
 ### Scene 2. One command
 
@@ -82,7 +82,7 @@ the voice, and checks the length: see `video/README.md`, "Record and rebuild on 
 *Picture: Graphic: the two flame graphs from the take side by side, a divider sweeps; 58,172 and 17,263 samples.*
 
 > The two flame graphs show the same benchmark before and after. The second run needed 17,263 samples instead of
-> 58,172, because far fewer pages were read from the disk.
+> 58,172, with far fewer pages read from the disk.
 
 ### Scene 9. A known answer
 
@@ -96,11 +96,11 @@ the voice, and checks the length: see `video/README.md`, "Record and rebuild on 
 *Picture: Graphic: "Shares of samples, not timings"; three cards from `evidence/`, 70.0% for a true 70%, 99.9% of waits labelled, and 63% of samples in page reads, under 1% after one change, with the disclosure chip; then the end card with the repository, Apache-2.0, the category and the QNX logo.*
 
 > These are shares of samples, not timings, measured in a QNX 8.0 virtual machine, and each figure here is in
-> the repository's evidence folder. ntoflame is open source under the Apache 2.0 licence.
+> the repository's evidence folder. ntoflame is open source under the Apache 2.0 license.
 
 ## Word count and timing
 
-419 spoken words (37, 41, 40, 59, 55, 48, 42, 29, 35, 33 per scene). The placeholder voice (Windows System.Speech, rate -1) read it in 3:12.1; `npm run voice` sped that up by 10
+418 spoken words (37, 41, 40, 59, 55, 48, 42, 28, 35, 33 per scene). The placeholder voice (Windows System.Speech, rate -1) read it in 3:12.1; `npm run voice` sped that up by 10
 percent, the most it allows, and the film then ran 2:55.8, under the 2:58 limit, with the take on screen for
 69.6 percent of it. A recorded voice longer than about 3:14 makes `npm run voice` fail: cut words, not pauses.
 

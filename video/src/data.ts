@@ -29,7 +29,7 @@ const baseScenes: SceneSpec[] = [
     label: '',
     start: 0,
     end: 14,
-    narration: 'A SQLite benchmark is running on a QNX 8.0 target, and the right pane keeps reading its thread state with pidin. Each line is true for one instant, but none of them says where the time goes.',
+    narration: 'A SQLite benchmark is started on a QNX 8.0 target, and the right pane then reads its thread state with pidin. Each line is true for one instant, but none of them says where the time goes.',
   },
   { id: 'record', label: '', start: 14, end: 35, narration: 'Momentics profiles QNX programs inside the IDE. ntoflame works from a terminal: one command records the whole run. A small agent on the target samples every thread 499 times a second, and the recording returns to the host with 58,172 samples.' },
   { id: 'report', label: '', start: 35, end: 50.7, narration: 'The report gives every thread state and every wait a share of the samples, with a 95 percent range. The largest wait comes first: 52.2 percent of all samples were blocked in a message send to devb-eide, the disk driver.' },
@@ -44,7 +44,7 @@ const baseScenes: SceneSpec[] = [
   },
   { id: 'explain', label: '', start: 90.4, end: 108.2, narration: "ntoflame explain sends only the text report, not the recording, to a model in a live model call, and checks each suggestion's share against the report. The first of its suggestions is a larger SQLite page cache, so that fewer pages have to be read from the disk." },
   { id: 'change', label: '', start: 108.2, end: 127.2, narration: 'The benchmark is recorded again with one option changed, a page cache of one hundred thousand pages. ntoflame diff then compares the two recordings function by function: getPageNormal, which reads the pages, falls from 63.0 percent of the samples to 0.7 percent.' },
-  { id: 'before-after', label: 'Before and after', start: 127.2, end: 142.6, narration: 'The two flame graphs show the same benchmark before and after. The second run needed 17,263 samples instead of 58,172, because far fewer pages were read from the disk.' },
+  { id: 'before-after', label: 'Before and after', start: 127.2, end: 142.6, narration: 'The two flame graphs show the same benchmark before and after. The second run needed 17,263 samples instead of 58,172, with far fewer pages read from the disk.' },
   { id: 'known', label: '', start: 142.6, end: 157.6, narration: "A last test has a known answer: a planted program pinned to one processor spends 70 percent of its time in one function. ntoflame reports 69.4 percent, and the program's own clock measures 70.0 percent." },
   {
     id: 'close',
@@ -52,7 +52,7 @@ const baseScenes: SceneSpec[] = [
     start: 157.6,
     end: 175.8,
     narration:
-      "These are shares of samples, not timings, measured in a QNX 8.0 virtual machine, and each figure here is in the repository's evidence folder. ntoflame is open source under the Apache 2.0 licence.",
+      "These are shares of samples, not timings, measured in a QNX 8.0 virtual machine, and each figure here is in the repository's evidence folder. ntoflame is open source under the Apache 2.0 license.",
   },
 ];
 
