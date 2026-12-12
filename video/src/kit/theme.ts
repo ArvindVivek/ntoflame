@@ -36,6 +36,7 @@ export const band = {
   headerH: 60,
   contentTop: 116,
   contentBottom: 900,
+  stageBottom: 929, // on the take, the stage runs from the top of the frame to here (STAGE in kit/demo.tsx)
   captionTop: 916,
   captionBottom: 1056,
 };

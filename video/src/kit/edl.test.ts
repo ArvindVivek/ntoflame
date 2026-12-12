@@ -92,9 +92,89 @@ test("mark ids resolve to their take times", () => {
   close(f.pieces[1].rate, 5.75);
 });
 
+test("a mark id may carry an offset in seconds, kept inside the take", () => {
+  assert.equal(resolveTime("ai-done+4", take), 13.25);
+  assert.equal(resolveTime("ai-start-0.5", take), 3);
+  assert.equal(resolveTime("ai-start-10", take), 0);
+  assert.equal(resolveTime("ai-done+200", take), 120);
+  assert.throws(() => resolveTime("nope+1", take), /unknown mark "nope"/);
+});
+
 test("an unknown mark id throws a clear error", () => {
   assert.throws(() => resolveTime("nope", take), /unknown mark "nope".*ai-start, ai-done/);
   const f = fitSegments([A(0, "nope")], 5, take, "p2");
   assert.equal(f.ok, false);
   assert.match(f.problem!, /scene p2: unknown mark "nope"/);
+});
+
+test("a fixed segment never speeds up: too little room fails", () => {
+  const f = fitSegments([{ from: 0, to: 10, kind: "action", fixed: true }], 9, take, "p5");
+  assert.equal(f.ok, false);
+  assert.match(f.problem!, /scene p5 has 1.0 s more fixed \(1.0x\) footage/);
+});
+
+test("a fixed segment runs on toward until before anything slows or holds", () => {
+  const f = fitSegments([A(0, 2), { from: 2, to: 10, kind: "action", fixed: true, until: 14 }], 13, take);
+  assert.equal(f.ok, true);
+  close(f.pieces[0].rate, 1);
+  close(f.pieces[1].rate, 1);
+  close(f.pieces[1].takeTo, 13);
+  close(f.holdSeconds, 0);
+  contiguous(f.pieces, 13);
+});
+
+test("past until, a fixed-only scene holds up to 1.5 s", () => {
+  const f = fitSegments([{ from: 2, to: 10, kind: "action", fixed: true, until: 11 }], 10, take);
+  assert.equal(f.ok, true);
+  close(f.pieces[0].takeTo, 11);
+  close(f.holdSeconds, 1);
+  const g = fitSegments([{ from: 2, to: 10, kind: "action", fixed: true, until: 11 }], 12, take, "p3");
+  assert.equal(g.ok, false);
+  assert.match(g.problem!, /scene p3 is 3.0 s longer than its fixed footage/);
+});
+
+test("with fixed footage the flexible stretches still obey their limits", () => {
+  const f = fitSegments([Wt(0, 24), { from: 24, to: 30, kind: "action", fixed: true }], 10, take);
+  assert.equal(f.ok, true);
+  close(f.pieces[0].rate, 6);
+  close(f.pieces[1].rate, 1);
+  const g = fitSegments([A(0, 4), { from: 4, to: 10, kind: "action", fixed: true }], 9, take, "p7");
+  assert.equal(g.ok, false);
+  assert.match(g.problem!, /scene p7 has .* too much action footage/);
+});
+
+test("a mark may carry a value read from the screen", () => {
+  const ev: TakeEvents = { ...take, events: [{ t: 1, kind: "mark", id: "job1", value: "11:40:59.671" }] };
+  assert.equal(resolveTime("job1", ev), 1);
+});
+
+test("a fixed segment starts earlier toward since once until is used up", () => {
+  const f = fitSegments([{ from: 5, to: 10, kind: "action", fixed: true, until: 11, since: 2 }], 8, take);
+  assert.equal(f.ok, true);
+  close(f.pieces[0].takeFrom, 3);
+  close(f.pieces[0].takeTo, 11);
+  close(f.pieces[0].rate, 1);
+  close(f.holdSeconds, 0);
+  const g = fitSegments([{ from: 5, to: 10, kind: "action", since: 2 }], 8, take, "p5");
+  assert.equal(g.ok, false);
+  assert.match(g.problem!, /"since" needs "fixed"/);
+});
+
+test("a freeze holds a stretch's last frame as a rate-0 piece and counts as fixed time", () => {
+  const f = fitSegments([{ from: 2, to: 10, kind: "action", fixed: true, freeze: 0.333 }, { from: 10, to: 14, kind: "action", fixed: true, until: 20 }], 13, take);
+  assert.equal(f.ok, true);
+  assert.equal(f.pieces.length, 3);
+  assert.deepEqual([f.pieces[1].takeFrom, f.pieces[1].takeTo, f.pieces[1].rate], [10, 10, 0]);
+  close(f.pieces[1].sceneTo - f.pieces[1].sceneFrom, 0.333);
+  close(f.pieces[2].takeTo, 14 + (13 - 0.333 - 12)); // the second stretch runs on by what is left
+  contiguous(f.pieces, 13);
+});
+
+test("a freeze over 12 frames, or with until, fails", () => {
+  const f = fitSegments([{ from: 2, to: 10, kind: "action", fixed: true, freeze: 0.5 }], 8.5, take, "p3");
+  assert.equal(f.ok, false);
+  assert.match(f.problem!, /scene p3: a freeze of 0.5 s is outside/);
+  const g = fitSegments([{ from: 2, to: 10, kind: "action", fixed: true, until: 12, freeze: 0.3 }], 8.3, take, "p3");
+  assert.equal(g.ok, false);
+  assert.match(g.problem!, /cannot have "until"/);
 });

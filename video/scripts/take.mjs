@@ -74,6 +74,18 @@ export async function runTake() {
         if (!fit.ok) problems.push(fit.problem);
         else console.log(`  ${id.padEnd(8)} ${lengths[id].toFixed(1).padStart(5)} s: ${fit.pieces.map((p) => `${p.takeFrom.toFixed(1)}-${p.takeTo.toFixed(1)} ${p.kind} ${p.rate.toFixed(2)}x`).join(', ')}${fit.holdSeconds ? `, hold ${fit.holdSeconds.toFixed(1)} s` : ''}`);
       }
+      // One take, in order (doc 15 section 7): across the scenes, in film order, no stretch starts before the
+      // previous one ends, so no moment of the take is shown twice or out of order.
+      let prev = null;
+      for (const sc of loadScenes()) {
+        const fit = take.fits[sc.id];
+        if (!fit?.ok) continue;
+        for (const p of fit.pieces) {
+          if (prev && p.takeFrom < prev.takeTo - 0.001)
+            problems.push(`scene ${sc.id} shows take ${p.takeFrom.toFixed(2)} s, before the end of what ${prev.scene} shows (${prev.takeTo.toFixed(2)} s): the stretches must run in take order`);
+          prev = { takeTo: p.takeTo, scene: sc.id };
+        }
+      }
       if (problems.length) fail(`the take does not fit the scenes:\n  ${problems.join('\n  ')}`);
     } else {
       console.log('take: no footage/EDL.json yet, so no scene shows the take');

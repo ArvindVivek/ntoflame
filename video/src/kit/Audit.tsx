@@ -5,7 +5,8 @@
 //   - text that spills out of its own box (a line that did not fit)
 //   - two visible texts that overlap
 // Add data-audit="skip" to a subtree that is deliberately clipped or layered (a terminal, a scrolling ledger),
-// and data-audit="chrome" to the header, captions and rule, which sit outside the content band.
+// and data-audit="chrome" to the header, captions and rule, which sit outside the content band. Text inside
+// data-audit="take" (overlays on the take) is held to the stage instead: y 0..929, the side margins as usual.
 import React, { useEffect } from 'react';
 import { useCurrentFrame } from 'remotion';
 import { band, space, W } from './theme';
@@ -23,6 +24,7 @@ const opacityOf = (start: Element | null) => {
 };
 const skipped = (el: Element) => !!el.closest('[data-audit="skip"]');
 const chrome = (el: Element) => !!el.closest('[data-audit="chrome"]');
+const onTake = (el: Element) => !!el.closest('[data-audit="take"]');
 
 function textRect(el: Element, o: DOMRect): R | null {
   let rect: R | null = null;
@@ -55,7 +57,9 @@ export function auditFrame(root: HTMLElement, frame: number): string[] {
     const cs = getComputedStyle(el);
     if (parseFloat(cs.fontSize) < 28 - 0.01) out.push(`small text ${cs.fontSize}: "${txt}"`);
     if (r.l < space.margin - 2 || r.r > W - space.margin + 2) out.push(`outside the side margins (${Math.round(r.l)}..${Math.round(r.r)}): "${txt}"`);
-    if (!chrome(el) && (r.t < band.contentTop - 2 || r.b > band.contentBottom + 2)) out.push(`outside the content band (y ${Math.round(r.t)}..${Math.round(r.b)}): "${txt}"`);
+    if (onTake(el)) {
+      if (r.t < -2 || r.b > band.stageBottom + 2) out.push(`outside the stage (y ${Math.round(r.t)}..${Math.round(r.b)}): "${txt}"`);
+    } else if (!chrome(el) && (r.t < band.contentTop - 2 || r.b > band.contentBottom + 2)) out.push(`outside the content band (y ${Math.round(r.t)}..${Math.round(r.b)}): "${txt}"`);
     if (el instanceof HTMLElement && cs.display !== 'inline' && el.scrollWidth > el.clientWidth + 1 && cs.overflow === 'visible') out.push(`text spills out of its box (${el.scrollWidth} > ${el.clientWidth}): "${txt}"`);
     items.push({ el, r, txt });
   }
