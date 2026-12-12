@@ -9,6 +9,7 @@
 #   br_click                  press and release the left button, logging a "click" event
 #   br_key KEY / br_type TEXT keys into the page (xdotool names: Escape, Return)
 #   br_close                  raise the terminal over the window again and give the keyboard back to it
+#   br_behind                 raise the terminal and prove from a grabbed frame that it is on top
 #
 # DevTools (cdp.mjs) is used only to load pages and read element positions; every hover, click and key in
 # the take comes from the X pointer and keyboard, as a person's would.
@@ -60,6 +61,20 @@ br_open() {
   # The pointer is on the page from the first frame of the visit: log where it rests.
   _take_event "$(printf '"kind":"move","x":%d,"y":%d' "$BR_X" "$BR_Y")"
   sleep 0.15
+}
+
+# Puts the terminal back over the browser and proves it from a grabbed frame (the terminal is dark, the blank
+# page is white). Chromium in kiosk mode can finish going full screen after br_start has raised the terminal,
+# and on a bare X server that leaves its blank page on top: the 2026-12-11 15:22 take lost its first 255 s so.
+br_behind() {
+  local i m
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    _x xdotool windowraise "$TAKE_WID" windowfocus "$TAKE_WID"
+    sleep 0.5
+    m=$(ffmpeg -hide_banner -loglevel error -nostdin -f x11grab -video_size "${TAKE_W}x${TAKE_H}" -i "$TAKE_DISPLAY"       -frames:v 1 -vf scale=64:36,format=gray -f rawvideo - 2>/dev/null | od -An -v -tu1 | awk '{ for (i = 1; i <= NF; i++) { s += $i; n++ } } END { printf "%d", n ? s / n : 255 }')
+    [ "${m:-255}" -lt 80 ] && { take_log "terminal on top (mean $m, try $i)"; return 0; }
+  done
+  take_die "the browser stays over the terminal (mean $m)"
 }
 
 br_close() {

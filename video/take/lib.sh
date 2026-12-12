@@ -24,7 +24,7 @@ TAKE_LIB_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 : "${TAKE_OUT:=$TAKE_LIB_DIR/../footage}"   # take.mp4 and take.events.json go here
 : "${RUN_DIR:=$HOME/qnx/ntoflame}"          # the shells in the take start here (the built product)
 : "${TAKE_CRF:=16}"                          # final encode quality (lower = better, bigger)
-: "${TAKE_MAX_MB:=100}"                      # the final encode is redone at a higher CRF until it is under this
+: "${TAKE_MAX_MB:=60}"                       # the final encode is redone at a higher CRF until it is under this
 # Theme. TAKE_PALETTE holds the 16 ANSI colours, 0-15, as #rrggbb.
 : "${TAKE_FONT:=JetBrains Mono}"
 : "${TAKE_FONT_SIZE:=22}"
@@ -294,9 +294,11 @@ take_wait_for() {
 }
 
 # Row (0-based, visible screen) and text extent of the last visible line of <pane> matching <regex>:
-# prints "row first_col ncols", or nothing.
+# prints "row first_col ncols", or nothing. Regexes reach awk through the environment: awk -v would
+# turn \( or \[ into a bare ( or [.
 _take_find_line() {
-  tm capture-pane -p -t "$1" | awk -v re="$2" '
+  tm capture-pane -p -t "$1" | RE="$2" awk '
+    BEGIN { re = ENVIRON["RE"] }
     $0 ~ re { found = 1; r = NR - 1; line = $0 }
     END { if (!found) exit 1; sub(/[ \t]+$/, "", line); m = match(line, /[^ ]/); print r, m - 1, length(line) - (m - 1) }'
 }
@@ -316,7 +318,8 @@ take_mark() {
         read -r r c n <<<"$f"
         box=$(take_cellbox "$2" "$c" "$r" "$n" 1); shift 3 ;;
       --block)
-        rows=$(tm capture-pane -p -t "$2" | awk -v a="$3" -v b="$4" '
+        rows=$(tm capture-pane -p -t "$2" | RA="$3" RB="$4" awk '
+          BEGIN { a = ENVIRON["RA"]; b = ENVIRON["RB"] }
           { L[NR] = $0 }
           $0 ~ a { s = NR; e = 0 }
           s && $0 ~ b { e = NR }
