@@ -30,6 +30,8 @@ const typedZoom = (id: string, hold = 2.5): Zoom => {
 // Take geometry measured on footage/take.mp4: the tmux pane divider is the column at x 2133 to 2135; the status
 // line is the first 43 px row at y 24, blank between the session name and the guest name (x 2080 on).
 const SPLIT = 2134;
+// Column 0 of each pane: the left pane's text starts at x 24 (the xterm border), the right pane's at 2145.
+const COLS = [0, SPLIT];
 const STATUS: StatusDock = { y: 24, h: 43, maxX: 2050 };
 /** A zoom box that runs from the status line down to the bottom of a mark, so the status line stays in view. */
 const withStatus = (id: string): Box => {
@@ -71,7 +73,7 @@ const Sweep: React.FC<{ mark: string; dur?: number }> = ({ mark, dur = 0.7 }) =>
 // ---------- P1: one instant at a time ----------
 export const Instant: React.FC = () => (
   <DemoTake scene="instant">
-    <Camera zooms={[{ at: 'uname', hold: 2.5 }, typedZoom('uname', 2.5), { at: 'pidin-live', scale: 2.2, hold: 3.2 }]} />
+    <Camera cols={COLS} zooms={[{ at: 'uname', hold: 2.5 }, typedZoom('uname', 2.5), { at: 'pidin-live', scale: 2.2, hold: 3.2 }]} />
     <PaneDim split={SPLIT} top={STATUS.y + STATUS.h} />
     <StatusBadge />
     <StageDisclosure from={0} to={4.6} />
@@ -85,7 +87,7 @@ export const Record: React.FC = () => {
   const r0 = T('rec-start');
   return (
     <DemoTake scene="record">
-      <Camera zooms={[{ at: k.t, box: k.box, hold: 2.5 }, { at: 'rec-done', hold: 2.6 }]} />
+      <Camera cols={COLS} zooms={[{ at: k.t, box: k.box, hold: 2.5 }, { at: 'rec-done', hold: 3 }]} />
       <PaneDim split={SPLIT} top={STATUS.y + STATUS.h} />
       <StatusBadge />
       <SpeedBadge />
@@ -103,7 +105,7 @@ export const Record: React.FC = () => {
           { id: 'back', label: 'recording to host', at: 'rec-done' },
         ]}
       />
-      <Callout at="rec-done" text={`${value('rec-done')} samples, 499 a second`} hold={2.6} row={583} />
+      <Callout at="rec-done" text={`${value('rec-done')} samples, 499 a second`} hold={3} row={583} />
     </DemoTake>
   );
 };
@@ -111,10 +113,10 @@ export const Record: React.FC = () => {
 // ---------- P3: the report; the dive starts on its disk-wait line ----------
 export const Report: React.FC = () => (
   <DemoTake scene="report">
-    <Camera openOn="rec-done" openHold={0.6} zooms={[typedZoom('rec-read', 2.2), typedZoom('svg', 2.2), { at: 'wait-first', hold: 4 }]} diveOut="wait-first" />
+    <Camera cols={COLS} openOn="rec-done" openHold={0.6} zooms={[typedZoom('rec-read', 2.2), typedZoom('svg', 2.2), { at: 'wait-first', hold: 5 }]} diveOut="wait-first" />
     <PaneDim split={SPLIT} top={STATUS.y + STATUS.h} />
     <StatusBadge />
-    <Callout at="wait-first" text="blocked on the disk driver" hold={3} row={970} x={507} />
+    <Callout at="wait-first" text="blocked on the disk driver" hold={4.4} row={970} x={507} />
   </DemoTake>
 );
 
@@ -133,7 +135,7 @@ export const Graph: React.FC = () => (
 // ---------- P6: a live model call proposes one change ----------
 export const Explain: React.FC = () => (
   <DemoTake scene="explain">
-    <Camera zooms={[typedZoom('svg-close', 2.5), { at: 'sug-head', hold: 2.6 }, { at: 'sug-try+2.6', box: withStatus('sug-try'), hold: 3 }, typedZoom('ai-hold', 5)]} />
+    <Camera cols={COLS} zooms={[typedZoom('svg-close', 2.5), { at: 'sug-head', hold: 2.6 }, { at: 'sug-try+2.6', box: withStatus('sug-try'), hold: 3 }, typedZoom('ai-hold', 5)]} />
     <PaneDim split={SPLIT} top={STATUS.y + STATUS.h} />
     <StatusBadge />
     <SpeedBadge />
@@ -148,13 +150,13 @@ export const Change: React.FC = () => {
   const [before, after] = value('getpage-row').split(/\s+/);
   return (
     <DemoTake scene="change">
-      <Camera openOn="fix-start" openHold={2.6} zooms={[{ at: 'rec2-done', hold: 2.5 }, { at: 'counts', hold: 2.5 }, { at: 'getpage-row', hold: 3.2 }]} />
+      <Camera cols={COLS} openOn="fix-start" openHold={2.6} zooms={[{ at: 'rec2-done', hold: 2.5 }, { at: 'counts', hold: 2.5 }, { at: 'getpage-row', hold: 3.9 }]} />
       <PaneDim split={SPLIT} top={STATUS.y + STATUS.h} />
       <StatusBadge />
       <SpeedBadge />
       <Sweep mark="fix-start" />
       <Callout at="fix-start" text="one change" hold={2.4} row={712} />
-      <Callout at="getpage-row" text={`${before} to ${after}`} hold={3.2} row={1314} x={1100} />
+      <Callout at="getpage-row" text={`${before} to ${after}`} hold={3.8} row={1314} x={1100} />
     </DemoTake>
   );
 };
@@ -164,7 +166,7 @@ export const Known: React.FC = () => {
   const share = value('spin-report').split(/\s+/)[0] ?? '';
   return (
     <DemoTake scene="known">
-      <Camera zooms={[{ at: 'spin-rec-done', hold: 2.5 }, { at: 'spin-report', hold: 3 }, { at: 'truth', hold: 3 }]} />
+      <Camera cols={COLS} zooms={[{ at: 'spin-rec-done', hold: 2.5 }, { at: 'spin-report', hold: 3 }, { at: 'truth', hold: 3 }]} />
       <PaneDim split={SPLIT} top={STATUS.y + STATUS.h} />
       <StatusBadge />
       <SpeedBadge />

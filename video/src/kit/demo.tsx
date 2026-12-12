@@ -97,6 +97,12 @@ export type Zoom = { at: number | string; box?: [number, number, number, number]
 export type CameraProps = {
   auto?: boolean;
   zooms?: Zoom[];
+  /**
+   * Terminal takes: the take x of each pane's column 0 (left edge first). A zoom then keeps the column 0 of the
+   * box's pane at the view's left edge and crops the line's tail, so a line never starts mid-word; the dive keeps
+   * that left edge as it pushes in.
+   */
+  cols?: number[];
   /** The dive, first half: over the scene's last DIVE_OUT seconds the camera keeps pushing into this mark's box. */
   diveOut?: string;
   /** The dive, second half: the scene opens close on this mark's box and springs out to the whole take. */
@@ -132,8 +138,12 @@ function boxScale(w: number, h: number, ev: TakeEvents, max = 2.2) {
   return clamp(Math.min((0.8 * ev.width) / Math.max(1, w), (0.75 * ev.height) / Math.max(1, h)), Math.min(LINE_S, max), max);
 }
 /** The camera on a box at scale s; a box wider than the view keeps its left end (where a line starts) in view. */
-function boxCam(b: readonly number[], s: number, ev: TakeEvents): Cam {
+function boxCam(b: readonly number[], s: number, ev: TakeEvents, cols?: number[]): Cam {
   const vw = ev.width / s;
+  if (cols?.length) {
+    const a = Math.max(0, ...cols.filter((c) => c <= b[0]));
+    return { cx: a + vw / 2, cy: b[1] + b[3] / 2, s };
+  }
   const cx = b[2] > vw * 0.98 ? b[0] - 0.01 * vw + vw / 2 : b[0] + b[2] / 2;
   return { cx, cy: b[1] + b[3] / 2, s };
 }
@@ -149,7 +159,7 @@ function cameraKeys(props: CameraProps | null, pieces: Piece[], ev: TakeEvents):
       if (t === null) continue;
       const mark = markOf(z.at, ev);
       const box = z.box ?? (mark?.kind === 'mark' ? mark.box : undefined);
-      const cam = box ? boxCam(box, z.scale ?? boxScale(box[2], box[3], ev), ev) : { cx: full.cx, cy: full.cy, s: z.scale ?? ZOOM };
+      const cam = box ? boxCam(box, z.scale ?? boxScale(box[2], box[3], ev), ev, props.cols) : { cx: full.cx, cy: full.cy, s: z.scale ?? ZOOM };
       targets.push({ t, last: t, cam, hold: Math.max(MIN_HOLD, z.hold ?? MIN_HOLD) });
     }
   } else if (props.auto) {
@@ -164,7 +174,7 @@ function cameraKeys(props: CameraProps | null, pieces: Piece[], ev: TakeEvents):
         continue;
       }
       if (e.kind === 'click') targets.push({ t, last: t, cam: { cx: e.x, cy: e.y, s: ZOOM }, hold: MIN_HOLD });
-      if (e.kind === 'mark' && e.box) targets.push({ t, last: t, cam: boxCam(e.box, boxScale(e.box[2], e.box[3], ev), ev), hold: MIN_HOLD });
+      if (e.kind === 'mark' && e.box) targets.push({ t, last: t, cam: boxCam(e.box, boxScale(e.box[2], e.box[3], ev), ev, props.cols), hold: MIN_HOLD });
     }
   }
   let open: Cam | null = null;
@@ -172,7 +182,7 @@ function cameraKeys(props: CameraProps | null, pieces: Piece[], ev: TakeEvents):
     const m = ev.events.find((e) => e.kind === 'mark' && e.id === props.openOn);
     const b = m?.kind === 'mark' ? m.box : undefined;
     if (b) {
-      open = boxCam(b, props.openScale ?? boxScale(b[2], b[3], ev), ev);
+      open = boxCam(b, props.openScale ?? boxScale(b[2], b[3], ev), ev, props.cols);
       targets.push({ t: 0, last: 0, cam: open, hold: Math.max(0, (props.openHold ?? MIN_HOLD) - SETTLE) });
     }
   }
@@ -204,11 +214,20 @@ function cameraKeys(props: CameraProps | null, pieces: Piece[], ev: TakeEvents):
   return keys;
 }
 
-function camAt(keys: CamKey[], frame: number, tw: number, th: number): Cam {
+function camAt(keys: CamKey[], frame: number, tw: number, th: number, anchored = false): Cam {
   let from: Cam = keys[0];
   let to: Cam = keys[0];
   let t0 = 0;
-  const mix = (a: Cam, b: Cam, p: number): Cam => ({ cx: a.cx + (b.cx - a.cx) * p, cy: a.cy + (b.cy - a.cy) * p, s: a.s * Math.pow(b.s / a.s, p) });
+  // Anchored (terminal): blend the view's left edge, not its centre, so a move between two views that both start at
+  // column 0 keeps column 0 in view the whole way (a centre blend under a changing zoom swings the edge inward).
+  const mix = (a: Cam, b: Cam, p: number): Cam => {
+    const s = a.s * Math.pow(b.s / a.s, p);
+    const cy = a.cy + (b.cy - a.cy) * p;
+    if (!anchored) return { cx: a.cx + (b.cx - a.cx) * p, cy, s };
+    const la = a.cx - tw / (2 * a.s);
+    const lb = b.cx - tw / (2 * b.s);
+    return { cx: la + (lb - la) * p + tw / (2 * s), cy, s };
+  };
   let fast = false;
   const prog = (f: number) => spring({ frame: f, fps: FPS, config: fast ? FAST : SPRING });
   for (let k = 1; k < keys.length && keys[k].at * FPS <= frame; k++) {
@@ -222,13 +241,15 @@ function camAt(keys: CamKey[], frame: number, tw: number, th: number): Cam {
 const FAST = { damping: 200, stiffness: 240 };
 
 /** The push at the end of a diveOut scene: the scale grows (ease-in) toward the box centre. */
-function diveOutCam(c: Cam, box: [number, number, number, number] | undefined, p: number, tw: number, th: number): Cam {
+function diveOutCam(c: Cam, box: [number, number, number, number] | undefined, p: number, tw: number, th: number, anchored = false): Cam {
   if (!box || p <= 0) return c;
   const e = p * p * p;
   const q = Math.min(1, 2 * p);
-  const tx = box[0] + box[2] / 2;
+  const s = c.s * (1 + 4 * e);
   const ty = box[1] + box[3] / 2;
-  return clampCam({ cx: c.cx + (tx - c.cx) * q, cy: c.cy + (ty - c.cy) * q, s: c.s * (1 + 4 * e) }, tw, th);
+  // Anchored (terminal): the view's left edge stays where it is, so the line's first column stays on screen.
+  const tx = anchored ? c.cx - tw / (2 * c.s) + tw / (2 * s) : box[0] + box[2] / 2;
+  return clampCam({ cx: anchored ? tx : c.cx + (tx - c.cx) * q, cy: c.cy + (ty - c.cy) * q, s }, tw, th);
 }
 
 // ---------- context ----------
@@ -270,12 +291,12 @@ export const DemoTake: React.FC<{ scene?: string; fit?: Fit; frame?: FrameKind; 
   const sceneTime = f / FPS;
   const { take, rate } = takeAt(fit.pieces, sceneTime);
   const total = fit.pieces[fit.pieces.length - 1].sceneTo + fit.holdSeconds;
-  let cam = camAt(keys, f, ev.width, ev.height);
+  let cam = camAt(keys, f, ev.width, ev.height, !!camProps?.cols?.length);
   // The dive: blur and a warm flash over the last frames of the diveOut scene and the first of the diveIn scene.
   let veil = 0;
   if (camProps?.diveOut) {
     const m = ev.events.find((e) => e.kind === 'mark' && e.id === camProps.diveOut);
-    cam = diveOutCam(cam, m?.kind === 'mark' ? m.box : undefined, clamp((sceneTime - (total - DIVE_OUT)) / DIVE_OUT, 0, 1), ev.width, ev.height);
+    cam = diveOutCam(cam, m?.kind === 'mark' ? m.box : undefined, clamp((sceneTime - (total - DIVE_OUT)) / DIVE_OUT, 0, 1), ev.width, ev.height, !!camProps.cols?.length);
     veil = Math.max(veil, clamp((f - (total * FPS - DIVE_BLUR)) / DIVE_BLUR, 0, 1));
   }
   if (camProps?.diveIn) veil = Math.max(veil, clamp(1 - f / DIVE_BLUR, 0, 1));
