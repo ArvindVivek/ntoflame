@@ -20,7 +20,7 @@ after it for 2026-12-01 are current. Security
 fixes after review are in: escaped control characters in text output, labeled AI lines in
 explain, no shell for speedscope on Windows, a fresh agent in a private directory per record.
 
-**2026-12-11: the video is now "The dive"**, built on one real take recorded on the guest (`video/footage/`, committed; 317.6 s, 30.7 MB; 2:55.8 on the placeholder voice, take scenes 69.6 %, 419 words; `video/src/voice-timing.json` is `{}`). The earlier cut's draft MP4 is removed; the screenshots, the Devpost gallery and the submission text are from this cut; the deviations from the plan and their reasons are in `video/take/README.md`. The Mac steps are unchanged: record the voice, `npm run voice`, `npm run render` (`video/README.md`).
+**2026-12-11: the video is now "The dive"**, built on one real take recorded on the guest (`video/footage/`, committed; 317.6 s, 30.7 MB; 2:57.0 on the placeholder voice, take scenes 70.9 %, 411 words; `video/src/voice-timing.json` is `{}`). The earlier cut's draft MP4 is removed; the screenshots, the Devpost gallery and the submission text are from this cut; the deviations from the plan and their reasons are in `video/take/README.md`. The Mac steps are unchanged: record the voice, `npm run voice`, `npm run render` (`video/README.md`).
 
 **Status 2026-12-02: the Windows phase is finished; resume on the Mac.** The QNX work and the demo
 video are done. The no-voice draft of that cut (2:54, since removed) included the fixes from the
