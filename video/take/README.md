@@ -150,6 +150,14 @@ rehearsing against the guest, for the reason given.
   profiles inside the IDE and ntoflame from a terminal, opens paragraph 2, which shows the terminal.
 - **The close card quotes page reads as a share** (63 % of samples, under 1 % after one change, four pairs),
   not "60 % fewer samples": a count of samples is a length of time, which the film does not quote.
+- **Zooms on text never go below 1.75x.** The terminal lines here run up to 101 columns (2,100 of the take's
+  2,880 px), and fitting a whole line left its 43 px row 28 to 35 px tall on the 1,651 px stage, under the
+  40 px a zoom target needs. At 1.75x a row is 43 px; a line wider than the view keeps its left end in view
+  (the command or the label), and a callout's outline is clipped to what the camera shows. The search view of
+  the flame graph is the one wide shot (1.15x), because it has to show every lit leaf.
+- **Paragraph 6 shows one callout at a time.** The two marks of the model's reply land 12 ms apart, so the
+  second zoom and callout ("one change proposed") start 2.6 s after `sug-try` (`"sug-try+2.6"`); together they
+  were three overlays and the second pill sat on the first boxed line.
 
 Kit changes taken from the other entries' films while building this one: mark offsets (`"svg-open+1"`),
 `since`, short freezes and the stage rule in the layout audit (from `replug-qnx`), the take-order check in

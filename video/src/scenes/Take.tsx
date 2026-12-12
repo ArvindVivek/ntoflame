@@ -27,6 +27,13 @@ const typedZoom = (id: string, hold = 2.5): Zoom => {
   return { at: k.t, box: k.box, hold };
 };
 
+/** The first terminal row (43 take px) of a mark's box: the line a callout points at in a multi-line block. */
+const firstRow = (id: string): Box => {
+  const m = ev?.events.find((e) => e.kind === 'mark' && e.id === id);
+  const b = m?.kind === 'mark' && m.box ? m.box : [0, 0, 1, 1];
+  return [b[0], b[1], b[2], 43];
+};
+
 /** The disclosure chip inside the stage, near its bottom edge (above the subtitle band), for the first seconds. */
 const StageDisclosure: React.FC<{ from: number; to: number }> = ({ from, to }) => {
   const { sceneTime } = useTake();
@@ -89,7 +96,7 @@ export const Record: React.FC = () => {
           { id: 'back', label: 'recording to host', at: 'rec-done' },
         ]}
       />
-      <Callout at="rec-done" text={`${value('rec-done')} samples, 499 a second`} hold={2.6} />
+      <Callout at="rec-done" box={firstRow('rec-done')} text={`${value('rec-done')} samples, 499 a second`} hold={2.6} />
     </DemoTake>
   );
 };
@@ -118,12 +125,12 @@ export const Graph: React.FC = () => (
 // ---------- P6: a live model call proposes one change ----------
 export const Explain: React.FC = () => (
   <DemoTake scene="explain">
-    <Camera zooms={[typedZoom('svg-close', 2.5), { at: 'sug-head', hold: 2.6 }, { at: 'sug-try', hold: 3 }, typedZoom('ai-hold', 2.5)]} />
+    <Camera zooms={[typedZoom('svg-close', 2.5), { at: 'sug-head', hold: 2.6 }, { at: 'sug-try+2.6', hold: 3 }, typedZoom('ai-hold', 5)]} />
     <StatusBadge />
     <SpeedBadge />
     <LatencyTimer from="ai-start" to="ai-done" label="Live model call" corner="top-right" below={74} />
     <Callout at="sug-head" text="share checked against report" hold={2.6} />
-    <Callout at="sug-try" text="one change proposed" hold={2.8} />
+    <Callout at="sug-try+2.6" text="one change proposed" hold={2.8} />
   </DemoTake>
 );
 

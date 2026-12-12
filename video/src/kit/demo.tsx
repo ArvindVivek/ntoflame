@@ -18,7 +18,7 @@
 import React, { createContext, useContext, useMemo } from 'react';
 import { AbsoluteFill, Freeze, interpolate, OffthreadVideo, Sequence, spring, staticFile, useCurrentFrame } from 'remotion';
 import raw from '../generated/take.json';
-import { resolveTime } from './edl';
+import { markOf, resolveTime } from './edl';
 import type { Edl, Fit, Piece, TakeEvent, TakeEvents } from './edl';
 import { band, color, font, FPS, H, type, W } from './theme';
 import { QnxLogo } from './UI';
@@ -123,8 +123,19 @@ function clampCam(c: Cam, tw: number, th: number): Cam {
   const hh = th / (2 * s);
   return { s, cx: clamp(c.cx, hw, tw - hw), cy: clamp(c.cy, hh, th - hh) };
 }
+/**
+ * The least zoom on a box of text: a 43 px terminal row of the 2880 px take is then 43 px tall on the 1651 px
+ * stage, above the 40 px a zoom target needs to be read without pausing (docs/15, checklist).
+ */
+const LINE_S = 1.75;
 function boxScale(w: number, h: number, ev: TakeEvents, max = 2.2) {
-  return clamp(Math.min((0.8 * ev.width) / Math.max(1, w), (0.75 * ev.height) / Math.max(1, h)), 1.15, max);
+  return clamp(Math.min((0.8 * ev.width) / Math.max(1, w), (0.75 * ev.height) / Math.max(1, h)), Math.min(LINE_S, max), max);
+}
+/** The camera on a box at scale s; a box wider than the view keeps its left end (where a line starts) in view. */
+function boxCam(b: readonly number[], s: number, ev: TakeEvents): Cam {
+  const vw = ev.width / s;
+  const cx = b[2] > vw * 0.98 ? b[0] - 0.01 * vw + vw / 2 : b[0] + b[2] / 2;
+  return { cx, cy: b[1] + b[3] / 2, s };
 }
 
 function cameraKeys(props: CameraProps | null, pieces: Piece[], ev: TakeEvents): CamKey[] {
@@ -136,9 +147,9 @@ function cameraKeys(props: CameraProps | null, pieces: Piece[], ev: TakeEvents):
     for (const z of props.zooms) {
       const t = sceneOf(pieces, resolveTime(z.at, ev));
       if (t === null) continue;
-      const mark = typeof z.at === 'string' ? ev.events.find((e) => e.kind === 'mark' && e.id === z.at) : undefined;
+      const mark = markOf(z.at, ev);
       const box = z.box ?? (mark?.kind === 'mark' ? mark.box : undefined);
-      const cam = box ? { cx: box[0] + box[2] / 2, cy: box[1] + box[3] / 2, s: z.scale ?? boxScale(box[2], box[3], ev) } : { cx: full.cx, cy: full.cy, s: z.scale ?? ZOOM };
+      const cam = box ? boxCam(box, z.scale ?? boxScale(box[2], box[3], ev), ev) : { cx: full.cx, cy: full.cy, s: z.scale ?? ZOOM };
       targets.push({ t, last: t, cam, hold: Math.max(MIN_HOLD, z.hold ?? MIN_HOLD) });
     }
   } else if (props.auto) {
@@ -153,7 +164,7 @@ function cameraKeys(props: CameraProps | null, pieces: Piece[], ev: TakeEvents):
         continue;
       }
       if (e.kind === 'click') targets.push({ t, last: t, cam: { cx: e.x, cy: e.y, s: ZOOM }, hold: MIN_HOLD });
-      if (e.kind === 'mark' && e.box) targets.push({ t, last: t, cam: { cx: e.box[0] + e.box[2] / 2, cy: e.box[1] + e.box[3] / 2, s: boxScale(e.box[2], e.box[3], ev) }, hold: MIN_HOLD });
+      if (e.kind === 'mark' && e.box) targets.push({ t, last: t, cam: boxCam(e.box, boxScale(e.box[2], e.box[3], ev), ev), hold: MIN_HOLD });
     }
   }
   let open: Cam | null = null;
@@ -161,7 +172,7 @@ function cameraKeys(props: CameraProps | null, pieces: Piece[], ev: TakeEvents):
     const m = ev.events.find((e) => e.kind === 'mark' && e.id === props.openOn);
     const b = m?.kind === 'mark' ? m.box : undefined;
     if (b) {
-      open = { cx: b[0] + b[2] / 2, cy: b[1] + b[3] / 2, s: props.openScale ?? boxScale(b[2], b[3], ev) };
+      open = boxCam(b, props.openScale ?? boxScale(b[2], b[3], ev), ev);
       targets.push({ t: 0, last: 0, cam: open, hold: Math.max(0, (props.openHold ?? MIN_HOLD) - SETTLE) });
     }
   }
@@ -478,7 +489,7 @@ export const LatencyTimer: React.FC<{ from: string; to: string; label?: string; 
 export const Callout: React.FC<{ at: number | string; text: string; box?: [number, number, number, number]; side?: 'top' | 'bottom'; hold?: number }> = ({ at, text, box: boxProp, side, hold = 2.4 }) => {
   const { events, sceneOf: so, sceneTime, toScreen, px, area } = useTake();
   const t = resolveTime(at, events);
-  const mark = typeof at === 'string' ? events.events.find((e) => e.kind === 'mark' && e.id === at) : undefined;
+  const mark = markOf(at, events);
   const box = boxProp ?? (mark?.kind === 'mark' ? mark.box : undefined);
   const start = so(t);
   if (start === null) return null;
@@ -491,9 +502,12 @@ export const Callout: React.FC<{ at: number | string; text: string; box?: [numbe
   if (!box) {
     return <div style={{ ...pill, position: 'absolute', left: area.x + area.w / 2 - pw / 2, top: area.y + CLEAR_TOP, fontSize, padding: '12px 22px', opacity: o }}>{text}</div>;
   }
-  const [bx, by] = toScreen(box[0], box[1]);
-  const bw = box[2] * px;
-  const bh = box[3] * px;
+  // Outline only the part of the box the camera shows (a wide line runs off the stage when zoomed).
+  const [rx, ry] = toScreen(box[0], box[1]);
+  const bx = Math.max(rx, area.x + 8);
+  const by = Math.max(ry, area.y + 8);
+  const bw = Math.min(rx + box[2] * px, area.x + area.w - 8) - bx;
+  const bh = Math.min(ry + box[3] * px, area.y + area.h - 8) - by;
   const gap = 64;
   let s = side ?? (by - gap - ph > area.y + CLEAR_TOP ? 'top' : 'bottom');
   if (s === 'bottom' && by + bh + gap + ph > SAFE_BOTTOM - 10) s = 'top';

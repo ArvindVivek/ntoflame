@@ -53,6 +53,14 @@ export function resolveTime(v: number | string, events: TakeEvents): number {
   return Math.min(events.seconds, Math.max(0, m.t + (o ? Number(o[2]) : 0)));
 }
 
+/** The mark a time names, with any offset ("sug-try+2.6" names sug-try), or undefined for a number. */
+export function markOf(v: number | string, events: TakeEvents) {
+  if (typeof v === "number") return undefined;
+  const o = /^(.*?)([+-]\d+(?:\.\d+)?)$/.exec(v);
+  const id = o ? o[1] : v;
+  return events.events.find((e) => e.kind === "mark" && e.id === id);
+}
+
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
 
 /**
