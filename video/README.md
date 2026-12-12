@@ -3,7 +3,9 @@
 The demo video is a program: [Remotion](https://www.remotion.dev) (React) draws every frame
 from the real inputs in this repo, and one command renders the MP4. Nothing is edited by hand.
 
-- `clips/*.cast`: terminal recordings made against the QNX 8.0 guest. They are replayed as text.
+- `footage/take.mp4`: one continuous screen recording of ntoflame against the QNX 8.0 guest, with
+  `footage/take.events.json` (when each step happened, and where on screen) and `footage/EDL.json` (which
+  stretch of it each scene plays). How it is recorded: `take/README.md`.
 - `../media/*.svg`: the real flame graphs. Their frames and colors are read from the files.
 - `src/data.ts`: the timeline, the narration and every number on screen, each with its source.
 - `../docs/voiceover-script.md`: the narration; the words in `src/data.ts` must match it, and with a recording the scene times come from the voice.
@@ -25,7 +27,9 @@ npm run studio        # optional: preview and scrub in the browser
 
 ## Record and rebuild on the Mac
 
-Everything the build needs is committed. On the Mac: clone the repo, record one file, run one command.
+Everything the build needs is committed, the screen recording (`footage/`) included. On the Mac: clone the
+repo, record the voice, run `npm run voice`, then `npm run render`. The take does not need to be recorded again;
+to re-record it anyway (it needs the Linux host with the QNX guest), follow `take/README.md`.
 
 ### 1. Prerequisites
 
@@ -148,8 +152,8 @@ narration stops the render with a message naming it.
 
 Every number on screen is in `src/data.ts` under `numbers`, with the evidence file it came from.
 They are development numbers from the run of 2026-11-30. After a new run, edit them there.
-The terminal clips show their own live values; they are labeled as live re-runs where they
-differ from the graded run.
+The take shows its own live values. A callout that quotes the take reads the value from
+`footage/take.events.json` (logged from the screen while recording), never from `numbers`.
 
 ## Brand art
 
@@ -163,8 +167,11 @@ drawn as text instead. No other logos are used; other projects are named in plai
 ## Layout of the project
 
 ```
-kit.config.json     which clips and flame graphs to load, and the output names
-scripts/prep.mjs    casts -> screen snapshots (via a terminal emulator, then wrapped at word boundaries), SVG -> frames, assets -> public/
+kit.config.json     which flame graphs to load, and the output names
+footage/            the take, its events and the EDL (see take/README.md)
+take/               the scripts that record the take on the Linux host
+scripts/prep.mjs    SVG -> frames, assets and footage -> public/
+scripts/take.mjs    fits each scene's EDL stretches to its length; stops on a misfit
 scripts/voice.mjs   the voice step: split, cut, level, time the words, subtitles
 scripts/render.mjs  voice step, prep, then render
 scripts/dev/        Windows-only test harness for the voice step
@@ -172,14 +179,15 @@ scripts/frames.mjs  review frames from the MP4
 src/kit/            reusable: nothing in here knows about ntoflame
   theme.ts          colors, type scale, layout bands, easing, brand file names
   timing.ts         scene specs, cue(scene, phrase), caption chunks
-  Terminal.tsx      plays a .cast: pacing map, camera, typed commands, highlight boxes
+  demo.tsx          plays the take: camera on mark boxes, callouts, speed badge, timer, pointer, inset diagram
+  edl.ts            fitting a scene's stretches of take to its length (tests in edl.test.ts)
   FlameGraph.tsx    a real flame graph: build-up by depth, zoom, focus, callouts
   Charts.tsx        Counter, StatCard, BarChart, StackedBar, RangeChart, SourceLine
   ArchDiagram.tsx   boxes, arrows that draw themselves, moving packets
   UI.tsx            Header, TargetBadge, QnxLogo, SceneTitle, LowerThird, Chip, Rise, Captions
 src/voice-timing.json  written by the voice step; committed
 src/data.ts         entry-specific: scenes, narration, numbers, sources
-src/scenes/         entry-specific: one file per scene
+src/scenes/         entry-specific: Take.tsx (the take paragraphs), Graphics.tsx (the graphic scenes)
 src/Video.tsx       scenes in order, header, captions or voiceover
 ```
 
@@ -187,14 +195,14 @@ src/Video.tsx       scenes in order, header, captions or voiceover
 
 ## Reuse the kit for another entry
 
-Copy `video/` (without `clips/`, `out/` and `node_modules/`) into the other repo, then:
+Copy `video/` (without `clips/`, `footage/`, `out/` and `node_modules/`) into the other repo, then:
 
-1. `kit.config.json`: list that entry's `.cast` files (with the column count to wrap at, at word boundaries, so no word is ever split)
-   and, if it has them, flame graph SVGs; set the output file name.
+1. `kit.config.json`: list that entry's flame graph SVGs, if it has them, and set the output file name.
+   Record that entry's take with its own `take/demo.sh` (see `take/README.md`) and write its `footage/EDL.json`.
 2. `src/data.ts`: keep the `baseScenes` array and the `withVoice` line below it; the product block, the scenes with their times and narration from that
    entry's voiceover script, and its numbers with sources.
 3. `src/scenes/`: one component per scene, built from the kit. Map scene ids to components
-   in `src/Video.tsx`.
+   in `src/Video.tsx` (`pictures`).
 4. `package.json` needs no change. `src/kit/` should need none either.
 
 Rules the kit assumes: nothing smaller than 28 px, one accent color, a source line under every

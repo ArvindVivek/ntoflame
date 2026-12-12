@@ -1,69 +1,43 @@
-# Video shot list (target 2:49, hard limit 3:00)
+# Video shot list ("The dive", under 2:58)
 
-**The narration to record is `docs/voiceover-script.md`.** This file is the shot list that
-goes with it: what is on screen while each scene is spoken, and where the footage is. The
-scene times are the voiceover script's. Real footage for every shot is in `video/clips/`
-(terminal recordings made against the QNX guest, with transcripts) and `media/` (the flame
-graphs).
+**The narration to record is `docs/voiceover-script.md`.** This file is the shot list that goes with it: what
+is on screen while each paragraph is spoken, and where it comes from. The film is a program in `video/`
+(see `video/README.md`); the voice sets every scene's length when it is built.
 
-Screen recording of the host terminal and the QNX guest's ssh session, plus the flame
-graph in a browser. No music under the voice. Captions on. Every number on screen comes
-from a file in `evidence/`.
+The picture is one continuous screen recording, `video/footage/take.mp4` (317.6 s, recorded 2026-12-11 by
+`video/take/demo.sh` against the QNX 8.0 guest under QEMU/KVM), with camera moves, short callouts and three
+graphic scenes between its stretches. Left pane: the host shell. Right pane: an ssh session on the QNX target. The flame
+graph opens in a browser window on the same screen. Nothing is spliced: each take paragraph plays a stretch of
+the one recording (`video/footage/EDL.json`), waits sped up with a speed badge, actions at 0.9x to 1.15x. The
+only footage left out lies where a graphic scene stands between two stretches, plus the first second of
+paragraph 4, in which the browser frame does not change (`video/take/README.md`).
 
-| Scene and time | Picture | Footage |
-|---|---|---|
-| 1. The problem, 0:00 to 0:26 | A terminal on a QNX target with `pidin` output scrolling, then stillness. | `video/clips/01-record-sqlite.cast`, first lines (`uname`, `pidin`) |
-| 2. The demo, 0:26 to 0:54 | The `record` command from start to the report; then the SQLite flame graph. | `video/clips/01-record-sqlite.cast`; `media/sqlite-qnx-wall.svg` |
-| 3. What it found, 0:54 to 1:19 | The same flame graph, zooming to a `[REPLY: waiting on devb-eide]` leaf, then to the one under `unixSync` and `fsync`. On screen: RUNNING 39.1%, REPLY 35.3%, 24.0% waiting on `devb-eide`. | `media/sqlite-qnx-wall.svg`, `media/sqlite-qnx-wall.html` |
-| 4. Why this is a QNX tool, 1:19 to 1:54 | The wait leaf in the fold output, then the stale-read probe lines FAIL, FAIL, PASS. | `video/clips/03-reply-wait.cast`, `video/clips/04-stale-ip-probe.cast` |
-| 5. Can you trust it, 1:54 to 2:19 | The 70:30 program: report lines and the target's own truth line; then the CPU-mode flame graph. On screen: 70.0% on 2 CPUs, 70.6% on 1. | `video/clips/02-accuracy-70-30.cast`, `media/spin-70-30-qnx-cpu.svg` |
-| 6. Claude's suggestion, applied, 2:19 to 2:40 | `ntoflame explain` replaying the recorded live reply, suggestion 1 (a larger page cache); then a card for the two whole runs. On screen: `getPageNormal` 63.3% to 0.3%; the whole run's samples in the four quiet-host pairs (40,670 to 24,725, 40,118 to 16,175, 39,659 to 15,110, 39,652 to 25,900; 39%, 60%, 62%, 35% fewer; the two slower runs were a host disk stall, `evidence/defects/after_bimodal_root_cause.txt`) and "60% fewer samples in 11 of 13 pairs". The clip itself is a live re-run (it shows 13,920 samples after). | `video/clips/05-diff-one-change.cast`, `evidence/explain-rerun*/` (the diffs), `evidence/explain/` (the live reply) |
-| 7. Close, 2:40 to 2:49 | End card: repo URL, Apache-2.0, "Developer Tooling". | none |
+| # | Paragraph | Picture | Source |
+|---|---|---|---|
+| 1 | The problem | Take: `uname` on the target, the SQLite benchmark starts, `pidin` repeats its thread state in the right pane. Zoom on the `pidin` line: "one instant at a time". Disclosure chip for the first 4.6 s. | take, `0` to `pidin-hold` |
+| 2 | One command | Take, continuing without a cut: `ntoflame record` typed and run; inset diagram of the path (host, agent on QNX, /proc, back to host) during the sped-up wait; "58172 samples, 499 a second". The narration places ntoflame beside the Momentics profiler. | take, `pidin-hold` to `rec-read` |
+| 3 | The report | Take: the report's state table and the first wait line; zoom on `[REPLY: waiting on devb-eide]`, "blocked on the disk driver"; the camera dives into that line. | take, `rec-read` to `svg-open` |
+| 4 | The flame graph | Take: the flame graph in the browser; the pointer on a wait leaf, a search for `devb-eide` (the graph's own count, "64.0% of samples match"), a click into `getPageNormal`. | take, `svg-open+1` to `svg-close` |
+| 5 | Why QNX | Graphic: a thread's read is a MsgSend to devb-eide, so the kernel knows the server each blocked thread waits on; then the register check, 79.7 % read while running against 99.9 % after the thread stops. | `Graphics.tsx`, `WhyQnx`; `evidence/probes/p5-*.log` |
+| 6 | Explain | Take: `ntoflame explain` sends the text report in a live model call (timer, labelled "Live model call"); suggestion 1, a larger page cache, with its share checked against the report. | take, `svg-close+0.9` to `fix-start` |
+| 7 | One change | Take: the benchmark recorded again with `--cachesize 100000`; `ntoflame diff`; zoom on the `getPageNormal` row, 63.0% to 0.7%. | take, `fix-start` to `getpage-row+3.4` |
+| 8 | Before and after | Graphic: the two flame graphs from the take side by side, a divider sweeps; 58,172 and 17,263 samples. | `Graphics.tsx`, `BeforeAfter`; take stills at `svg-open`, `svg2-open` |
+| 9 | A known answer | Take: a planted program spends 70 % in one function; ntoflame reports 69.4%; the program's own clock prints `share_a`, 70.0%. | take, `spin-rec` to `truth-hold` |
+| 10 | Measured on QNX 8.0 | Graphic: "Shares of samples, not timings"; 70.0 % for a true 70 %, 99.9 % of waits labelled, 63 % of samples in page reads and under 1 % after one change (four pairs), with the disclosure chip; end card with the repo, Apache-2.0, the category and the QNX logo. | `Graphics.tsx`, `Close`; `src/data.ts` `numbers` |
 
-Clip 05 records two whole SQLite runs (about two and a half minutes) and its idle time is
-capped at 3 s in the cast, so the footage is a few seconds of commands and output. The
-`ntoflame diff` lines it shows are the first rows of the table; the whole table is in
-`evidence/explain-rerun/diff.txt`.
+The draft plan had a fourth graphic, "Where it fits" (an IDE profiler beside one command), between paragraphs 1
+and 2. It became the first sentence of paragraph 2: the take scenes have fixed minimum lengths (their footage
+plays at no more than 1.15x), and with the graphic the film ran over 2:58. `video/take/README.md` has the
+numbers.
 
-Rules for the cut:
+## Rules for the cut
 
-- Show shares and counts only. Never show wall-clock timings or compare QNX with another OS.
+- Show shares and counts only. Never show wall-clock timings or compare QNX with another OS. The film says
+  so on screen in paragraph 10.
 - Never use the words "trace" or "tracing" to describe ntoflame.
-- Never say "QNX has no profiler". Momentics has an Application Profiler in the IDE;
-  ntoflame is the command-line, flame-graph side. The voiceover says so.
-- Put a number on screen only if it is in `evidence/`; the voiceover script's last table
-  says which file each spoken number comes from.
-- Say once that all runs are in a QNX 8.0 virtual machine under QEMU (the guest runs under
-  QEMU with KVM inside WSL2 on Windows 11; there is no VMware in this project). The
-  voiceover does, in scene 5.
-
-## Footage
-
-| Shot | File |
-|---|---|
-| Record SQLite, report, flame graph | `video/clips/01-record-sqlite.cast`, `media/sqlite-qnx-wall.svg` |
-| Accuracy, 70:30 | `video/clips/02-accuracy-70-30.cast`, `media/spin-70-30-qnx-cpu.svg` |
-| The wait leaf | `video/clips/03-reply-wait.cast`, `media/reply-qnx-wall.svg` |
-| Stale instruction pointer | `video/clips/04-stale-ip-probe.cast` |
-| `explain`, then the diff of one change | `video/clips/05-diff-one-change.cast` |
-| Ordinary user (not used in the narration; a spare) | `video/clips/06-non-root.cast` |
-
-The clips are recorded again by `video/clips/make-clips.sh`; each one runs real commands
-against the guest, so the numbers inside a clip differ a little from the committed
-evidence files (a different 10 s of the same program). The numbers the narration speaks
-and the numbers on the cards are the evidence files'.
-
-## Placeholder frames (from the Mac simulator)
-
-For timing a cut without a guest only; they never appear in the final video, since they
-are not QNX output. Run `make demo` first; it writes the recordings and matching ELF files
-to `build/demo/`.
-
-| Shot | Placeholder command |
-|---|---|
-| Flame graph | `host/bin/ntoflame.ts report build/demo/mixed-wall.nfl --bin build/demo/bin --html build/demo/mixed.html`, open the HTML |
-| Record and view | `host/bin/ntoflame.ts view build/demo/fsync-wall.nfl --bin build/demo/bin` |
-| Wait leaf | the same HTML, click `[REPLY: waiting on fs-sim]` |
-| Accuracy | `host/bin/ntoflame.ts report build/demo/spin-cpu.nfl --bin build/demo/bin` (spin_a near 70%) |
-| Diff | `host/bin/ntoflame.ts diff build/demo/spin-wall.nfl build/demo/spin-wall-seed2.nfl --bin build/demo/bin` (no clear change) |
-| Explain | `host/bin/ntoflame.ts explain build/demo/spin-cpu.nfl --bin build/demo/bin` (prints how to record a reply) |
+- Never say "QNX has no profiler". Momentics has an Application Profiler in the IDE; ntoflame is the
+  command-line, flame-graph side. Paragraph 2 says so.
+- A number in a take callout is read from the screen while recording (`take.events.json`, mark values); a number
+  on a graphic is in `evidence/` (`src/data.ts`, `numbers`, with its file).
+- The model call in the take is live and is labelled "Live model call"; nothing in the film replays a reply.
+- The official QNX logo appears only in the take's badge and on the end card. No other logos.

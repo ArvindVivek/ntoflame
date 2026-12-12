@@ -1,122 +1,148 @@
 # Voiceover script
 
-Narration for the demo video. It is written in a formal, explanatory register, to be read
-by one person at an even pace: whole sentences in the third person, with each scene leading
-into the next. Read it aloud once with a timer before recording.
+Narration for the submission film, "The dive". It is written in a formal, explanatory register, to be read by
+one person at an even pace: whole sentences in the third person, each paragraph leading into the next.
 
-Every number spoken here is in `evidence/`; the table at the end says where. The numbers
-are from the quiet-machine run of 2026-12-01 (one guest, idle PC, QNX 8.0 x86_64 under QEMU 10.2.1 with KVM inside WSL2 (nested under Hyper-V); `scripts/qnx-rerun-all.sh`, `docs/windows-runbook.md` section 7). The shot list is
+The picture is one continuous screen recording of ntoflame against the QNX 8.0 guest, `video/footage/take.mp4`
+(317.6 s, recorded 2026-12-11 by `video/take/demo.sh`), with three graphic scenes between its stretches. Every number spoken
+over the take is on the screen at that moment (`video/footage/take.events.json`, mark values); every number
+spoken or shown on a graphic is in `evidence/`. The table at the end says where each one comes from. The shot list is
 `docs/video-script.md`.
 
 ## Recording note
 
 Record the whole script as one file, `video/voiceover.mp3`, and pause about 2 seconds between paragraphs. Each
-paragraph under "The script" is one scene of the video, so one paragraph is read straight through without a
-long pause inside it. The build finds the gaps, cuts the paragraphs, times the scenes and the subtitles to the
-voice, and checks the length: see `video/README.md`, "Record and rebuild on the Mac".
+paragraph under "The script" is one scene of the film, so read a paragraph straight through without a long
+pause inside it. The build finds the gaps, cuts the paragraphs, times the scenes, the take and the subtitles to
+the voice, and checks the length: see `video/README.md`, "Record and rebuild on the Mac".
+
+"devb-eide" is read "dev B, E I D E"; "getPageNormal" is read "get page normal"; "ssh" and "pidin" are read
+"S S H" and "P I D in".
 
 ## The script
 
-### Scene 1. The problem (0:00 to 0:26)
+### Scene 1. The problem
 
-*Picture: a terminal on a QNX target with `pidin` output scrolling, then stillness.*
+*Picture: The take: `uname` on the target, the SQLite benchmark starts, and the right pane repeats `pidin` for its thread state. Zoom on that line, "one instant at a time". The disclosure chip for the first seconds.*
 
-> A test engineer has a QNX target on the bench. One process on it runs far more slowly
-> than expected, and the only evidence so far is a list of running threads that shows
-> nothing unusual. QNX already offers a profiler inside the Momentics IDE, but a single
-> terminal command that produces a flame graph is missing, and ntoflame was written to
-> supply it.
+> A SQLite benchmark is running on a QNX 8.0 target, and the right pane keeps reading its thread state with
+> pidin. Each line is true for one instant, but none of them says where the time goes.
 
-### Scene 2. The demo, live on QNX (0:26 to 0:54)
+### Scene 2. One command
 
-*Picture: `video/clips/01-record-sqlite.cast`, from the `record` command to the report. Then the flame graph, `media/sqlite-qnx-wall.svg`.*
+*Picture: The take, continuing: `ntoflame record` typed and run; a small diagram of the path (host, agent on QNX, /proc, back to the host) while the wait plays sped up; the agent's summary line, "58172 samples, 499 a second".*
 
-> Here ntoflame is applied to the benchmark that ships with SQLite, running on QNX 8.0.
-> One command copies a small agent to the target over ssh. The agent samples every
-> thread's stack 499 times a second through /proc, and the recording returns to the host;
-> nothing is rebuilt or instrumented. A second command produces a flame graph, in which the width of each box
-> shows its share of the samples.
+> Momentics profiles QNX programs inside the IDE. ntoflame works from a terminal: one command records the whole
+> run. A small agent on the target samples every thread 499 times a second, and the recording returns to the
+> host with 58,172 samples.
 
-### Scene 3. What it found (0:54 to 1:19)
+### Scene 3. The report
 
-*Picture: the same flame graph, zooming to a `[REPLY: waiting on devb-eide]` leaf, then to the one under `unixSync` and `fsync`.*
+*Picture: The take: the report's tables; zoom on the first wait line, `52.2% [REPLY: waiting on devb-eide] in MsgSend`, "blocked on the disk driver".*
 
-> The graph shows SQLite running on the processor in about forty percent of the samples,
-> and blocked in a message send, which on QNX means waiting for another process to reply,
-> in about a third. ntoflame labels each wait with the process being waited on, and for
-> about a quarter of all samples that process was devb-eide, the disk driver.
+> The report gives every thread state and every wait a share of the samples, with a 95 percent range. The
+> largest wait comes first: 52.2 percent of all samples were blocked in a message send to devb-eide, the disk
+> driver.
 
-### Scene 4. Why this is a QNX tool (1:19 to 1:54)
+### Scene 4. The flame graph
 
-*Picture: `video/clips/03-reply-wait.cast` for the first two sentences, then `video/clips/04-stale-ip-probe.cast` with the FAIL, FAIL, PASS lines.*
+*Picture: The take: the flame graph in the browser; the pointer on a `[REPLY: waiting on devb-eide]` box, a search for `devb-eide`, a click into `getPageNormal`.*
 
-> This labelling depends on QNX itself. File access works by sending a message to a
-> separate server process, so the kernel records which server each blocked thread is
-> waiting for, and the tool reads it directly. A subtlety appeared as well. Reading the
-> registers of a thread on the other processor gave a stale value about one time in five,
-> even after the thread had been paused. The sampler therefore waits until the thread has
-> actually stopped, after which the readings agreed essentially every time.
+> The same recording opens as a flame graph in the browser, where blocked time is drawn in blue grey and
+> labelled with the process it waits for. A search for devb-eide lights about two thirds of the samples, and a
+> click on getPageNormal, the SQLite function that reads database pages, shows that most of those waits sit
+> beneath it.
 
-### Scene 5. Can you trust it? (1:54 to 2:19)
+### Scene 5. Why QNX
 
-*Picture: `video/clips/02-accuracy-70-30.cast`, ending on the report lines and the target's own truth line. Then `media/spin-70-30-qnx-cpu.svg`.*
+*Picture: Graphic: a read is a MsgSend to devb-eide, so the kernel knows the server; then the register check, 79.7% without the pause, 99.9% after the thread stops.*
 
-> To confirm the figures, ntoflame was checked against a program with a known answer. The
-> test program spends exactly seventy percent of its time in one function, and ntoflame
-> reported 70.0 percent on two processors and 70.6 on one. These runs took place in a QNX
-> 8.0 virtual machine under QEMU, so the figures are shares of samples and not timings.
+> A file read on QNX is a message to the driver, so the kernel records which process each blocked thread waits
+> on, and the agent reads that through the process file system. Registers read while a thread runs were right
+> only 79.7 percent of the time, so the agent pauses each thread until it stops.
 
-### Scene 6. Claude's suggestion, applied (2:19 to 2:40)
+### Scene 6. Explain
 
-*Picture: `video/clips/05-diff-one-change.cast`: the recorded Claude reply, then the diff of the two whole runs (`getPageNormal` 63.3% to 0.3%; the run needed around sixty percent fewer samples).*
+*Picture: The take: `ntoflame explain --live`, with a timer labelled "Live model call"; suggestion 1 with its share checked against the report, and its Try line, a larger page cache.*
 
-> Claude was then asked to read the SQLite profile and suggest a change, and its first
-> suggestion was a larger page cache. After that single change, page reads, which had
-> appeared on over sixty percent of the stacks, nearly vanished, and the whole run
-> needed around sixty percent fewer samples.
+> ntoflame explain sends only the text report, not the recording, to a model in a live model call, and checks
+> each suggestion's share against the report. The first of its suggestions is a larger SQLite page cache, so
+> that fewer pages have to be read from the disk.
 
-### Scene 7. Close (2:40 to 2:49)
+### Scene 7. One change
 
-*Picture: end card with the repo URL, "Apache-2.0" and "Developer Tooling".*
+*Picture: The take: the benchmark started again with `--cachesize 100000` (a sweep marks the option), recorded, then `ntoflame diff`: the sample counts, and the `getPageNormal` row, 63.0% to 0.7%.*
 
-> ntoflame is open source, and every number in this video is in the evidence folder of the
-> repository. Thank you for watching.
+> The benchmark is recorded again with one option changed, a page cache of one hundred thousand pages. ntoflame
+> diff then compares the two recordings function by function: getPageNormal, which reads the pages, falls from
+> 63.0 percent of the samples to 0.7 percent.
+
+### Scene 8. Before and after
+
+*Picture: Graphic: the two flame graphs from the take side by side, a divider sweeps; 58,172 and 17,263 samples.*
+
+> The two flame graphs show the same benchmark before and after. The second run needed 17,263 samples instead of
+> 58,172, because far fewer pages were read from the disk.
+
+### Scene 9. A known answer
+
+*Picture: The take: `nftarget spin` pinned with `on -C 1` and recorded in CPU mode; the report's `spin_a` line, 69.4%; the program's own truth line, 70.0%.*
+
+> A last test has a known answer: a planted program pinned to one processor spends 70 percent of its time in one
+> function. ntoflame reports 69.4 percent, and the program's own clock measures 70.0 percent.
+
+### Scene 10. Measured on QNX 8.0
+
+*Picture: Graphic: "Shares of samples, not timings"; three cards from `evidence/`, 70.0% for a true 70%, 99.9% of waits labelled, and 63% of samples in page reads, under 1% after one change, with the disclosure chip; then the end card with the repository, Apache-2.0, the category and the QNX logo.*
+
+> These are shares of samples, not timings, measured in a QNX 8.0 virtual machine, and each figure here is in
+> the repository's evidence folder. ntoflame is open source under the Apache 2.0 licence.
 
 ## Word count and timing
 
-412 spoken words (64, 70, 60, 85, 61, 50, 22 per scene). At 145 words a minute
-that is 2:50, and the scene times above run to 2:49 including short pauses between scenes;
-at 140 words a minute it is 2:57, so do not read it slower than that. If a take runs
-long, the last two sentences of scene 4 can be cut after "A subtlety appeared as well."
+419 spoken words (37, 41, 40, 59, 55, 48, 42, 29, 35, 33 per scene). The placeholder voice (Windows System.Speech, rate -1) read it in 3:12.1; `npm run voice` sped that up by 10
+percent, the most it allows, and the film then ran 2:55.8, under the 2:58 limit, with the take on screen for
+69.6 percent of it. A recorded voice longer than about 3:14 makes `npm run voice` fail: cut words, not pauses.
 
 ## Where each spoken number comes from
 
-| Spoken | Exact figure | File |
+| Spoken | Exact figure | Source |
 |---|---|---|
-| "499 times a second" | the agent's default rate, printed in every summary line | `evidence/demo/st1-wall.agent.txt` |
-| "about forty percent" on the CPU | RUNNING 39.1% (38.2 to 40.1) | `evidence/demo/st1-wall.report.txt`, "What the threads were doing" |
-| "about a third" waiting for a reply | REPLY 35.3% (34.4 to 36.2) | same |
-| "about a quarter" on devb-eide | 2,393 of 9,978 samples (24.0%) end in `[REPLY: waiting on devb-eide]` | `evidence/demo/st1-wall.folded.txt` (sum the lines that end in that leaf) |
-| "about one time in five" the register read was stale | `variant=nohold ... phase_agree=0.797`, 2,000 samples, FAIL | `evidence/probes/p5-nohold-2cpu.log` |
-| "even after the thread had been paused" | `variant=hold ... phase_agree=0.823`, FAIL | `evidence/probes/p5-hold-2cpu.log` |
-| "agreed essentially every time" | `variant=hold+wait ... phase_agree=0.999`, 2,000 samples, PASS | `evidence/probes/p5-hold-2cpu.log` |
-| "exactly seventy percent" | the target's own clock: `share_a 0.7000` | `evidence/accuracy/2cpu/spin-cpu.truth.txt` |
-| "70.0 percent on two CPUs" | 70.0% (69.1 to 70.9; 6,929 of 9,896 samples) | `evidence/accuracy/2cpu/summary.md` |
-| "70.6 on one" | 70.6% (69.7 to 71.5; 7,045 of 9,976 samples) | `evidence/accuracy/1cpu/summary.md` |
-| "a QNX 8.0 virtual machine under QEMU" | QEMU 10.2.1 with KVM, inside WSL2 on Windows 11 | `evidence/accuracy/2cpu/setup.txt` |
-| "Claude ... a larger page cache" | suggestion 1 of the live reply | `evidence/explain/suggestions.txt`, `applied.txt` |
-| "page reads, which had appeared on over sixty percent of the stacks, nearly vanished" | `getPageNormal` 61.5% to 63.3% before, 0.3% to 0.6% after, in four quiet pairs (first: change -63.0 points, range -63.4 to -62.5) | `evidence/explain-rerun*/diff.txt` |
-| "around sixty percent fewer samples" | before 38,364 to 40,670; after 14,544 to 16,175 in 11 of 13 pairs (59.7% to 62.1% fewer; the clip shows 40,670 to 13,920, 66%); two stalled pairs of 2026-12-01 (24,725, 25,900) gave 39% and 35%, a host disk stall explained in the evidence file | `evidence/defects/after_bimodal_root_cause.txt`, `evidence/explain-rerun*/summary.txt` |
+| "Momentics profiles QNX programs inside the IDE" | the Momentics Application Profiler, part of the IDE (verified) | `docs/research.md` |
+| "a QNX 8.0 target" | `uname -a` prints `QNX ... 8.0.0 ... x86_64` | take, mark `uname` |
+| "499 times a second", "58,172 samples" | the agent's summary line: `recorded 58172 samples ... at 499 per second` | take, mark `rec-done` |
+| "52.2 percent of all samples were blocked in a message send to devb-eide" | `52.2% (51.7 to 52.6) [REPLY: waiting on devb-eide] in MsgSend`, the first line under the waits | take, mark `wait-first` |
+| "about two thirds of the samples" | the flame graph's search: `64.0% of samples match`; the recording itself gives 37,933 of 58,172 (65.2%), and the graph leaves out boxes narrower than one pixel (`MIN_FRAME_PX`, `host/src/svg.ts`), which the search cannot match | take, mark `search` |
+| "most of those waits sit under getPageNormal" | 27,919 of the 37,933 devb-eide samples (73.6%) have `getPageNormal` on the stack | `ntoflame fold` of the take's `before.nfl` |
+| "right only 79.7 percent of the time" | `variant=nohold ... phase_agree=0.797`, 2,000 samples, FAIL | `evidence/probes/p5-nohold-2cpu.log` |
+| "pauses each thread until it stops" | `variant=hold+wait ... phase_agree=0.999`, PASS | `evidence/probes/p5-hold-2cpu.log` |
+| "a larger SQLite page cache" | suggestion 1 of the live model call, its Try line raising `PRAGMA cache_size` | take, marks `sug-head`, `sug-try` |
+| "one hundred thousand pages" | `./speedtest1 ... --cachesize 100000` | take, mark `fix-start` |
+| "from 63.0 percent of the samples to 0.7 percent" | the diff's `getPageNormal` row: `63.0% 0.7%` | take, mark `getpage-row` |
+| "17,263 samples instead of 58,172" | the diff's header: `58,172 samples` before, `17,263 samples` after | take, mark `counts` |
+| "70 percent of its time in one function" | `nftarget spin` is built to spend 70% in `spin_a` and 30% in `spin_b` | `probes/nftarget.c` |
+| "ntoflame reports 69.4 percent" | `69.4% (68.1 to 70.6) spin_a` | take, mark `spin-report` |
+| "the program's own clock measures 70.0 percent" | `share_a` on the program's truth line | take, mark `truth` |
+| the close card's 70.0% for a true 70% | 70.0% (69.1 to 70.9; 6,929 of 9,896 samples) | `evidence/accuracy/2cpu/summary.md` |
+| the close card's 99.9% of waits labelled | 9,963 of 9,971 samples `[REPLY: waiting on nftarget]` | `evidence/accuracy/2cpu/summary.md` |
+| the close card's 63% of samples in page reads, under 1% after one change | `getPageNormal` 61.5% to 63.3% before (mean 62.55%), 0.3% to 0.6% after, in four pairs | `evidence/explain-rerun*/diff.txt` |
+| "a QNX 8.0 virtual machine" | QEMU 10.2.1 with KVM, inside WSL2 on Windows 11 | `evidence/accuracy/2cpu/setup.txt` |
+
+Sample counts are time: the agent takes 499 samples a second, so a count grows with the length of the run, and
+the length of a run depends on how busy the host is. The film therefore states the effect of the change as a
+share. The take's own pair needed 70 percent fewer samples and the quiet-host pairs of 2026-12-02 needed 62
+percent fewer (`evidence/defects/after_bimodal_root_cause.txt`); in every pair the share of page reads fell
+from about 63 percent to under 1.
 
 ## Rules for anyone editing this
 
-- Keep the formal, explanatory register: whole sentences, the problem or the tool as the
-  subject, no first person, no slogans, no lists read aloud, and a spoken hand-over
-  between scenes.
-- Shares and counts only. Do not say how long anything took on QNX, and do not compare QNX
-  with another operating system.
-- Do not describe ntoflame with the words "trace" or "tracing", and do not say QNX has no
-  profiler; it has one in the Momentics IDE, and the script says so.
-- Say only numbers that are in `evidence/`, and update the table above when a number
-  changes.
-- Stay between 390 and 420 words.
+- Keep the formal, explanatory register: whole sentences, the problem or the tool as the subject, no first
+  person, no slogans, no lists read aloud, and a spoken hand-over between paragraphs.
+- Shares and counts only. Do not say how long anything took on QNX, and do not compare QNX with another
+  operating system.
+- Do not describe ntoflame with the words "trace" or "tracing", and do not say QNX has no profiler; it has one
+  in the Momentics IDE, and scene 2 says so.
+- A number spoken over the take must be on the screen in the take; a number spoken over a graphic must be in
+  `evidence/`. Update the table above when a number changes, and give `video/src/data.ts` the same words
+  (`npm run voice` checks that they match).
+- Stay between 400 and 440 words.
