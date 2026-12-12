@@ -158,6 +158,16 @@ rehearsing against the guest, for the reason given.
 - **Paragraph 6 shows one callout at a time.** The two marks of the model's reply land 12 ms apart, so the
   second zoom and callout ("one change proposed") start 2.6 s after `sug-try` (`"sug-try+2.6"`); together they
   were three overlays and the second pill sat on the first boxed line.
+- **Overlays sit on blank rows, never on output.** Each callout on the terminal names a blank row of the take
+  (`row` in `Take.tsx`, measured on the frames of its hold), and its pill fits inside that 43 px row. Where text
+  rows lie between the pill and its line, the leader runs down a blank column between text columns (`x`). The
+  outline spans the line's own row: glyphs fill offsets 6 to 41 of a row, so its edges use the blank top of the
+  row and of the next one, and never strike a neighbouring line. The model-call timer sits on the tmux status
+  line, in its blank stretch before the guest name, and the zoom on the reply's "Try" lines keeps the status
+  line in view. While the camera is zoomed, the other tmux pane (divider at x 2,134) is dimmed, so words cut at
+  the view edge never read as output.
+- **Numbers do not count up.** Counters and cards show their final value from their first frame (a fade, no
+  count-up), so no frame shows a value that was not measured.
 
 Kit changes taken from the other entries' films while building this one: mark offsets (`"svg-open+1"`),
 `since`, short freezes and the stage rule in the layout audit (from `replug-qnx`), the take-order check in

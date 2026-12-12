@@ -454,8 +454,10 @@ export const SpeedBadge: React.FC = () => {
 };
 
 /** Real elapsed take time between two marks, ticking in take time so it stays true when the footage is sped up. */
-export const LatencyTimer: React.FC<{ from: string; to: string; label?: string; corner?: 'top-left' | 'top-right'; below?: number }> = ({ from, to, label = 'Real time', corner = 'top-left', below = 0 }) => {
-  const { takeTime, events, area, outer, sceneOf: so, sceneTime } = useTake();
+/** The take's status row in take px (top y, height) and the x the badge must end before, so the badge sits on that bar and not on output. */
+export type StatusDock = { y: number; h: number; maxX: number };
+export const LatencyTimer: React.FC<{ from: string; to: string; label?: string; corner?: 'top-left' | 'top-right'; below?: number; dock?: StatusDock }> = ({ from, to, label = 'Real time', corner = 'top-left', below = 0, dock }) => {
+  const { takeTime, events, area, outer, sceneOf: so, sceneTime, toScreen, px } = useTake();
   const t0 = resolveTime(from, events);
   const t1 = resolveTime(to, events);
   const start = so(t0);
@@ -469,6 +471,20 @@ export const LatencyTimer: React.FC<{ from: string; to: string; label?: string; 
     </svg>
   );
   const o = fade(sceneTime, start - 0.2, 1e9, 0.2);
+  if (dock) {
+    const ph = 40;
+    const [, sy] = toScreen(0, dock.y);
+    const top = Math.max(area.y + 4, sy + (dock.h * px - ph) / 2);
+    const right = Math.min(area.x + area.w - 18, toScreen(dock.maxX, 0)[0]);
+    return (
+      <div style={{ ...pill, position: 'absolute', right: W - right, top, height: ph, boxSizing: 'border-box', borderRadius: 10, fontSize: type.small, padding: '0 16px', display: 'flex', alignItems: 'center', gap: 10, fontVariantNumeric: 'tabular-nums', opacity: o, background: done ? DONE : INK }}>
+        <svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={done ? '#fff' : ACCENT} strokeWidth={2.2} strokeLinecap="round">
+          {done ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : (<><circle cx="12" cy="13" r="8" /><path d="M12 13V9M9.5 2.5h5" /></>)}
+        </svg>
+        {label} {v.toFixed(1)} s
+      </div>
+    );
+  }
   if (slot)
     // In the side margin: a card with the label over a large number, so it never covers the product.
     return (
@@ -486,7 +502,25 @@ export const LatencyTimer: React.FC<{ from: string; to: string; label?: string; 
 };
 
 /** A short label with a leader line to a box on the take. Dark pill, light text: readable on any footage. */
-export const Callout: React.FC<{ at: number | string; text: string; box?: [number, number, number, number]; side?: 'top' | 'bottom'; hold?: number }> = ({ at, text, box: boxProp, side, hold = 2.4 }) => {
+/** Dims the neighbouring tmux pane while the camera is zoomed, so words cut at the view edge never read as output.
+ *  split: take x of the pane divider; top: take y where the panes start (the status line above stays bright).
+ *  The pane that holds the camera centre stays bright. */
+export const PaneDim: React.FC<{ split: number; top?: number }> = ({ split, top = 0 }) => {
+  const { cam, toScreen, area } = useTake();
+  const a = clamp((cam.s - 1) / (LINE_S - 1), 0, 1);
+  if (a <= 0.01) return null;
+  const sx = toScreen(split, 0)[0];
+  const [x0, x1] = cam.cx < split ? [sx, area.x + area.w] : [area.x, sx];
+  const l = Math.max(area.x, x0);
+  const r = Math.min(area.x + area.w, x1);
+  const t = clamp(toScreen(0, top)[1], area.y, area.y + area.h);
+  if (r - l < 1 || area.y + area.h - t < 1) return null;
+  return <div style={{ position: 'absolute', left: l, top: t, width: r - l, height: area.y + area.h - t, background: color.bg, opacity: 0.86 * a }} />;
+};
+
+/** row: take y of a blank terminal row; the pill then sits inside that row, so it never covers output.
+ *  x: take x of the pill centre and of its leader, for a leader that runs down a blank column between text columns. */
+export const Callout: React.FC<{ at: number | string; text: string; box?: [number, number, number, number]; side?: 'top' | 'bottom'; hold?: number; row?: number; x?: number }> = ({ at, text, box: boxProp, side, hold = 2.4, row, x }) => {
   const { events, sceneOf: so, sceneTime, toScreen, px, area } = useTake();
   const t = resolveTime(at, events);
   const mark = markOf(at, events);
@@ -508,24 +542,42 @@ export const Callout: React.FC<{ at: number | string; text: string; box?: [numbe
   const by = Math.max(ry, area.y + 8);
   const bw = Math.min(rx + box[2] * px, area.x + area.w - 8) - bx;
   const bh = Math.min(ry + box[3] * px, area.y + area.h - 8) - by;
+  // The outline stays inside the line's own band. Glyphs fill offsets 6 to 41 of a 43 px row, so the top edge uses the
+  // blank top of the row and the bottom edge the blank top of the next row; neither strikes a neighbouring line.
+  const oy0 = by + Math.max(1, 2 * px);
+  const oy1 = by + bh + Math.max(2, 4 * px);
   const gap = 64;
   let s = side ?? (by - gap - ph > area.y + CLEAR_TOP ? 'top' : 'bottom');
   if (s === 'bottom' && by + bh + gap + ph > SAFE_BOTTOM - 10) s = 'top';
-  const py = s === 'top' ? Math.max(area.y + CLEAR_TOP, by - gap - ph) : by + bh + gap;
-  const cx = clamp(bx + bw / 2, 20 + pw / 2, W - 20 - pw / 2);
-  const ly0 = s === 'top' ? py + ph : py;
-  const ly1 = s === 'top' ? by - 6 : by + bh + 6;
+  let py = s === 'top' ? Math.max(area.y + CLEAR_TOP, by - gap - ph) : by + bh + gap;
+  let pH = ph;
+  let fs = fontSize;
+  let pW = pw;
+  if (row !== undefined) {
+    const rh = 43 * px;
+    pH = Math.max(34, Math.min(ph, rh - 3));
+    fs = type.small;
+    pW = text.length * fs * 0.54 + 36;
+    py = toScreen(0, row)[1] + (rh - pH) / 2;
+    s = py < by ? 'top' : 'bottom';
+  }
+  const cx = clamp(x !== undefined ? toScreen(x, 0)[0] : bx + bw / 2, Math.max(20, area.x + 8) + pW / 2, Math.min(W - 20, area.x + area.w - 8) - pW / 2);
+  const ly0 = s === 'top' ? py + pH : py;
+  const ly1 = s === 'top' ? oy0 : oy1;
+  const lead = Math.abs(ly1 - ly0) > 14;
   const lx1 = clamp(cx, bx + 12, bx + bw - 12);
   const grow = interpolate(sceneTime - start, [0, 0.35], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   return (
     <AbsoluteFill style={{ opacity: o }}>
-      <div style={{ position: 'absolute', left: bx - 6, top: by - 6, width: bw + 12, height: bh + 12, borderRadius: 10, border: `3px solid ${ACCENT}`, boxShadow: `0 0 0 2px rgba(255,255,255,0.55), 0 0 24px rgba(${ACCENT_RGB},0.5)` }} />
-      <svg width={W} height={H} style={{ position: 'absolute', left: 0, top: 0 }}>
+      <div style={{ position: 'absolute', left: bx - 6, top: oy0, width: bw + 12, height: oy1 - oy0, boxSizing: 'border-box', borderRadius: 8, border: `3px solid ${ACCENT}`, boxShadow: `0 0 0 2px rgba(255,255,255,0.55), 0 0 24px rgba(${ACCENT_RGB},0.5)` }} />
+      {lead && <svg width={W} height={H} style={{ position: 'absolute', left: 0, top: 0 }}>
         <line x1={cx} y1={ly0} x2={cx + (lx1 - cx) * grow} y2={ly0 + (ly1 - ly0) * grow} stroke="#fff" strokeWidth={6} strokeLinecap="round" opacity={0.8} />
         <line x1={cx} y1={ly0} x2={cx + (lx1 - cx) * grow} y2={ly0 + (ly1 - ly0) * grow} stroke={ACCENT} strokeWidth={3} strokeLinecap="round" />
         <circle cx={lx1} cy={ly1} r={6 * grow} fill={ACCENT} stroke="#fff" strokeWidth={2} />
-      </svg>
-      <div style={{ ...pill, position: 'absolute', left: cx - pw / 2, top: py, width: pw, boxSizing: 'border-box', textAlign: 'center', fontSize, padding: '12px 22px' }}>{text}</div>
+      </svg>}
+      {row !== undefined
+        ? <div style={{ ...pill, position: 'absolute', left: cx - pW / 2, top: py, width: pW, height: pH, boxSizing: 'border-box', borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: fs, padding: '0 18px' }}>{text}</div>
+        : <div style={{ ...pill, position: 'absolute', left: cx - pw / 2, top: py, width: pw, boxSizing: 'border-box', textAlign: 'center', fontSize, padding: '12px 22px' }}>{text}</div>}
     </AbsoluteFill>
   );
 };

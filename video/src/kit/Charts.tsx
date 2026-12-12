@@ -1,5 +1,5 @@
 // Numbers on screen: counters, stat cards, bars, a stacked share bar and a measured-vs-truth range chart.
-// Every component animates from a `start` frame and takes its values from the entry's data file.
+// Every component fades in from a `start` frame (numbers appear at their final value) and takes its values from the entry's data file.
 import React from 'react';
 import { useCurrentFrame } from 'remotion';
 import { color, font, lerp, space, tw, type } from './theme';
@@ -7,12 +7,13 @@ import { color, font, lerp, space, tw, type } from './theme';
 export const fmt = (v: number, decimals = 0) => v.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 
 export const Counter: React.FC<{ value: number; decimals?: number; start: number; dur?: number; prefix?: string; suffix?: string; style?: React.CSSProperties }> = ({ value, decimals = 0, start, dur = 28, prefix = '', suffix = '', style }) => {
+  // No count-up: a number in motion would show values that were never measured. It fades in at its final value.
   const frame = useCurrentFrame();
-  const p = tw(frame, start, dur);
+  const o = tw(frame, start, Math.min(dur, 10));
   return (
-    <span style={{ fontVariantNumeric: 'tabular-nums', ...style }}>
+    <span style={{ fontVariantNumeric: 'tabular-nums', opacity: o, ...style }}>
       {prefix}
-      {fmt(value * p, decimals)}
+      {fmt(value, decimals)}
       {suffix}
     </span>
   );
@@ -38,7 +39,7 @@ export const StatCard: React.FC<{
   const frame = useCurrentFrame();
   const a = tw(frame, start, 16);
   return (
-    <div style={{ width, height, boxSizing: 'border-box', padding: '26px 30px', background: color.panel, border: `2px solid ${color.line}`, borderRadius: space.radius, opacity: a, transform: `translateY(${(1 - a) * 18}px)`, fontFamily: font.sans }}>
+    <div style={{ width, minHeight: height, boxSizing: 'border-box', padding: '26px 30px', background: color.panel, border: `2px solid ${color.line}`, borderRadius: space.radius, opacity: a, transform: `translateY(${(1 - a) * 18}px)`, fontFamily: font.sans }}>
       <div style={{ fontSize: 92, fontWeight: 700, color: tone, lineHeight: '96px', letterSpacing: -2 }}>
         <Counter value={value} decimals={decimals} suffix={suffix} start={start + 4} dur={14} />
       </div>

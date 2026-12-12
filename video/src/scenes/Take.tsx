@@ -3,8 +3,8 @@
 // number in a callout is a value read from the screen when the take was recorded (take.events.json).
 import React from 'react';
 import { interpolate } from 'remotion';
-import { ArchPip, Callout, Camera, ClickRipple, Cursor, DEMO, DemoTake, LatencyTimer, SpeedBadge, STAGE, StatusBadge, useTake } from '../kit/demo';
-import type { Zoom } from '../kit/demo';
+import { ArchPip, Callout, Camera, ClickRipple, Cursor, DEMO, DemoTake, LatencyTimer, PaneDim, SpeedBadge, STAGE, StatusBadge, useTake } from '../kit/demo';
+import type { StatusDock, Zoom } from '../kit/demo';
 import { resolveTime } from '../kit/edl';
 import { color } from '../kit/theme';
 import { Disclosure } from './Graphics';
@@ -27,11 +27,15 @@ const typedZoom = (id: string, hold = 2.5): Zoom => {
   return { at: k.t, box: k.box, hold };
 };
 
-/** The first terminal row (43 take px) of a mark's box: the line a callout points at in a multi-line block. */
-const firstRow = (id: string): Box => {
+// Take geometry measured on footage/take.mp4: the tmux pane divider is the column at x 2133 to 2135; the status
+// line is the first 43 px row at y 24, blank between the session name and the guest name (x 2080 on).
+const SPLIT = 2134;
+const STATUS: StatusDock = { y: 24, h: 43, maxX: 2050 };
+/** A zoom box that runs from the status line down to the bottom of a mark, so the status line stays in view. */
+const withStatus = (id: string): Box => {
   const m = ev?.events.find((e) => e.kind === 'mark' && e.id === id);
-  const b = m?.kind === 'mark' && m.box ? m.box : [0, 0, 1, 1];
-  return [b[0], b[1], b[2], 43];
+  const b = m?.kind === 'mark' && m.box ? m.box : [0, 24, 1, 1];
+  return [b[0], STATUS.y, b[2], b[1] + b[3] - STATUS.y];
 };
 
 /** The disclosure chip inside the stage, near its bottom edge (above the subtitle band), for the first seconds. */
@@ -68,9 +72,10 @@ const Sweep: React.FC<{ mark: string; dur?: number }> = ({ mark, dur = 0.7 }) =>
 export const Instant: React.FC = () => (
   <DemoTake scene="instant">
     <Camera zooms={[{ at: 'uname', hold: 2.5 }, typedZoom('uname', 2.5), { at: 'pidin-live', scale: 2.2, hold: 3.2 }]} />
+    <PaneDim split={SPLIT} top={STATUS.y + STATUS.h} />
     <StatusBadge />
     <StageDisclosure from={0} to={4.6} />
-    <Callout at="pidin-live" text="one instant at a time" hold={3.2} />
+    <Callout at="pidin-live" text="one instant at a time" hold={3.2} row={153} />
   </DemoTake>
 );
 
@@ -81,9 +86,10 @@ export const Record: React.FC = () => {
   return (
     <DemoTake scene="record">
       <Camera zooms={[{ at: k.t, box: k.box, hold: 2.5 }, { at: 'rec-done', hold: 2.6 }]} />
+      <PaneDim split={SPLIT} top={STATUS.y + STATUS.h} />
       <StatusBadge />
       <SpeedBadge />
-      <Callout at={k.t + 0.9} box={k.box} text="the whole run, one command" hold={2.4} />
+      <Callout at={k.t + 0.9} box={k.box} text="the whole run, one command" hold={2.4} row={k.box[1] + 43} />
       <ArchPip
         title="How it records"
         corner="bottom-right"
@@ -96,7 +102,7 @@ export const Record: React.FC = () => {
           { id: 'back', label: 'recording to host', at: 'rec-done' },
         ]}
       />
-      <Callout at="rec-done" box={firstRow('rec-done')} text={`${value('rec-done')} samples, 499 a second`} hold={2.6} />
+      <Callout at="rec-done" text={`${value('rec-done')} samples, 499 a second`} hold={2.6} row={583} />
     </DemoTake>
   );
 };
@@ -105,8 +111,9 @@ export const Record: React.FC = () => {
 export const Report: React.FC = () => (
   <DemoTake scene="report">
     <Camera openOn="rec-done" openHold={0.6} zooms={[typedZoom('rec-read', 2.2), typedZoom('svg', 2.2), { at: 'wait-first', hold: 4 }]} diveOut="wait-first" />
+    <PaneDim split={SPLIT} top={STATUS.y + STATUS.h} />
     <StatusBadge />
-    <Callout at="wait-first" text="blocked on the disk driver" hold={3} />
+    <Callout at="wait-first" text="blocked on the disk driver" hold={3} row={970} x={507} />
   </DemoTake>
 );
 
@@ -125,12 +132,13 @@ export const Graph: React.FC = () => (
 // ---------- P6: a live model call proposes one change ----------
 export const Explain: React.FC = () => (
   <DemoTake scene="explain">
-    <Camera zooms={[typedZoom('svg-close', 2.5), { at: 'sug-head', hold: 2.6 }, { at: 'sug-try+2.6', hold: 3 }, typedZoom('ai-hold', 5)]} />
+    <Camera zooms={[typedZoom('svg-close', 2.5), { at: 'sug-head', hold: 2.6 }, { at: 'sug-try+2.6', box: withStatus('sug-try'), hold: 3 }, typedZoom('ai-hold', 5)]} />
+    <PaneDim split={SPLIT} top={STATUS.y + STATUS.h} />
     <StatusBadge />
     <SpeedBadge />
-    <LatencyTimer from="ai-start" to="ai-done" label="Live model call" corner="top-right" below={74} />
-    <Callout at="sug-head" text="share checked against report" hold={2.6} />
-    <Callout at="sug-try+2.6" text="one change proposed" hold={2.8} />
+    <LatencyTimer from="ai-start" to="ai-done" label="Live model call" dock={STATUS} />
+    <Callout at="sug-head" text="share checked against report" hold={2.6} row={325} />
+    <Callout at="sug-try+2.6" text="one change proposed" hold={2.8} row={712} />
   </DemoTake>
 );
 
@@ -140,11 +148,12 @@ export const Change: React.FC = () => {
   return (
     <DemoTake scene="change">
       <Camera openOn="fix-start" openHold={2.6} zooms={[{ at: 'rec2-done', hold: 2.5 }, { at: 'counts', hold: 2.5 }, { at: 'getpage-row', hold: 3.2 }]} />
+      <PaneDim split={SPLIT} top={STATUS.y + STATUS.h} />
       <StatusBadge />
       <SpeedBadge />
       <Sweep mark="fix-start" />
-      <Callout at="fix-start" text="one change" hold={2.4} />
-      <Callout at="getpage-row" text={`${before} to ${after}`} hold={3.2} />
+      <Callout at="fix-start" text="one change" hold={2.4} row={712} />
+      <Callout at="getpage-row" text={`${before} to ${after}`} hold={3.2} row={1314} x={1100} />
     </DemoTake>
   );
 };
@@ -155,10 +164,11 @@ export const Known: React.FC = () => {
   return (
     <DemoTake scene="known">
       <Camera zooms={[{ at: 'spin-rec-done', hold: 2.5 }, { at: 'spin-report', hold: 3 }, { at: 'truth', hold: 3 }]} />
+      <PaneDim split={SPLIT} top={STATUS.y + STATUS.h} />
       <StatusBadge />
       <SpeedBadge />
-      <Callout at="spin-report" text={`ntoflame: ${share}`} hold={3} />
-      <Callout at="truth" text="the program's own clock" hold={3} />
+      <Callout at="spin-report" text={`ntoflame: ${share}`} hold={3} row={712} x={526} />
+      <Callout at="truth" text="the program's own clock" hold={3} row={1572} />
     </DemoTake>
   );
 };
