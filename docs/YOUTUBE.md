@@ -37,8 +37,8 @@ The full reference is `video/README.md`, "Record and rebuild on the Mac".
 
 ### 1. Record the voice
 
-Read `docs/voiceover-script.md`, the section "The script", from scene 1 to scene 7 in one take
-(412 words, about 2:50 at an even pace). Pause about 2 seconds between paragraphs, since the
+Read `docs/voiceover-script.md`, the section "The script", from scene 1 to scene 10 in one take
+(411 words, about 2:56 at an even pace). Pause about 2 seconds between paragraphs, since the
 build finds the scenes by those gaps, and keep pauses inside a paragraph under a second. Leave about a
 second of silence at the start and the end. If a sentence goes wrong, pause 2 seconds and read
 the whole paragraph again, then cut the bad take out before building.
