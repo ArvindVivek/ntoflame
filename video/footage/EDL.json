@@ -22,7 +22,7 @@
     "change": [
       { "from": "fix-start", "to": "rec2-start", "kind": "action" },
       { "from": "rec2-start", "to": "rec2-done", "kind": "wait" },
-      { "from": "rec2-done", "to": "getpage-row+3.4", "kind": "action" }
+      { "from": "rec2-done", "to": "diff-hold", "kind": "action" }
     ],
     "known": [
       { "from": "spin-rec", "to": "spin-rec-done", "kind": "wait" },

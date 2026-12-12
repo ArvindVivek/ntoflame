@@ -26,23 +26,23 @@ the voice, and checks the length: see `video/README.md`, "Record and rebuild on 
 *Picture: The take: `uname` on the target, the SQLite benchmark starts, and the right pane repeats `pidin` for its thread state. Zoom on that line, "one instant at a time". The disclosure chip for the first seconds.*
 
 > A SQLite benchmark is started on a QNX 8.0 target, and the right pane then reads its thread state with pidin.
-> Each line is true for one instant, but none of them says where the time goes.
+> Each line is true for one instant; none says where the time goes.
 
 ### Scene 2. One command
 
 *Picture: The take, continuing: `ntoflame record` typed and run; a small diagram of the path (host, agent on QNX, /proc, back to the host) while the wait plays sped up; the agent's summary line, "58172 samples, 499 a second".*
 
 > Momentics profiles QNX programs inside the IDE. ntoflame works from a terminal: one command records the whole
-> run. A small agent on the target samples every thread 499 times a second, and the recording returns to the
-> host with 58,172 samples.
+> run. A small agent on the target samples every thread while the benchmark runs. When the run ends, the
+> recording returns to the host: 58,172 samples at 499 a second.
 
 ### Scene 3. The report
 
 *Picture: The take: the report's tables; zoom on the first wait line, `52.2% [REPLY: waiting on devb-eide] in MsgSend`, "blocked on the disk driver".*
 
-> The report gives every thread state and every wait a share of the samples, with a 95 percent range. The
-> largest wait comes first: 52.2 percent of all samples were blocked in a message send to devb-eide, the disk
-> driver.
+> ntoflame report turns the recording into text, giving every thread state and every wait a share of the samples
+> with a 95 percent range. The largest wait comes first: a message send to devb-eide, the disk driver, blocked
+> 52.2 percent of all samples.
 
 ### Scene 4. The flame graph
 
@@ -50,8 +50,7 @@ the voice, and checks the length: see `video/README.md`, "Record and rebuild on 
 
 > The same recording opens as a flame graph in the browser, where blocked time is drawn in blue grey and
 > labelled with the process it waits for. A search for devb-eide lights about two thirds of the samples, and a
-> click on getPageNormal, the SQLite function that reads database pages, shows that most of those waits sit
-> beneath it.
+> click on the SQLite function that reads database pages, getPageNormal, shows most of those waits beneath it.
 
 ### Scene 5. Why QNX
 
@@ -63,26 +62,26 @@ the voice, and checks the length: see `video/README.md`, "Record and rebuild on 
 
 ### Scene 6. Explain
 
-*Picture: The take: `ntoflame explain --live`, with a timer labelled "Live model call"; suggestion 1 with its share checked against the report, and its Try line, a larger page cache.*
+*Picture: The take: `ntoflame explain --live`, with a timer labelled "Live model call"; suggestion 1 with its share checked against the report, and its Try line, which keeps more pages cached.*
 
 > ntoflame explain sends only the text report, not the recording, to a model in a live model call, and checks
-> each suggestion's share against the report. The first of its suggestions is a larger SQLite page cache, so
-> that fewer pages have to be read from the disk.
+> each suggestion's share against the report. The first of its suggestions is to keep more database pages
+> cached, so that fewer pages are read from the disk.
 
 ### Scene 7. One change
 
 *Picture: The take: the benchmark started again with `--cachesize 100000` (a sweep marks the option), recorded, then `ntoflame diff`: the sample counts, and the `getPageNormal` row, 63.0% to 0.7%.*
 
-> The benchmark is recorded again with one option changed, a page cache of one hundred thousand pages. ntoflame
-> diff then compares the two recordings function by function: getPageNormal, which reads the pages, falls from
-> 63.0 percent of the samples to 0.7 percent.
+> The benchmark is recorded again with one option changed, a page cache of one hundred thousand pages, and
+> ntoflame diff then compares the two recordings function by function. The largest change is in the function
+> that reads the pages: getPageNormal falls from 63.0 to 0.7 percent.
 
 ### Scene 8. Before and after
 
 *Picture: Graphic: the two flame graphs from the take side by side, a divider sweeps; 58,172 and 17,263 samples.*
 
 > The two flame graphs show the same benchmark before and after. The second run needed 17,263 samples instead of
-> 58,172, with far fewer pages read from the disk.
+> 58,172, with far fewer disk reads.
 
 ### Scene 9. A known answer
 
@@ -100,7 +99,7 @@ the voice, and checks the length: see `video/README.md`, "Record and rebuild on 
 
 ## Word count and timing
 
-418 spoken words (37, 41, 40, 59, 55, 48, 42, 28, 35, 33 per scene). The placeholder voice (Windows System.Speech, rate -1) read it in 3:12.1; `npm run voice` sped that up by 10
+422 spoken words (34, 47, 43, 57, 55, 47, 46, 25, 35, 33 per scene). The placeholder voice (Windows System.Speech, rate -1) read it in 3:12.1; `npm run voice` sped that up by 10
 percent, the most it allows, and the film then ran 2:55.8, under the 2:58 limit, with the take on screen for
 69.6 percent of it. A recorded voice longer than about 3:14 makes `npm run voice` fail: cut words, not pauses.
 
@@ -110,15 +109,15 @@ percent, the most it allows, and the film then ran 2:55.8, under the 2:58 limit,
 |---|---|---|
 | "Momentics profiles QNX programs inside the IDE" | the Momentics Application Profiler, part of the IDE (verified) | `docs/research.md` |
 | "a QNX 8.0 target" | `uname -a` prints `QNX ... 8.0.0 ... x86_64` | take, mark `uname` |
-| "499 times a second", "58,172 samples" | the agent's summary line: `recorded 58172 samples ... at 499 per second` | take, mark `rec-done` |
-| "52.2 percent of all samples were blocked in a message send to devb-eide" | `52.2% (51.7 to 52.6) [REPLY: waiting on devb-eide] in MsgSend`, the first line under the waits | take, mark `wait-first` |
+| "58,172 samples at 499 a second" | the agent's summary line: `recorded 58172 samples ... at 499 per second` | take, mark `rec-done` |
+| "a message send to devb-eide, the disk driver, blocked 52.2 percent of all samples" | `52.2% (51.7 to 52.6) [REPLY: waiting on devb-eide] in MsgSend`, the first line under the waits | take, mark `wait-first` |
 | "about two thirds of the samples" | the flame graph's search: `64.0% of samples match`; the recording itself gives 37,933 of 58,172 (65.2%), and the graph leaves out boxes narrower than one pixel (`MIN_FRAME_PX`, `host/src/svg.ts`), which the search cannot match | take, mark `search` |
-| "most of those waits sit under getPageNormal" | 27,919 of the 37,933 devb-eide samples (73.6%) have `getPageNormal` on the stack | `ntoflame fold` of the take's `before.nfl` |
+| "getPageNormal, shows most of those waits beneath it" | 27,919 of the 37,933 devb-eide samples (73.6%) have `getPageNormal` on the stack | `ntoflame fold` of the take's `before.nfl` |
 | "right only 79.7 percent of the time" | `variant=nohold ... phase_agree=0.797`, 2,000 samples, FAIL | `evidence/probes/p5-nohold-2cpu.log` |
 | "pauses each thread until it stops" | `variant=hold+wait ... phase_agree=0.999`, PASS | `evidence/probes/p5-hold-2cpu.log` |
-| "a larger SQLite page cache" | suggestion 1 of the live model call, its Try line raising `PRAGMA cache_size` | take, marks `sug-head`, `sug-try` |
+| "keep more database pages cached" | suggestion 1 of the live model call, its Try line: raise `PRAGMA cache_size` "so pages stay cached" | take, marks `sug-head`, `sug-try` |
 | "one hundred thousand pages" | `./speedtest1 ... --cachesize 100000` | take, mark `fix-start` |
-| "from 63.0 percent of the samples to 0.7 percent" | the diff's `getPageNormal` row: `63.0% 0.7%` | take, mark `getpage-row` |
+| "getPageNormal falls from 63.0 to 0.7 percent" | the diff's `getPageNormal` row: `63.0% 0.7%` | take, mark `getpage-row` |
 | "17,263 samples instead of 58,172" | the diff's header: `58,172 samples` before, `17,263 samples` after | take, mark `counts` |
 | "70 percent of its time in one function" | `nftarget spin` is built to spend 70% in `spin_a` and 30% in `spin_b` | `probes/nftarget.c` |
 | "ntoflame reports 69.4 percent" | `69.4% (68.1 to 70.6) spin_a` | take, mark `spin-report` |
