@@ -155,6 +155,14 @@ They are development numbers from the run of 2026-11-30. After a new run, edit t
 The take shows its own live values. A callout that quotes the take reads the value from
 `footage/take.events.json` (logged from the screen while recording), never from `numbers`.
 
+## Stills for the README and Devpost
+
+`media/screenshots/` holds eight frames of this cut, rendered with captions off (as the voiced film plays):
+975, 1370, 1820, 2691, 2950, 3740, 4670 and 5100 (record, report, search, register reads, live model call,
+one change, known answer, the close). `media/devpost/gallery-01.png` to `-08.png` are the same frames centred
+on a 1920x1280 canvas in the film's background color (`#110f0d`). After a re-cut, render the frames again with
+`npx remotion still Demo --frame=N --props='{"captions":"off"}'` and keep the order.
+
 ## Brand art
 
 `assets/brand/` holds official art supplied by the owner. `qnx-logo.png` is the QNX logo

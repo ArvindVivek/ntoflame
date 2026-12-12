@@ -89,14 +89,14 @@ c, typescript, node.js, qnx, qnx-os-8.0, qnx-sdp-8.0, qcc, procfs, devctl, mkqnx
 
 **Image gallery** (upload in this order, all 1920x1280 from `media/devpost/`)
 
-1. `media/devpost/gallery-01.png`: ntoflame, flame graphs for QNX 8.0.
-2. `media/devpost/gallery-02.png`: SQLite's own benchmark on QNX 8.0 as a flame graph, recorded with one command.
-3. `media/devpost/gallery-03.png`: 24.0% of all samples were waiting on devb-eide, the disk driver.
-4. `media/devpost/gallery-04.png`: Register reads from another CPU were only right after pausing and waiting until the thread stopped.
-5. `media/devpost/gallery-05.png`: A program that spends exactly 70% in one function, measured by ntoflame.
-6. `media/devpost/gallery-06.png`: Where it ran: QNX 8.0 in a QEMU/KVM virtual machine inside WSL2, not hardware.
-7. `media/devpost/gallery-07.png`: Claude's suggestion, a larger page cache, applied and measured.
-8. `media/devpost/gallery-08.png`: The headline numbers, all measured on QNX 8.0.
+1. `media/devpost/gallery-01.png`: One command records the whole run on QNX 8.0: 58,172 samples of SQLite's own benchmark, 499 a second.
+2. `media/devpost/gallery-02.png`: The report: 52.2% of all samples were blocked in MsgSend, waiting on devb-eide, the disk driver.
+3. `media/devpost/gallery-03.png`: A search for devb-eide in the flame graph lights every leaf where the program waited on the disk.
+4. `media/devpost/gallery-04.png`: Registers read while a thread runs were right 79.7% of the time; the agent pauses each thread until it stops, and they are right 99.9% of the time.
+5. `media/devpost/gallery-05.png`: A live model call reads only the text report; each suggestion's share is checked against the report.
+6. `media/devpost/gallery-06.png`: After one change, a larger SQLite page cache, getPageNormal falls from 63.0% of the samples to 0.7%.
+7. `media/devpost/gallery-07.png`: A planted program with a known answer: ntoflame reports 69.4%, the program's own clock measures 70.0%.
+8. `media/devpost/gallery-08.png`: The numbers, all measured on QNX 8.0 in a QEMU/KVM virtual machine, not device hardware.
 
 **Demo video URL**
 
@@ -156,7 +156,7 @@ ntoflame runs on QNX OS 8.0 and is built with QNX SDP 8.0. The agent in `target/
 - **`devctl(DCMD_PROC_MAPINFO)` and `devctl(DCMD_PROC_MAPDEBUG)`** list the loaded objects and their paths (`pf_maps()`), so the host can symbolize against the ELF files in the SDP sysroot (`host/src/elf.ts`, `host/src/symbolize.ts`).
 - **QNX message passing (`MsgSend` and the REPLY state)** is what the wait labels show, and **`mkqnximage`** from the SDP built the guest image (`evidence/probes/mkqnximage-options.txt`).
 
-The host side (`host/src/remote.ts`, function `record()`) pushes the agent over ssh and verifies it with `verifyAgent()`, and `host/src/svg.ts` (`toSvg()`) draws the flame graph. Evidence files: `evidence/accuracy/2cpu/summary.md`, `evidence/accuracy/1cpu/summary.md`, `evidence/demo/st1-wall.report.txt`, `evidence/demo/st1-wall.folded.txt` and `evidence/probes/NOTES.md`. In the demo video (times approx., from `docs/voiceover-script.md`), the live recording on QNX is scene 2 (about 0:26), the devb-eide labels are scene 3 (about 0:54), the REPLY wait and the register-read probe on QNX are scene 4 (about 1:19), and the known-answer accuracy run is scene 5 (about 1:54).
+The host side (`host/src/remote.ts`, function `record()`) pushes the agent over ssh and verifies it with `verifyAgent()`, and `host/src/svg.ts` (`toSvg()`) draws the flame graph. Evidence files: `evidence/accuracy/2cpu/summary.md`, `evidence/accuracy/1cpu/summary.md`, `evidence/demo/st1-wall.report.txt`, `evidence/demo/st1-wall.folded.txt` and `evidence/probes/NOTES.md`. The demo video is one continuous screen recording of ntoflame against the QNX 8.0 guest, with waits sped up and three diagrams between its stretches (paragraphs in `docs/voiceover-script.md`; times approximate, they move with the recorded voice): the one-command recording of SQLite on QNX is paragraph 2 (about 0:14), the devb-eide labels in the report and the flame graph are paragraphs 3 and 4 (about 0:35 and 0:51), the REPLY wait and the register-read probe on QNX are paragraph 5 (about 1:11), the live model call and the measured change are paragraphs 6 and 7 (about 1:30 and 1:48), and the known-answer accuracy run is paragraph 9 (about 2:23).
 
 **Upstream project URL:** N/A
 

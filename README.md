@@ -149,6 +149,7 @@ output, and touches nothing it may not.
 | Build and test | `make test` (Mac or Linux, no QNX SDK); `make qnx` with SDP 8.0 |
 | How the QNX runs were done, step by step | `docs/windows-runbook.md`; `scripts/qnx-probes.sh`, `qnx-accuracy.sh`, `qnx-demo.sh` |
 | Terminal recordings of the main flows on QNX | `video/clips/` (`asciinema play <file>.cast`, or read the `.txt` beside it) |
+| The demo video | one continuous screen recording on the QNX 8.0 guest, `video/footage/take.mp4`, cut by `video/` (`video/README.md`); shot list `docs/video-script.md`, narration `docs/voiceover-script.md`, stills in `media/screenshots/` |
 
 ## Build and test
 

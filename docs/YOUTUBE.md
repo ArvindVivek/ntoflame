@@ -8,6 +8,8 @@ ntoflame: a sampling profiler that draws flame graphs for QNX 8.0
 
 ntoflame is a command-line sampling profiler I built for QNX 8.0. You point it at a running process from your PC, it copies a small agent to the target over ssh, samples every thread's call stack through /proc 499 times a second, and gives you a flame graph of where the time goes. Because QNX services are separate processes that talk by message passing, a blocked thread gets a label naming the server it was waiting on, like [REPLY: waiting on devb-eide] for the disk driver.
 
+The video is one continuous screen recording, with the waits sped up: SQLite's own benchmark recorded with one command, the disk-driver wait found in the report and the flame graph, a live model call that proposes a larger page cache, the change recorded again, and a program with a known answer measured to within a point.
+
 Everything in this video was recorded on QNX 8.0 x86_64 running in a QEMU virtual machine with KVM, inside WSL2 on Windows 11, so I only show shares of samples and never timings. The accuracy runs use programs with a known answer (a function that takes exactly 70% of the time measured 70.0% on two CPUs and 70.6% on one), and every number is in the evidence folder of the repo.
 
 Source (Apache-2.0): https://github.com/ArvindVivek/ntoflame
