@@ -3,7 +3,9 @@
 Copy each field into the qnx.devpost.com form as is. Every number here is from the
 quiet-machine run of 2026-12-01 (one guest, idle PC, QNX 8.0 x86_64 under QEMU 10.2.1 with
 KVM inside WSL2, nested under Hyper-V; `scripts/qnx-rerun-all.sh`,
-`docs/windows-runbook.md` section 7), from the files named beside them.
+`docs/windows-runbook.md` section 7), from the files named beside them. The numbers in the
+video and the gallery images (58,172 samples, 52.2%, 63.0% to 0.7%, 69.4%) come from the one
+screen recording of 2026-12-11 (`video/footage/take.events.json`), which is a different run of the same benchmark.
 
 ## Before you submit
 
@@ -64,7 +66,7 @@ One CPU changed the rules again, because there the profiler itself is the runnin
 
 I'm proud that every claim is checked against a known answer on QNX itself rather than argued from the code, and that the whole evidence trail is in the repo, so a judge can open `evidence/accuracy/2cpu/summary.md` and see the 70% workload, the reply label and the `fsync()` label graded against the target's own truth file.
 
-What pleased me almost as much was how `explain` turned out on a real workload. I made one live call on SQLite's whole-run profile, and its first suggestion was a larger page cache. Applied as `--cachesize 100000`, the stacks reading pages (`getPageNormal`) went from 63.3% to 0.3% of samples, and the whole run needed 59.7% to 62.1% fewer samples in 11 of 13 repeated pairs. The other two pairs only improved 35% and 39% because the guest stalled on its virtual disk, which is written up in `evidence/defects/` rather than hidden.
+What pleased me almost as much was how `explain` turned out on a real workload. I made one live call on SQLite's whole-run profile, and its first suggestion was a larger page cache. Applied as `--cachesize 100000`, the stacks reading pages (`getPageNormal`) went from 63.3% to 0.3% of samples in the first pair (the video's own run shows 63.0% to 0.7%), and the whole run needed 59.7% to 62.1% fewer samples in 11 of 13 repeated pairs. The other two pairs only improved 35% and 39% because the guest stalled on its virtual disk, which is written up in `evidence/defects/` rather than hidden.
 
 ### What I learned
 
@@ -91,11 +93,11 @@ c, typescript, node.js, qnx, qnx-os-8.0, qnx-sdp-8.0, qcc, procfs, devctl, mkqnx
 
 1. `media/devpost/gallery-01.png`: One command records the whole run on QNX 8.0: 58,172 samples of SQLite's own benchmark, 499 a second.
 2. `media/devpost/gallery-02.png`: The report: 52.2% of all samples were blocked in MsgSend, waiting on devb-eide, the disk driver.
-3. `media/devpost/gallery-03.png`: A search for devb-eide in the flame graph lights every leaf where the program waited on the disk.
+3. `media/devpost/gallery-03.png`: The same recording as a flame graph, with blocked time in blue grey and the waits on the disk driver labeled [REPLY: waiting on devb-eide].
 4. `media/devpost/gallery-04.png`: Registers read while a thread runs were right 79.7% of the time; the agent pauses each thread until it stops, and they are right 99.9% of the time.
 5. `media/devpost/gallery-05.png`: A live model call reads only the text report; each suggestion's share is checked against the report.
 6. `media/devpost/gallery-06.png`: After one change, a larger SQLite page cache, getPageNormal falls from 63.0% of the samples to 0.7%.
-7. `media/devpost/gallery-07.png`: A planted program with a known answer: ntoflame reports 69.4%, the program's own clock measures 70.0%.
+7. `media/devpost/gallery-07.png`: A planted program with a known answer: its own clock says it spent 70.0% of its time in one function (share_a 0.6999), and ntoflame reports 69.4% for the same run.
 8. `media/devpost/gallery-08.png`: The numbers, all measured on QNX 8.0 in a QEMU/KVM virtual machine, not device hardware.
 
 **Demo video URL**
