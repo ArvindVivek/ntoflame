@@ -48,7 +48,7 @@ Here is what it measured on the QNX 8.0 guest. Since that guest is a virtual mac
 - A test program that spends exactly 70% of its time in one function measured 70.0% (95% range 69.1 to 70.9) on two virtual CPUs and 70.6% (69.7 to 71.5) on one.
 - A thread waiting on a reply from a server thread carried the label `[REPLY: waiting on nftarget]` in 9,963 of 9,971 samples (99.9%).
 - A thread calling `fsync()` in a loop said `[REPLY: waiting on devb-eide]` in 9,930 of 9,965 samples (99.6%).
-- On SQLite's own benchmark, `speedtest1`, the process was on the CPU in 39.1% of samples and blocked on a reply in 35.3%, and in 24.0% of all samples the reply it was waiting for was the disk driver's.
+- On SQLite's own benchmark, `speedtest1`, the process was on the CPU in 39.1% of samples and blocked on a reply in 35.3%, and in 24.0% of all samples the reply it was waiting for was the disk driver's (the video is a separate run, where that share is 52.2%).
 
 ### How I built it
 
@@ -93,7 +93,7 @@ c, typescript, node.js, qnx, qnx-os-8.0, qnx-sdp-8.0, qcc, procfs, devctl, mkqnx
 
 1. `media/devpost/gallery-01.png`: One command records the whole run on QNX 8.0: 58,172 samples of SQLite's own benchmark, 499 a second.
 2. `media/devpost/gallery-02.png`: The report: 52.2% of all samples were blocked in MsgSend, waiting on devb-eide, the disk driver.
-3. `media/devpost/gallery-03.png`: The same recording as a flame graph, with blocked time in blue grey and the waits on the disk driver labeled [REPLY: waiting on devb-eide].
+3. `media/devpost/gallery-03.png`: The same recording as a flame graph, with blocked time in blue-gray and the waits on the disk driver labeled [REPLY: waiting on devb-eide].
 4. `media/devpost/gallery-04.png`: Registers read while a thread runs were right 79.7% of the time; the agent pauses each thread until it stops, and they are right 99.9% of the time.
 5. `media/devpost/gallery-05.png`: A live model call reads only the text report; each suggestion's share is checked against the report.
 6. `media/devpost/gallery-06.png`: After one change, a larger SQLite page cache, getPageNormal falls from 63.0% of the samples to 0.7%.

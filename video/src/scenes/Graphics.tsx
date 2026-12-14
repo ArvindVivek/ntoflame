@@ -153,7 +153,7 @@ export const Close: React.FC = () => {
   const gap = 40;
   const cards = [
     { value: n.accuracy.rows[0].value, decimals: 1, suffix: '%', label: 'for a true 70%' },
-    { value: n.replyLabel.percent, decimals: 1, suffix: '%', label: 'of waits labelled' },
+    { value: n.replyLabel.percent, decimals: 1, suffix: '%', label: 'of waits labeled' },
     { value: Math.round(n.explain.before.mean), decimals: 0, suffix: '%', label: `in page reads, under ${Math.ceil(n.explain.after.hi)}% after one change` },
   ];
   return (

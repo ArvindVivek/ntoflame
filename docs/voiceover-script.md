@@ -62,7 +62,7 @@ the voice, and checks the length: see `video/README.md`, "Record and rebuild on 
 
 ### Scene 6. Explain
 
-*Picture: The take: `ntoflame explain --live`, with a timer labelled "Live model call"; suggestion 1 with its share checked against the report, and its Try line, which keeps more pages cached.*
+*Picture: The take: `ntoflame explain --live`, with a timer labeled "Live model call"; suggestion 1 with its share checked against the report, and its Try line, which keeps more pages cached.*
 
 > ntoflame explain sends only the text report, not the recording, to a model in a live model call, and checks
 > each suggestion's share against the report. Its first suggestion is to keep more database pages cached, so
@@ -92,7 +92,7 @@ the voice, and checks the length: see `video/README.md`, "Record and rebuild on 
 
 ### Scene 10. Measured on QNX 8.0
 
-*Picture: Graphic: "Shares of samples, not timings"; three cards from `evidence/`, 70.0% for a true 70%, 99.9% of waits labelled, and 63% of samples in page reads, under 1% after one change, with the disclosure chip; then the end card with the repository, Apache-2.0, the category and the QNX logo.*
+*Picture: Graphic: "Shares of samples, not timings"; three cards from `evidence/`, 70.0% for a true 70%, 99.9% of waits labeled, and 63% of samples in page reads, under 1% after one change, with the disclosure chip; then the end card with the repository, Apache-2.0, the category and the QNX logo.*
 
 > These are shares of samples, not timings, measured in a QNX 8.0 virtual machine, and each figure is in the
 > repository's evidence folder. ntoflame is open source under the Apache 2.0 license.
@@ -123,7 +123,7 @@ System.Speech, read it in 3:13.4 and the film then ran 2:57.0.) A recorded voice
 | "ntoflame reports 69.4 percent" | `69.4% (68.1 to 70.6) spin_a` | take, mark `spin-report` |
 | "the program's own clock measures 70 percent" | `share_a` on the program's truth line | take, mark `truth` |
 | the close card's 70.0% for a true 70% | 70.0% (69.1 to 70.9; 6,929 of 9,896 samples) | `evidence/accuracy/2cpu/summary.md` |
-| the close card's 99.9% of waits labelled | 9,963 of 9,971 samples `[REPLY: waiting on nftarget]` | `evidence/accuracy/2cpu/summary.md` |
+| the close card's 99.9% of waits labeled | 9,963 of 9,971 samples `[REPLY: waiting on nftarget]` | `evidence/accuracy/2cpu/summary.md` |
 | the close card's 63% of samples in page reads, under 1% after one change | `getPageNormal` 61.5% to 63.3% before (mean 62.55%), 0.3% to 0.6% after, in four pairs | `evidence/explain-rerun*/diff.txt` |
 | "a QNX 8.0 virtual machine" | QEMU 10.2.1 with KVM, inside WSL2 on Windows 11 | `evidence/accuracy/2cpu/setup.txt` |
 
