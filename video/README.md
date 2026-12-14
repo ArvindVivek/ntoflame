@@ -177,6 +177,8 @@ drawn as text instead. No other logos are used; other projects are named in plai
 
 ## Caption timing
 
+`voiceover.mp3` is a straight conversion of my original recording, `voiceover-original.m4a`, which is kept beside it.
+
 `npm run voice` times every caption word. When `whisper-cli` (whisper.cpp, `brew install whisper-cpp`) and its
 model `~/.cache/whisper-models/ggml-large-v3-turbo.bin` are installed, it transcribes each paragraph's take on this
 machine, matches the heard words to the script, and starts each clause at the pause the speaker actually made; the
