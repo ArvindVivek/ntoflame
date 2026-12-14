@@ -2,6 +2,7 @@
 
 The demo video is a program: [Remotion](https://www.remotion.dev) (React) draws every frame
 from the real inputs in this repo, and one command renders the MP4. Nothing is edited by hand.
+The film runs 2:54.2 with my recorded voice (limit 2:58). The build sped the voice up by 6.2% (pitch kept) to fit.
 
 - `footage/take.mp4`: one continuous screen recording of ntoflame against the QNX 8.0 guest, with
   `footage/take.events.json` (when each step happened, and where on screen) and `footage/EDL.json` (which
@@ -28,7 +29,7 @@ npm run studio        # optional: preview and scrub in the browser
 ## Record and rebuild on the Mac
 
 Everything the build needs is committed, the screen recording (`footage/`) included. On the Mac: clone the
-repo, record the voice, run `npm run voice`, then `npm run render`. The take does not need to be recorded again;
+repo and run `npm run render` (the recorded voice, `voiceover.mp3`, is committed). The take does not need to be recorded again;
 to re-record it anyway (it needs the Linux host with the QNX guest), follow `take/README.md`.
 
 ### 1. Prerequisites
@@ -124,9 +125,11 @@ stops with "voice-timing.json is stale" otherwise. To go back to estimated times
 
 ### 6. What was tested where
 
-Tested on Windows 11 with a synthetic voice (next section). The pipeline uses only Node and Remotion's own
-ffmpeg, so it is meant to behave the same on macOS; the macOS-specific parts (the `say` placeholder, the arm64
-ffmpeg package) have not been run on a Mac.
+The final film was built on macOS on 2026-12-14 with my recorded voice, with caption timing from speech
+recognition (whisper-cpp large-v3-turbo). It runs 2:54.2 (limit 2:58) after the voice was sped up 6.2 %; 124.4 s of it
+(71.4 %) is the real take; 44 caption cues were written; the voice measures -16.0 LUFS integrated at a true peak of
+-1.8 dB; the 18 video tests pass; and typecheck and `npm run audit` are clean. The Windows synthetic-voice pipeline
+(`scripts/dev/`, the Tests subsection below) is still how the splitter's accuracy was measured.
 
 ### Tests
 
@@ -171,6 +174,17 @@ its own colors, never larger than its native size, through `QnxLogo` in `src/kit
 file name is set in `src/kit/theme.ts` (`brand.qnxLogo`). To replace it or add hackathon art,
 drop the file in `assets/brand/` and point `brand` at it. If the logo file is missing, "QNX" is
 drawn as text instead. No other logos are used; other projects are named in plain text.
+
+## Caption timing
+
+`npm run voice` times every caption word. When `whisper-cli` (whisper.cpp, `brew install whisper-cpp`) and its
+model `~/.cache/whisper-models/ggml-large-v3-turbo.bin` are installed, it transcribes each paragraph's take on this
+machine, matches the heard words to the script, and starts each clause at the pause the speaker actually made; the
+log says "word times from speech recognition (N of M script words heard)". `--asr off` or a missing tool falls back to
+the pauses alone ("word times from the pauses only"), which can put a caption up to about 2 s off. The captions'
+words always come from the script, never from the transcript. The committed `src/voice-timing.json` was made with
+speech recognition on a Mac; a rerun without it (for example on Windows) changes the caption times, so do not commit
+that run.
 
 ## Layout of the project
 
