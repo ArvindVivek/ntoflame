@@ -41,15 +41,15 @@ the voice, and checks the length: see `video/README.md`, "Record and rebuild on 
 *Picture: The take: the report's tables; zoom on the first wait line, `52.2% [REPLY: waiting on devb-eide] in MsgSend`, "blocked on the disk driver".*
 
 > ntoflame report turns the recording into text, giving every thread state and wait a share of the samples with
-> a 95 percent range. The largest wait comes first: a message send to devb-eide, the disk driver, blocked 52.2
+> a 95 percent range. The largest wait comes first: a message sent to devb-eide, the disk driver, blocked 52.2
 > percent of all samples.
 
 ### Scene 4. The flame graph
 
 *Picture: The take: the flame graph in the browser; the pointer on a `[REPLY: waiting on devb-eide]` box, a search for `devb-eide`, a click into `getPageNormal`.*
 
-> The same recording opens as a flame graph in the browser, where blocked time is drawn in blue grey and
-> labelled with the process it waits for. A search for devb-eide lights about two thirds of the samples, and a
+> The same recording opens as a flame graph in the browser, where blocked time is drawn in blue-gray and
+> labeled with the process it waits for. A search for devb-eide lights about two thirds of the samples, and a
 > click on the function that reads database pages, getPageNormal, shows most of them beneath it.
 
 ### Scene 5. Why QNX
@@ -74,7 +74,7 @@ the voice, and checks the length: see `video/README.md`, "Record and rebuild on 
 
 > The benchmark is recorded again with one option changed, a page cache of one hundred thousand pages, and
 > ntoflame diff then compares the two recordings function by function. The largest change is in the function
-> that reads the pages: getPageNormal falls from 63.0 to 0.7 percent.
+> that reads the pages: getPageNormal falls from 63 to 0.7 percent.
 
 ### Scene 8. Before and after
 
@@ -88,7 +88,7 @@ the voice, and checks the length: see `video/README.md`, "Record and rebuild on 
 *Picture: The take: `nftarget spin` pinned with `on -C 1` and recorded in CPU mode; the report's `spin_a` line, 69.4%; the program's own truth line, 70.0%.*
 
 > A last test has a known answer: a planted program pinned to one processor spends 70 percent of its time in one
-> function. ntoflame reports 69.4 percent, and the program's own clock measures 70.0 percent.
+> function. ntoflame reports 69.4 percent, and the program's own clock measures 70 percent.
 
 ### Scene 10. Measured on QNX 8.0
 
@@ -99,9 +99,9 @@ the voice, and checks the length: see `video/README.md`, "Record and rebuild on 
 
 ## Word count and timing
 
-411 spoken words (34, 47, 42, 55, 52, 43, 46, 25, 35, 32 per scene). The placeholder voice (Windows System.Speech, rate -1) read it in 3:13.4; `npm run voice` sped that up by 10
-percent, the most it allows, and the film then ran 2:57.0, under the 2:58 limit, with the take on screen for
-70.9 percent of it (69.6 percent at the script timing). A recorded voice longer than about 3:15 makes `npm run voice` fail: cut words, not pauses.
+411 spoken words (34, 47, 42, 55, 52, 43, 46, 25, 35, 32 per scene). The final recording (2026-12-14, macOS) was sped up 6.2 percent by `npm run voice`, and the film runs 2:54.2, under the
+2:58 limit, with 44 caption cues and the take on screen for 71.4 percent of it (124.4 s). (The earlier placeholder voice, Windows
+System.Speech, read it in 3:13.4 and the film then ran 2:57.0.) A recorded voice longer than about 3:15 makes `npm run voice` fail: cut words, not pauses.
 
 ## Where each spoken number comes from
 
@@ -110,18 +110,18 @@ percent, the most it allows, and the film then ran 2:57.0, under the 2:58 limit,
 | "Momentics profiles QNX programs inside the IDE" | the Momentics Application Profiler, part of the IDE (verified) | `docs/research.md` |
 | "a QNX 8.0 target" | `uname -a` prints `QNX ... 8.0.0 ... x86_64` | take, mark `uname` |
 | "58,172 samples at 499 a second" | the agent's summary line: `recorded 58172 samples ... at 499 per second` | take, mark `rec-done` |
-| "a message send to devb-eide, the disk driver, blocked 52.2 percent of all samples" | `52.2% (51.7 to 52.6) [REPLY: waiting on devb-eide] in MsgSend`, the first line under the waits | take, mark `wait-first` |
+| "a message sent to devb-eide, the disk driver, blocked 52.2 percent of all samples" | `52.2% (51.7 to 52.6) [REPLY: waiting on devb-eide] in MsgSend`, the first line under the waits | take, mark `wait-first` |
 | "about two thirds of the samples" | the flame graph's search: `64.0% of samples match`; the recording itself gives 37,933 of 58,172 (65.2%), and the graph leaves out boxes narrower than one pixel (`MIN_FRAME_PX`, `host/src/svg.ts`), which the search cannot match | take, mark `search` |
 | "getPageNormal, shows most of those waits beneath it" | 27,919 of the 37,933 devb-eide samples (73.6%) have `getPageNormal` on the stack | `ntoflame fold` of the take's `before.nfl` |
 | "right only 79.7 percent of the time" | `variant=nohold ... phase_agree=0.797`, 2,000 samples, FAIL | `evidence/probes/p5-nohold-2cpu.log` |
 | "pauses each thread until it stops" | `variant=hold+wait ... phase_agree=0.999`, PASS | `evidence/probes/p5-hold-2cpu.log` |
 | "keep more database pages cached" | suggestion 1 of the live model call, its Try line: raise `PRAGMA cache_size` "so pages stay cached" | take, marks `sug-head`, `sug-try` |
 | "one hundred thousand pages" | `./speedtest1 ... --cachesize 100000` | take, mark `fix-start` |
-| "getPageNormal falls from 63.0 to 0.7 percent" | the diff's `getPageNormal` row: `63.0% 0.7%` | take, mark `getpage-row` |
+| "getPageNormal falls from 63 to 0.7 percent" | the diff's `getPageNormal` row: `63.0% 0.7%` | take, mark `getpage-row` |
 | "17,263 samples instead of 58,172" | the diff's header: `58,172 samples` before, `17,263 samples` after | take, mark `counts` |
 | "70 percent of its time in one function" | `nftarget spin` is built to spend 70% in `spin_a` and 30% in `spin_b` | `probes/nftarget.c` |
 | "ntoflame reports 69.4 percent" | `69.4% (68.1 to 70.6) spin_a` | take, mark `spin-report` |
-| "the program's own clock measures 70.0 percent" | `share_a` on the program's truth line | take, mark `truth` |
+| "the program's own clock measures 70 percent" | `share_a` on the program's truth line | take, mark `truth` |
 | the close card's 70.0% for a true 70% | 70.0% (69.1 to 70.9; 6,929 of 9,896 samples) | `evidence/accuracy/2cpu/summary.md` |
 | the close card's 99.9% of waits labelled | 9,963 of 9,971 samples `[REPLY: waiting on nftarget]` | `evidence/accuracy/2cpu/summary.md` |
 | the close card's 63% of samples in page reads, under 1% after one change | `getPageNormal` 61.5% to 63.3% before (mean 62.55%), 0.3% to 0.6% after, in four pairs | `evidence/explain-rerun*/diff.txt` |

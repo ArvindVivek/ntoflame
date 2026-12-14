@@ -1,1 +1,2313 @@
-{}
+{
+ "mode": "recording",
+ "fps": 30,
+ "tempo": 1.0615,
+ "totalSeconds": 174.167,
+ "scenes": {
+  "instant": {
+   "start": 0,
+   "end": 13.933333333333334,
+   "narration": "A SQLite benchmark is started on a QNX 8.0 target, and the right pane then reads its thread state with pidin. Each line is true for one instant; none says where the time goes.",
+   "lead": 0.7,
+   "take": 12.67,
+   "rec": {
+    "from": 0.63,
+    "to": 14.06
+   },
+   "words": [
+    [
+     0.76,
+     0.975
+    ],
+    [
+     0.975,
+     1.37
+    ],
+    [
+     1.37,
+     2.23
+    ],
+    [
+     2.23,
+     2.48
+    ],
+    [
+     2.48,
+     3.25
+    ],
+    [
+     3.25,
+     3.3
+    ],
+    [
+     3.3,
+     3.39
+    ],
+    [
+     3.39,
+     3.66
+    ],
+    [
+     3.66,
+     4.52
+    ],
+    [
+     4.52,
+     5.099
+    ],
+    [
+     5.277,
+     5.48
+    ],
+    [
+     5.48,
+     5.65
+    ],
+    [
+     5.65,
+     5.93
+    ],
+    [
+     5.93,
+     6.25
+    ],
+    [
+     6.25,
+     6.39
+    ],
+    [
+     6.39,
+     6.71
+    ],
+    [
+     6.71,
+     7.02
+    ],
+    [
+     7.02,
+     7.14
+    ],
+    [
+     7.14,
+     7.85
+    ],
+    [
+     7.85,
+     8.369
+    ],
+    [
+     8.369,
+     8.945
+    ],
+    [
+     9.267,
+     9.7
+    ],
+    [
+     9.7,
+     9.98
+    ],
+    [
+     9.98,
+     10.12
+    ],
+    [
+     10.12,
+     10.41
+    ],
+    [
+     10.41,
+     10.66
+    ],
+    [
+     10.66,
+     10.82
+    ],
+    [
+     10.82,
+     11.227
+    ],
+    [
+     11.652,
+     11.73
+    ],
+    [
+     11.73,
+     12.01
+    ],
+    [
+     12.01,
+     12.36
+    ],
+    [
+     12.36,
+     12.61
+    ],
+    [
+     12.61,
+     12.85
+    ],
+    [
+     12.85,
+     13.25
+    ]
+   ],
+   "sentences": [
+    {
+     "text": "A SQLite benchmark is started on a QNX 8.0 target, and the right pane then reads its thread state with pidin.",
+     "start": 0.76,
+     "end": 8.945,
+     "w0": 0,
+     "w1": 21
+    },
+    {
+     "text": "Each line is true for one instant; none says where the time goes.",
+     "start": 9.267,
+     "end": 13.25,
+     "w0": 21,
+     "w1": 34
+    }
+   ],
+   "cues": [
+    {
+     "start": 0.7666666666666667,
+     "end": 5.266666666666667,
+     "lines": [
+      "A SQLite benchmark is",
+      "started on a QNX 8.0 target,"
+     ]
+    },
+    {
+     "start": 5.266666666666667,
+     "end": 9.266666666666667,
+     "lines": [
+      "and the right pane then reads",
+      "its thread state with pidin."
+     ]
+    },
+    {
+     "start": 9.266666666666667,
+     "end": 13.566666666666666,
+     "lines": [
+      "Each line is true for one instant;",
+      "none says where the time goes."
+     ]
+    }
+   ]
+  },
+  "record": {
+   "start": 13.933333333333334,
+   "end": 35.03333333333333,
+   "narration": "Momentics profiles QNX programs inside the IDE. ntoflame works from a terminal: one command records the whole run. A small agent on the target samples every thread while the benchmark runs. When the run ends, the recording returns to the host: 58,172 samples at 499 a second.",
+   "lead": 0.35,
+   "take": 20.202,
+   "rec": {
+    "from": 16,
+    "to": 37.44
+   },
+   "words": [
+    [
+     0.41,
+     0.98
+    ],
+    [
+     0.98,
+     1.624
+    ],
+    [
+     1.624,
+     2.02
+    ],
+    [
+     2.02,
+     2.65
+    ],
+    [
+     2.65,
+     3.22
+    ],
+    [
+     3.22,
+     3.5
+    ],
+    [
+     3.5,
+     3.862
+    ],
+    [
+     4.184,
+     5.03
+    ],
+    [
+     5.03,
+     5.38
+    ],
+    [
+     5.38,
+     5.57
+    ],
+    [
+     5.57,
+     5.63
+    ],
+    [
+     5.63,
+     6.075
+    ],
+    [
+     6.541,
+     6.641
+    ],
+    [
+     6.641,
+     6.79
+    ],
+    [
+     6.79,
+     7.33
+    ],
+    [
+     7.33,
+     7.47
+    ],
+    [
+     7.47,
+     7.81
+    ],
+    [
+     7.81,
+     8.347
+    ],
+    [
+     8.809,
+     8.867
+    ],
+    [
+     8.867,
+     8.963
+    ],
+    [
+     8.963,
+     9.06
+    ],
+    [
+     9.06,
+     9.26
+    ],
+    [
+     9.26,
+     9.42
+    ],
+    [
+     9.42,
+     9.87
+    ],
+    [
+     9.87,
+     10.42
+    ],
+    [
+     10.42,
+     10.7
+    ],
+    [
+     10.7,
+     11.13
+    ],
+    [
+     11.13,
+     11.49
+    ],
+    [
+     11.49,
+     11.7
+    ],
+    [
+     11.7,
+     12.4
+    ],
+    [
+     12.4,
+     12.876
+    ],
+    [
+     13.27,
+     13.356
+    ],
+    [
+     13.356,
+     13.433
+    ],
+    [
+     13.433,
+     13.51
+    ],
+    [
+     13.51,
+     13.89
+    ],
+    [
+     13.89,
+     14.08
+    ],
+    [
+     14.08,
+     14.65
+    ],
+    [
+     14.65,
+     15.09
+    ],
+    [
+     15.09,
+     15.21
+    ],
+    [
+     15.21,
+     15.48
+    ],
+    [
+     15.48,
+     16.123
+    ],
+    [
+     16.413,
+     17.63
+    ],
+    [
+     17.63,
+     18.35
+    ],
+    [
+     18.35,
+     18.64
+    ],
+    [
+     18.64,
+     19.46
+    ],
+    [
+     19.46,
+     19.56
+    ],
+    [
+     19.56,
+     20.432
+    ]
+   ],
+   "sentences": [
+    {
+     "text": "Momentics profiles QNX programs inside the IDE.",
+     "start": 0.41,
+     "end": 3.862,
+     "w0": 0,
+     "w1": 7
+    },
+    {
+     "text": "ntoflame works from a terminal: one command records the whole run.",
+     "start": 4.184,
+     "end": 8.347,
+     "w0": 7,
+     "w1": 18
+    },
+    {
+     "text": "A small agent on the target samples every thread while the benchmark runs.",
+     "start": 8.809,
+     "end": 12.876,
+     "w0": 18,
+     "w1": 31
+    },
+    {
+     "text": "When the run ends, the recording returns to the host: 58,172 samples at 499 a second.",
+     "start": 13.27,
+     "end": 20.432,
+     "w0": 31,
+     "w1": 47
+    }
+   ],
+   "cues": [
+    {
+     "start": 14.333333333333334,
+     "end": 18.133333333333333,
+     "lines": [
+      "Momentics profiles QNX",
+      "programs inside the IDE."
+     ]
+    },
+    {
+     "start": 18.133333333333333,
+     "end": 22.733333333333334,
+     "lines": [
+      "ntoflame works from a terminal:",
+      "one command records the whole run."
+     ]
+    },
+    {
+     "start": 22.733333333333334,
+     "end": 27.2,
+     "lines": [
+      "A small agent on the target samples",
+      "every thread while the benchmark runs."
+     ]
+    },
+    {
+     "start": 27.2,
+     "end": 29.133333333333333,
+     "lines": [
+      "When the run ends,",
+      "the recording returns to"
+     ]
+    },
+    {
+     "start": 29.133333333333333,
+     "end": 34.666666666666664,
+     "lines": [
+      "the host: 58,172 samples at 499 a second."
+     ]
+    }
+   ]
+  },
+  "report": {
+   "start": 35.03333333333333,
+   "end": 53.333333333333336,
+   "narration": "ntoflame report turns the recording into text, giving every thread state and wait a share of the samples with a 95 percent range. The largest wait comes first: a message sent to devb-eide, the disk driver, blocked 52.2 percent of all samples.",
+   "lead": 0.35,
+   "take": 17.398,
+   "rec": {
+    "from": 39.7,
+    "to": 58.15
+   },
+   "words": [
+    [
+     0.41,
+     0.93
+    ],
+    [
+     0.93,
+     1.32
+    ],
+    [
+     1.32,
+     1.65
+    ],
+    [
+     1.65,
+     1.84
+    ],
+    [
+     1.84,
+     2.43
+    ],
+    [
+     2.43,
+     2.69
+    ],
+    [
+     2.69,
+     3.029
+    ],
+    [
+     3.478,
+     3.72
+    ],
+    [
+     3.72,
+     4.09
+    ],
+    [
+     4.09,
+     4.25
+    ],
+    [
+     4.25,
+     4.79
+    ],
+    [
+     4.79,
+     5.063
+    ],
+    [
+     5.063,
+     5.37
+    ],
+    [
+     5.37,
+     5.482
+    ],
+    [
+     5.482,
+     5.67
+    ],
+    [
+     5.67,
+     5.78
+    ],
+    [
+     5.78,
+     6
+    ],
+    [
+     6,
+     6.5
+    ],
+    [
+     6.5,
+     6.78
+    ],
+    [
+     6.78,
+     6.85
+    ],
+    [
+     6.85,
+     7.136
+    ],
+    [
+     7.136,
+     7.4
+    ],
+    [
+     7.4,
+     8.021
+    ],
+    [
+     8.567,
+     8.872
+    ],
+    [
+     8.872,
+     9.328
+    ],
+    [
+     9.328,
+     9.67
+    ],
+    [
+     9.67,
+     10.302
+    ],
+    [
+     10.302,
+     10.74
+    ],
+    [
+     10.74,
+     11.09
+    ],
+    [
+     11.09,
+     11.55
+    ],
+    [
+     11.55,
+     12.02
+    ],
+    [
+     12.02,
+     12.15
+    ],
+    [
+     12.15,
+     13.27
+    ],
+    [
+     13.27,
+     13.57
+    ],
+    [
+     13.57,
+     13.613
+    ],
+    [
+     13.613,
+     13.665
+    ],
+    [
+     14.07,
+     15.11
+    ],
+    [
+     15.11,
+     15.802
+    ],
+    [
+     15.802,
+     16.29
+    ],
+    [
+     16.29,
+     16.47
+    ],
+    [
+     16.47,
+     16.74
+    ],
+    [
+     16.74,
+     17.628
+    ]
+   ],
+   "sentences": [
+    {
+     "text": "ntoflame report turns the recording into text, giving every thread state and wait a share of the samples with a 95 percent range.",
+     "start": 0.41,
+     "end": 8.021,
+     "w0": 0,
+     "w1": 23
+    },
+    {
+     "text": "The largest wait comes first: a message sent to devb-eide, the disk driver, blocked 52.2 percent of all samples.",
+     "start": 8.567,
+     "end": 17.628,
+     "w0": 23,
+     "w1": 42
+    }
+   ],
+   "cues": [
+    {
+     "start": 35.43333333333333,
+     "end": 39.3,
+     "lines": [
+      "ntoflame report turns the recording",
+      "into text, giving every thread"
+     ]
+    },
+    {
+     "start": 39.3,
+     "end": 43.6,
+     "lines": [
+      "state and wait a share of the",
+      "samples with a 95 percent range."
+     ]
+    },
+    {
+     "start": 43.6,
+     "end": 48.3,
+     "lines": [
+      "The largest wait comes first:",
+      "a message sent to devb-eide,"
+     ]
+    },
+    {
+     "start": 48.3,
+     "end": 52.96666666666667,
+     "lines": [
+      "the disk driver,",
+      "blocked 52.2 percent of all samples."
+     ]
+    }
+   ]
+  },
+  "graph": {
+   "start": 53.333333333333336,
+   "end": 73.2,
+   "narration": "The same recording opens as a flame graph in the browser, where blocked time is drawn in blue-gray and labeled with the process it waits for. A search for devb-eide lights about two thirds of the samples, and a click on the function that reads database pages, getPageNormal, shows most of them beneath it.",
+   "lead": 0.35,
+   "take": 18.968,
+   "rec": {
+    "from": 60.12,
+    "to": 80.24
+   },
+   "words": [
+    [
+     0.41,
+     0.59
+    ],
+    [
+     0.59,
+     0.75
+    ],
+    [
+     0.75,
+     1.31
+    ],
+    [
+     1.31,
+     1.57
+    ],
+    [
+     1.57,
+     1.68
+    ],
+    [
+     1.68,
+     1.73
+    ],
+    [
+     1.73,
+     2.07
+    ],
+    [
+     2.07,
+     2.39
+    ],
+    [
+     2.39,
+     2.47
+    ],
+    [
+     2.47,
+     2.64
+    ],
+    [
+     2.64,
+     3.03
+    ],
+    [
+     3.305,
+     3.43
+    ],
+    [
+     3.43,
+     4.04
+    ],
+    [
+     4.04,
+     4.25
+    ],
+    [
+     4.25,
+     4.4
+    ],
+    [
+     4.4,
+     4.77
+    ],
+    [
+     4.77,
+     5.032
+    ],
+    [
+     5.032,
+     5.52
+    ],
+    [
+     5.52,
+     5.818
+    ],
+    [
+     5.818,
+     6.38
+    ],
+    [
+     6.38,
+     6.428
+    ],
+    [
+     6.428,
+     6.47
+    ],
+    [
+     6.47,
+     6.91
+    ],
+    [
+     6.91,
+     7.15
+    ],
+    [
+     7.15,
+     7.693
+    ],
+    [
+     7.693,
+     7.861
+    ],
+    [
+     8.271,
+     8.511
+    ],
+    [
+     8.511,
+     8.95
+    ],
+    [
+     8.95,
+     9.3
+    ],
+    [
+     9.3,
+     10.34
+    ],
+    [
+     10.34,
+     11.14
+    ],
+    [
+     11.14,
+     11.564
+    ],
+    [
+     11.564,
+     11.903
+    ],
+    [
+     11.903,
+     12.37
+    ],
+    [
+     12.37,
+     12.59
+    ],
+    [
+     12.59,
+     12.75
+    ],
+    [
+     12.75,
+     13.056
+    ],
+    [
+     13.421,
+     13.53
+    ],
+    [
+     13.53,
+     13.676
+    ],
+    [
+     13.676,
+     13.92
+    ],
+    [
+     13.92,
+     14.004
+    ],
+    [
+     14.004,
+     14.1
+    ],
+    [
+     14.1,
+     14.56
+    ],
+    [
+     14.56,
+     14.84
+    ],
+    [
+     14.84,
+     15.185
+    ],
+    [
+     15.185,
+     15.93
+    ],
+    [
+     15.93,
+     16.295
+    ],
+    [
+     16.633,
+     17.443
+    ],
+    [
+     17.754,
+     17.81
+    ],
+    [
+     17.81,
+     18.08
+    ],
+    [
+     18.08,
+     18.2
+    ],
+    [
+     18.2,
+     18.46
+    ],
+    [
+     18.46,
+     18.91
+    ],
+    [
+     18.91,
+     19.198
+    ]
+   ],
+   "sentences": [
+    {
+     "text": "The same recording opens as a flame graph in the browser, where blocked time is drawn in blue-gray and labeled with the process it waits for.",
+     "start": 0.41,
+     "end": 7.861,
+     "w0": 0,
+     "w1": 26
+    },
+    {
+     "text": "A search for devb-eide lights about two thirds of the samples, and a click on the function that reads database pages, getPageNormal, shows most of them beneath it.",
+     "start": 8.271,
+     "end": 19.198,
+     "w0": 26,
+     "w1": 54
+    }
+   ],
+   "cues": [
+    {
+     "start": 53.733333333333334,
+     "end": 57.36666666666667,
+     "lines": [
+      "The same recording opens as a flame",
+      "graph in the browser, where blocked"
+     ]
+    },
+    {
+     "start": 57.36666666666667,
+     "end": 61.6,
+     "lines": [
+      "time is drawn in blue-gray and labeled",
+      "with the process it waits for."
+     ]
+    },
+    {
+     "start": 61.6,
+     "end": 65.23333333333333,
+     "lines": [
+      "A search for devb-eide lights about two"
+     ]
+    },
+    {
+     "start": 65.23333333333333,
+     "end": 67.43333333333334,
+     "lines": [
+      "thirds of the samples, and a click on the"
+     ]
+    },
+    {
+     "start": 67.43333333333334,
+     "end": 69.96666666666667,
+     "lines": [
+      "function that reads database pages,"
+     ]
+    },
+    {
+     "start": 69.96666666666667,
+     "end": 72.83333333333333,
+     "lines": [
+      "getPageNormal,",
+      "shows most of them beneath it."
+     ]
+    }
+   ]
+  },
+  "why-qnx": {
+   "start": 73.2,
+   "end": 93.63333333333334,
+   "narration": "A file read on QNX is a message to the driver, so the kernel records which process each blocked thread waits on, which the agent reads from the process file system. Registers read while a thread runs were right only 79.7 percent of the time, so the agent stops each thread first.",
+   "lead": 0.35,
+   "take": 19.517,
+   "rec": {
+    "from": 82.29,
+    "to": 102.99
+   },
+   "words": [
+    [
+     0.41,
+     0.538
+    ],
+    [
+     0.538,
+     0.73
+    ],
+    [
+     0.73,
+     1.04
+    ],
+    [
+     1.04,
+     1.19
+    ],
+    [
+     1.19,
+     1.51
+    ],
+    [
+     1.51,
+     1.569
+    ],
+    [
+     1.569,
+     1.62
+    ],
+    [
+     1.62,
+     2.16
+    ],
+    [
+     2.16,
+     2.31
+    ],
+    [
+     2.31,
+     2.54
+    ],
+    [
+     2.54,
+     3.339
+    ],
+    [
+     3.762,
+     3.856
+    ],
+    [
+     3.856,
+     3.963
+    ],
+    [
+     3.963,
+     4.11
+    ],
+    [
+     4.11,
+     4.67
+    ],
+    [
+     4.67,
+     5.07
+    ],
+    [
+     5.07,
+     5.63
+    ],
+    [
+     5.63,
+     5.994
+    ],
+    [
+     5.994,
+     6.48
+    ],
+    [
+     6.48,
+     6.7
+    ],
+    [
+     6.7,
+     6.97
+    ],
+    [
+     6.97,
+     7.203
+    ],
+    [
+     7.66,
+     7.795
+    ],
+    [
+     7.795,
+     7.904
+    ],
+    [
+     7.904,
+     8.04
+    ],
+    [
+     8.04,
+     8.36
+    ],
+    [
+     8.36,
+     8.63
+    ],
+    [
+     8.63,
+     8.96
+    ],
+    [
+     8.96,
+     9.3
+    ],
+    [
+     9.3,
+     9.64
+    ],
+    [
+     9.64,
+     10.239
+    ],
+    [
+     11.05,
+     11.09
+    ],
+    [
+     11.09,
+     11.48
+    ],
+    [
+     11.48,
+     11.97
+    ],
+    [
+     11.97,
+     12.19
+    ],
+    [
+     12.19,
+     12.66
+    ],
+    [
+     12.66,
+     13.077
+    ],
+    [
+     13.077,
+     13.495
+    ],
+    [
+     13.495,
+     13.958
+    ],
+    [
+     13.958,
+     14.849
+    ],
+    [
+     14.849,
+     15.16
+    ],
+    [
+     15.16,
+     15.38
+    ],
+    [
+     15.38,
+     15.73
+    ],
+    [
+     15.73,
+     15.86
+    ],
+    [
+     15.86,
+     16.46
+    ],
+    [
+     16.46,
+     16.63
+    ],
+    [
+     16.63,
+     16.92
+    ],
+    [
+     16.92,
+     17.41
+    ],
+    [
+     17.41,
+     18.29
+    ],
+    [
+     18.29,
+     18.34
+    ],
+    [
+     18.34,
+     18.88
+    ],
+    [
+     18.88,
+     19.747
+    ]
+   ],
+   "sentences": [
+    {
+     "text": "A file read on QNX is a message to the driver, so the kernel records which process each blocked thread waits on, which the agent reads from the process file system.",
+     "start": 0.41,
+     "end": 10.239,
+     "w0": 0,
+     "w1": 31
+    },
+    {
+     "text": "Registers read while a thread runs were right only 79.7 percent of the time, so the agent stops each thread first.",
+     "start": 11.05,
+     "end": 19.747,
+     "w0": 31,
+     "w1": 52
+    }
+   ],
+   "cues": [
+    {
+     "start": 73.6,
+     "end": 76.96666666666667,
+     "lines": [
+      "A file read on QNX is a",
+      "message to the driver,"
+     ]
+    },
+    {
+     "start": 76.96666666666667,
+     "end": 78.83333333333333,
+     "lines": [
+      "so the kernel records which process"
+     ]
+    },
+    {
+     "start": 78.83333333333333,
+     "end": 81.1,
+     "lines": [
+      "each blocked thread waits on, which the"
+     ]
+    },
+    {
+     "start": 81.1,
+     "end": 83.73333333333333,
+     "lines": [
+      "agent reads from the process file system."
+     ]
+    },
+    {
+     "start": 84.23333333333333,
+     "end": 88.36666666666666,
+     "lines": [
+      "Registers read while a thread",
+      "runs were right only 79.7"
+     ]
+    },
+    {
+     "start": 88.36666666666666,
+     "end": 93.23333333333333,
+     "lines": [
+      "percent of the time,",
+      "so the agent stops each thread first."
+     ]
+    }
+   ]
+  },
+  "explain": {
+   "start": 93.63333333333334,
+   "end": 111.46666666666667,
+   "narration": "ntoflame explain sends only the text report, not the recording, to a model in a live model call, and checks each suggestion's share against the report. Its first suggestion is to keep more database pages cached, so that fewer are read from disk.",
+   "lead": 0.35,
+   "take": 16.948,
+   "rec": {
+    "from": 105.34,
+    "to": 123.32
+   },
+   "words": [
+    [
+     0.41,
+     1.393
+    ],
+    [
+     1.393,
+     2.301
+    ],
+    [
+     2.301,
+     2.4
+    ],
+    [
+     2.4,
+     2.76
+    ],
+    [
+     2.76,
+     3.03
+    ],
+    [
+     3.03,
+     3.41
+    ],
+    [
+     3.41,
+     3.8
+    ],
+    [
+     4.01,
+     4.15
+    ],
+    [
+     4.15,
+     4.29
+    ],
+    [
+     4.29,
+     4.88
+    ],
+    [
+     5.043,
+     5.22
+    ],
+    [
+     5.22,
+     5.28
+    ],
+    [
+     5.28,
+     5.63
+    ],
+    [
+     5.63,
+     5.79
+    ],
+    [
+     5.79,
+     5.87
+    ],
+    [
+     5.87,
+     6.11
+    ],
+    [
+     6.11,
+     6.41
+    ],
+    [
+     6.41,
+     6.741
+    ],
+    [
+     7.211,
+     7.383
+    ],
+    [
+     7.383,
+     7.62
+    ],
+    [
+     7.62,
+     8.46
+    ],
+    [
+     8.46,
+     9.1
+    ],
+    [
+     9.1,
+     9.56
+    ],
+    [
+     9.56,
+     10.21
+    ],
+    [
+     10.21,
+     10.55
+    ],
+    [
+     10.55,
+     10.847
+    ],
+    [
+     11.26,
+     11.65
+    ],
+    [
+     11.65,
+     12.01
+    ],
+    [
+     12.01,
+     12.792
+    ],
+    [
+     12.792,
+     13.08
+    ],
+    [
+     13.08,
+     13.34
+    ],
+    [
+     13.34,
+     13.44
+    ],
+    [
+     13.44,
+     13.72
+    ],
+    [
+     13.72,
+     14.569
+    ],
+    [
+     14.569,
+     14.72
+    ],
+    [
+     14.72,
+     15.435
+    ],
+    [
+     15.788,
+     15.912
+    ],
+    [
+     15.912,
+     16.072
+    ],
+    [
+     16.072,
+     16.25
+    ],
+    [
+     16.25,
+     16.401
+    ],
+    [
+     16.401,
+     16.57
+    ],
+    [
+     16.57,
+     16.88
+    ],
+    [
+     16.88,
+     17.178
+    ]
+   ],
+   "sentences": [
+    {
+     "text": "ntoflame explain sends only the text report, not the recording, to a model in a live model call, and checks each suggestion's share against the report.",
+     "start": 0.41,
+     "end": 10.847,
+     "w0": 0,
+     "w1": 26
+    },
+    {
+     "text": "Its first suggestion is to keep more database pages cached, so that fewer are read from disk.",
+     "start": 11.26,
+     "end": 17.178,
+     "w0": 26,
+     "w1": 43
+    }
+   ],
+   "cues": [
+    {
+     "start": 94.03333333333333,
+     "end": 99.26666666666667,
+     "lines": [
+      "ntoflame explain sends only the text report,",
+      "not the recording, to a model"
+     ]
+    },
+    {
+     "start": 99.26666666666667,
+     "end": 104.9,
+     "lines": [
+      "in a live model call, and checks each",
+      "suggestion's share against the report."
+     ]
+    },
+    {
+     "start": 104.9,
+     "end": 108.2,
+     "lines": [
+      "Its first suggestion is",
+      "to keep more database"
+     ]
+    },
+    {
+     "start": 108.2,
+     "end": 111.1,
+     "lines": [
+      "pages cached,",
+      "so that fewer are read from disk."
+     ]
+    }
+   ]
+  },
+  "change": {
+   "start": 111.46666666666667,
+   "end": 131.2,
+   "narration": "The benchmark is recorded again with one option changed, a page cache of one hundred thousand pages, and ntoflame diff then compares the two recordings function by function. The largest change is in the function that reads the pages: getPageNormal falls from 63 to 0.7 percent.",
+   "lead": 0.35,
+   "take": 18.818,
+   "rec": {
+    "from": 124.97,
+    "to": 144.93
+   },
+   "words": [
+    [
+     0.41,
+     1.19
+    ],
+    [
+     1.19,
+     1.28
+    ],
+    [
+     1.28,
+     1.43
+    ],
+    [
+     1.43,
+     2.05
+    ],
+    [
+     2.05,
+     2.43
+    ],
+    [
+     2.43,
+     2.74
+    ],
+    [
+     2.74,
+     2.97
+    ],
+    [
+     2.97,
+     3.44
+    ],
+    [
+     3.44,
+     4.008
+    ],
+    [
+     4.518,
+     4.559
+    ],
+    [
+     4.559,
+     4.62
+    ],
+    [
+     4.62,
+     4.98
+    ],
+    [
+     4.98,
+     5.255
+    ],
+    [
+     5.255,
+     5.569
+    ],
+    [
+     5.569,
+     6.04
+    ],
+    [
+     6.04,
+     6.55
+    ],
+    [
+     6.55,
+     7.118
+    ],
+    [
+     7.318,
+     7.574
+    ],
+    [
+     7.574,
+     7.99
+    ],
+    [
+     7.99,
+     8.6
+    ],
+    [
+     8.6,
+     8.64
+    ],
+    [
+     8.64,
+     8.99
+    ],
+    [
+     8.99,
+     9.15
+    ],
+    [
+     9.15,
+     9.34
+    ],
+    [
+     9.34,
+     9.86
+    ],
+    [
+     9.86,
+     10.3
+    ],
+    [
+     10.3,
+     10.43
+    ],
+    [
+     10.43,
+     11.149
+    ],
+    [
+     11.72,
+     11.964
+    ],
+    [
+     11.964,
+     12.33
+    ],
+    [
+     12.33,
+     12.4
+    ],
+    [
+     12.4,
+     12.57
+    ],
+    [
+     12.57,
+     13.207
+    ],
+    [
+     13.207,
+     13.383
+    ],
+    [
+     13.383,
+     13.67
+    ],
+    [
+     13.67,
+     14.01
+    ],
+    [
+     14.01,
+     14.42
+    ],
+    [
+     14.42,
+     14.68
+    ],
+    [
+     14.68,
+     15.062
+    ],
+    [
+     15.383,
+     16.42
+    ],
+    [
+     16.42,
+     16.85
+    ],
+    [
+     16.85,
+     17.19
+    ],
+    [
+     17.19,
+     17.78
+    ],
+    [
+     17.78,
+     17.95
+    ],
+    [
+     17.95,
+     18.521
+    ],
+    [
+     18.521,
+     19.048
+    ]
+   ],
+   "sentences": [
+    {
+     "text": "The benchmark is recorded again with one option changed, a page cache of one hundred thousand pages, and ntoflame diff then compares the two recordings function by function.",
+     "start": 0.41,
+     "end": 11.149,
+     "w0": 0,
+     "w1": 28
+    },
+    {
+     "text": "The largest change is in the function that reads the pages: getPageNormal falls from 63 to 0.7 percent.",
+     "start": 11.72,
+     "end": 19.048,
+     "w0": 28,
+     "w1": 46
+    }
+   ],
+   "cues": [
+    {
+     "start": 111.86666666666666,
+     "end": 114.43333333333334,
+     "lines": [
+      "The benchmark is recorded again with one"
+     ]
+    },
+    {
+     "start": 114.43333333333334,
+     "end": 117.5,
+     "lines": [
+      "option changed,",
+      "a page cache of one hundred"
+     ]
+    },
+    {
+     "start": 117.5,
+     "end": 120.46666666666667,
+     "lines": [
+      "thousand pages,",
+      "and ntoflame diff then compares"
+     ]
+    },
+    {
+     "start": 120.46666666666667,
+     "end": 123.2,
+     "lines": [
+      "the two recordings function by function."
+     ]
+    },
+    {
+     "start": 123.2,
+     "end": 126.83333333333333,
+     "lines": [
+      "The largest change is in the",
+      "function that reads the pages:"
+     ]
+    },
+    {
+     "start": 126.83333333333333,
+     "end": 130.8,
+     "lines": [
+      "getPageNormal falls",
+      "from 63 to 0.7 percent."
+     ]
+    }
+   ]
+  },
+  "before-after": {
+   "start": 131.2,
+   "end": 144.2,
+   "narration": "The two flame graphs show the same benchmark before and after. The second run needed 17,263 samples instead of 58,172, with far fewer disk reads.",
+   "lead": 0.35,
+   "take": 12.086,
+   "rec": {
+    "from": 147.82,
+    "to": 160.64
+   },
+   "words": [
+    [
+     0.41,
+     0.56
+    ],
+    [
+     0.56,
+     0.82
+    ],
+    [
+     0.82,
+     1.12
+    ],
+    [
+     1.12,
+     1.55
+    ],
+    [
+     1.55,
+     1.952
+    ],
+    [
+     1.952,
+     2.04
+    ],
+    [
+     2.04,
+     2.32
+    ],
+    [
+     2.32,
+     3.09
+    ],
+    [
+     3.09,
+     3.46
+    ],
+    [
+     3.46,
+     3.68
+    ],
+    [
+     3.68,
+     3.995
+    ],
+    [
+     4.395,
+     4.59
+    ],
+    [
+     4.59,
+     5.12
+    ],
+    [
+     5.12,
+     5.39
+    ],
+    [
+     5.39,
+     5.95
+    ],
+    [
+     5.95,
+     7.46
+    ],
+    [
+     7.46,
+     8.37
+    ],
+    [
+     8.37,
+     8.92
+    ],
+    [
+     8.92,
+     9.14
+    ],
+    [
+     9.14,
+     10.74
+    ],
+    [
+     11,
+     11.4
+    ],
+    [
+     11.4,
+     11.61
+    ],
+    [
+     11.61,
+     11.873
+    ],
+    [
+     11.873,
+     12.11
+    ],
+    [
+     12.11,
+     12.316
+    ]
+   ],
+   "sentences": [
+    {
+     "text": "The two flame graphs show the same benchmark before and after.",
+     "start": 0.41,
+     "end": 3.995,
+     "w0": 0,
+     "w1": 11
+    },
+    {
+     "text": "The second run needed 17,263 samples instead of 58,172, with far fewer disk reads.",
+     "start": 4.395,
+     "end": 12.316,
+     "w0": 11,
+     "w1": 25
+    }
+   ],
+   "cues": [
+    {
+     "start": 131.6,
+     "end": 135.6,
+     "lines": [
+      "The two flame graphs show the",
+      "same benchmark before and after."
+     ]
+    },
+    {
+     "start": 135.6,
+     "end": 140.13333333333333,
+     "lines": [
+      "The second run needed",
+      "17,263 samples instead"
+     ]
+    },
+    {
+     "start": 140.13333333333333,
+     "end": 143.8,
+     "lines": [
+      "of 58,172, with far fewer disk reads."
+     ]
+    }
+   ]
+  },
+  "known": {
+   "start": 144.2,
+   "end": 157.86666666666667,
+   "narration": "A last test has a known answer: a planted program pinned to one processor spends 70 percent of its time in one function. ntoflame reports 69.4 percent, and the program's own clock measures 70 percent.",
+   "lead": 0.35,
+   "take": 12.761,
+   "rec": {
+    "from": 162.91,
+    "to": 176.46
+   },
+   "words": [
+    [
+     0.41,
+     0.582
+    ],
+    [
+     0.582,
+     0.84
+    ],
+    [
+     0.84,
+     1.21
+    ],
+    [
+     1.21,
+     1.29
+    ],
+    [
+     1.29,
+     1.37
+    ],
+    [
+     1.37,
+     1.76
+    ],
+    [
+     1.76,
+     2.188
+    ],
+    [
+     2.339,
+     2.51
+    ],
+    [
+     2.51,
+     2.94
+    ],
+    [
+     2.94,
+     3.38
+    ],
+    [
+     3.38,
+     3.64
+    ],
+    [
+     3.64,
+     3.73
+    ],
+    [
+     3.73,
+     3.89
+    ],
+    [
+     3.89,
+     4.98
+    ],
+    [
+     4.98,
+     5.25
+    ],
+    [
+     5.25,
+     5.676
+    ],
+    [
+     5.676,
+     6.07
+    ],
+    [
+     6.07,
+     6.15
+    ],
+    [
+     6.15,
+     6.4
+    ],
+    [
+     6.4,
+     6.53
+    ],
+    [
+     6.53,
+     6.67
+    ],
+    [
+     6.67,
+     6.88
+    ],
+    [
+     6.88,
+     7.425
+    ],
+    [
+     7.945,
+     8.34
+    ],
+    [
+     8.34,
+     8.8
+    ],
+    [
+     8.8,
+     9.699
+    ],
+    [
+     9.699,
+     10.333
+    ],
+    [
+     10.67,
+     10.781
+    ],
+    [
+     10.781,
+     10.891
+    ],
+    [
+     10.891,
+     11.07
+    ],
+    [
+     11.07,
+     11.29
+    ],
+    [
+     11.29,
+     11.68
+    ],
+    [
+     11.68,
+     12.29
+    ],
+    [
+     12.29,
+     12.655
+    ],
+    [
+     12.655,
+     12.991
+    ]
+   ],
+   "sentences": [
+    {
+     "text": "A last test has a known answer: a planted program pinned to one processor spends 70 percent of its time in one function.",
+     "start": 0.41,
+     "end": 7.425,
+     "w0": 0,
+     "w1": 23
+    },
+    {
+     "text": "ntoflame reports 69.4 percent, and the program's own clock measures 70 percent.",
+     "start": 7.945,
+     "end": 12.991,
+     "w0": 23,
+     "w1": 35
+    }
+   ],
+   "cues": [
+    {
+     "start": 144.6,
+     "end": 147.93333333333334,
+     "lines": [
+      "A last test has a known answer:",
+      "a planted program pinned to"
+     ]
+    },
+    {
+     "start": 147.93333333333334,
+     "end": 152.13333333333333,
+     "lines": [
+      "one processor spends 70 percent",
+      "of its time in one function."
+     ]
+    },
+    {
+     "start": 152.13333333333333,
+     "end": 154.86666666666667,
+     "lines": [
+      "ntoflame reports 69.4 percent,"
+     ]
+    },
+    {
+     "start": 154.86666666666667,
+     "end": 157.5,
+     "lines": [
+      "and the program's own",
+      "clock measures 70 percent."
+     ]
+    }
+   ]
+  },
+  "close": {
+   "start": 157.86666666666667,
+   "end": 174.16666666666666,
+   "narration": "These are shares of samples, not timings, measured in a QNX 8.0 virtual machine, and each figure is in the repository's evidence folder. ntoflame is open source under the Apache 2.0 license.",
+   "lead": 0.35,
+   "take": 12.749,
+   "rec": {
+    "from": 179.08,
+    "to": 192.6
+   },
+   "words": [
+    [
+     0.41,
+     0.78
+    ],
+    [
+     0.78,
+     0.83
+    ],
+    [
+     0.83,
+     1.18
+    ],
+    [
+     1.18,
+     1.31
+    ],
+    [
+     1.31,
+     1.96
+    ],
+    [
+     1.96,
+     2.2
+    ],
+    [
+     2.2,
+     2.89
+    ],
+    [
+     2.89,
+     3.33
+    ],
+    [
+     3.33,
+     3.47
+    ],
+    [
+     3.47,
+     3.55
+    ],
+    [
+     3.55,
+     4.19
+    ],
+    [
+     4.19,
+     4.67
+    ],
+    [
+     4.67,
+     5.05
+    ],
+    [
+     5.05,
+     5.639
+    ],
+    [
+     5.922,
+     5.98
+    ],
+    [
+     5.98,
+     6.209
+    ],
+    [
+     6.209,
+     6.49
+    ],
+    [
+     6.49,
+     6.73
+    ],
+    [
+     6.73,
+     6.81
+    ],
+    [
+     6.81,
+     7.05
+    ],
+    [
+     7.05,
+     8.01
+    ],
+    [
+     8.01,
+     8.66
+    ],
+    [
+     8.66,
+     9.154
+    ],
+    [
+     9.77,
+     9.881
+    ],
+    [
+     9.881,
+     9.94
+    ],
+    [
+     9.94,
+     10.23
+    ],
+    [
+     10.23,
+     10.66
+    ],
+    [
+     10.66,
+     11.02
+    ],
+    [
+     11.02,
+     11.34
+    ],
+    [
+     11.34,
+     11.66
+    ],
+    [
+     11.66,
+     12.29
+    ],
+    [
+     12.29,
+     12.979
+    ]
+   ],
+   "sentences": [
+    {
+     "text": "These are shares of samples, not timings, measured in a QNX 8.0 virtual machine, and each figure is in the repository's evidence folder.",
+     "start": 0.41,
+     "end": 9.154,
+     "w0": 0,
+     "w1": 23
+    },
+    {
+     "text": "ntoflame is open source under the Apache 2.0 license.",
+     "start": 9.77,
+     "end": 12.979,
+     "w0": 23,
+     "w1": 32
+    }
+   ],
+   "cues": [
+    {
+     "start": 158.26666666666668,
+     "end": 162.93333333333334,
+     "lines": [
+      "These are shares of samples, not timings,",
+      "measured in a QNX 8.0 virtual"
+     ]
+    },
+    {
+     "start": 162.93333333333334,
+     "end": 167.63333333333333,
+     "lines": [
+      "machine, and each figure is in",
+      "the repository's evidence folder."
+     ]
+    },
+    {
+     "start": 167.63333333333333,
+     "end": 171.13333333333333,
+     "lines": [
+      "ntoflame is open source under",
+      "the Apache 2.0 license."
+     ]
+    }
+   ]
+  }
+ }
+}
