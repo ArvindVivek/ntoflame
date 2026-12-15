@@ -43,3 +43,6 @@ tests/fixtures/local/
 .DS_Store
 .vscode/
 *.swp
+
+# The video for YouTube: too big for git, rebuilt from video/
+submission/*.mp4

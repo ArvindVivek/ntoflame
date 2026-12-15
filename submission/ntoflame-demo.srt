@@ -1,0 +1,208 @@
+1
+00:00:00,767 --> 00:00:05,267
+A SQLite benchmark is
+started on a QNX 8.0 target,
+
+2
+00:00:05,267 --> 00:00:09,267
+and the right pane then reads
+its thread state with pidin.
+
+3
+00:00:09,267 --> 00:00:13,567
+Each line is true for one instant;
+none says where the time goes.
+
+4
+00:00:14,333 --> 00:00:18,133
+Momentics profiles QNX
+programs inside the IDE.
+
+5
+00:00:18,133 --> 00:00:22,733
+ntoflame works from a terminal:
+one command records the whole run.
+
+6
+00:00:22,733 --> 00:00:27,200
+A small agent on the target samples
+every thread while the benchmark runs.
+
+7
+00:00:27,200 --> 00:00:29,133
+When the run ends,
+the recording returns to
+
+8
+00:00:29,133 --> 00:00:34,667
+the host: 58,172 samples at 499 a second.
+
+9
+00:00:35,433 --> 00:00:39,300
+ntoflame report turns the recording
+into text, giving every thread
+
+10
+00:00:39,300 --> 00:00:43,600
+state and wait a share of the
+samples with a 95 percent range.
+
+11
+00:00:43,600 --> 00:00:48,300
+The largest wait comes first:
+a message sent to devb-eide,
+
+12
+00:00:48,300 --> 00:00:52,967
+the disk driver,
+blocked 52.2 percent of all samples.
+
+13
+00:00:53,733 --> 00:00:57,367
+The same recording opens as a flame
+graph in the browser, where blocked
+
+14
+00:00:57,367 --> 00:01:01,600
+time is drawn in blue-gray and labeled
+with the process it waits for.
+
+15
+00:01:01,600 --> 00:01:05,233
+A search for devb-eide lights about two
+
+16
+00:01:05,233 --> 00:01:07,433
+thirds of the samples, and a click on the
+
+17
+00:01:07,433 --> 00:01:09,967
+function that reads database pages,
+
+18
+00:01:09,967 --> 00:01:12,833
+getPageNormal,
+shows most of them beneath it.
+
+19
+00:01:13,600 --> 00:01:16,967
+A file read on QNX is a
+message to the driver,
+
+20
+00:01:16,967 --> 00:01:18,833
+so the kernel records which process
+
+21
+00:01:18,833 --> 00:01:21,100
+each blocked thread waits on, which the
+
+22
+00:01:21,100 --> 00:01:23,733
+agent reads from the process file system.
+
+23
+00:01:24,233 --> 00:01:28,367
+Registers read while a thread
+runs were right only 79.7
+
+24
+00:01:28,367 --> 00:01:33,233
+percent of the time,
+so the agent stops each thread first.
+
+25
+00:01:34,033 --> 00:01:39,267
+ntoflame explain sends only the text report,
+not the recording, to a model
+
+26
+00:01:39,267 --> 00:01:44,900
+in a live model call, and checks each
+suggestion's share against the report.
+
+27
+00:01:44,900 --> 00:01:48,200
+Its first suggestion is
+to keep more database
+
+28
+00:01:48,200 --> 00:01:51,100
+pages cached,
+so that fewer are read from disk.
+
+29
+00:01:51,867 --> 00:01:54,433
+The benchmark is recorded again with one
+
+30
+00:01:54,433 --> 00:01:57,500
+option changed,
+a page cache of one hundred
+
+31
+00:01:57,500 --> 00:02:00,467
+thousand pages,
+and ntoflame diff then compares
+
+32
+00:02:00,467 --> 00:02:03,200
+the two recordings function by function.
+
+33
+00:02:03,200 --> 00:02:06,833
+The largest change is in the
+function that reads the pages:
+
+34
+00:02:06,833 --> 00:02:10,800
+getPageNormal falls
+from 63 to 0.7 percent.
+
+35
+00:02:11,600 --> 00:02:15,600
+The two flame graphs show the
+same benchmark before and after.
+
+36
+00:02:15,600 --> 00:02:20,133
+The second run needed
+17,263 samples instead
+
+37
+00:02:20,133 --> 00:02:23,800
+of 58,172, with far fewer disk reads.
+
+38
+00:02:24,600 --> 00:02:27,933
+A last test has a known answer:
+a planted program pinned to
+
+39
+00:02:27,933 --> 00:02:32,133
+one processor spends 70 percent
+of its time in one function.
+
+40
+00:02:32,133 --> 00:02:34,867
+ntoflame reports 69.4 percent,
+
+41
+00:02:34,867 --> 00:02:37,500
+and the program's own
+clock measures 70 percent.
+
+42
+00:02:38,267 --> 00:02:42,933
+These are shares of samples, not timings,
+measured in a QNX 8.0 virtual
+
+43
+00:02:42,933 --> 00:02:47,633
+machine, and each figure is in
+the repository's evidence folder.
+
+44
+00:02:47,633 --> 00:02:51,133
+ntoflame is open source under
+the Apache 2.0 license.

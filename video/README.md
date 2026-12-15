@@ -20,7 +20,7 @@ browser on the first render and ships its own ffmpeg. The fonts come from npm.
 cd video
 npm ci
 npm run render        # writes out/ntoflame-demo-draft.mp4 (1920x1080, 30 fps, H.264)
-npm run thumbnail     # writes ../media/thumbnail.png (1280x720)
+npm run thumbnail     # writes ../submission/youtube-thumbnail.png (1280x720)
 npm run frames        # optional: review frames every 5 s into out/frames/
 npm run audit         # optional: layout audit of every frame (text size, margins, spills, overlaps); prints "audit: clean"
 npm run studio        # optional: preview and scrub in the browser
@@ -162,7 +162,7 @@ The take shows its own live values. A callout that quotes the take reads the val
 
 `media/screenshots/` holds eight frames of this cut, rendered with captions off (as the voiced film plays):
 975, 1370, 1820, 2691, 2950, 3740, 4670 and 5100 (record, report, search, register reads, live model call,
-one change, known answer, the close). `media/devpost/gallery-01.png` to `-08.png` are the same frames centred
+one change, known answer, the close). `submission/gallery-01.png` to `-08.png` are the same frames centred
 on a 1920x1280 canvas in the film's background color (`#110f0d`). After a re-cut, render the frames again with
 `npx remotion still Demo --frame=N --props='{"captions":"off"}'` and keep the order.
 
