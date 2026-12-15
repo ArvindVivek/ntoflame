@@ -2,6 +2,8 @@
 
 Sampling profiler and flame graphs for QNX 8.0 processes, from the command line.
 
+[Demo video](https://youtu.be/_sBCNh_SObM) (under 3 minutes) · [Devpost page](https://devpost.com/software/ntoflame-flame-graphs-for-qnx-8-0)
+
 > Status (2026-12-01): it runs on QNX 8.0. The agent was built with qcc from SDP 8.0 and
 > every result below was recorded on a QNX 8.0.0 x86_64 guest (QEMU with KVM, inside
 > WSL2 on Windows 11). The numbers are from the quiet-machine run of 2026-12-01 (one guest, idle PC, QNX 8.0 x86_64 under QEMU 10.2.1 with KVM inside WSL2 (nested under Hyper-V)); the files

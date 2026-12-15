@@ -171,8 +171,8 @@ The flame graphs behind `flames.sqliteWall` and `flames.spinCpu` (`media/sqlite-
 1. Coordinator: update `video/src/data.ts` and the scene narration from the table above
    (the README, submission form and voiceover script are already updated).
 2. Cut the video (under 3 minutes).
-3. Arvind: make the repo public, paste the video URL into `submission/SUBMISSION.md`, and
-   submit by Dec 14. No PR was opened, no visibility changed.
+3. Done 2026-12-14: the repo is public, the video is on YouTube and the entry is submitted
+   (links in `submission/SUBMISSION.md`).
 
 ## How to work here (for whoever resumes)
 

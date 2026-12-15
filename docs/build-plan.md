@@ -80,8 +80,8 @@ target that exits while recorded no longer hangs (`probes/target-exit-*.txt`); t
    `docs/handoff-open-items.md`, "Numbers the video must update", lists the old and new value
    and the file for each; `video/src/data.ts` is the coordinator's.
 2. Cut the video from `video/clips/` and `docs/voiceover-script.md` (under 3 minutes).
-3. Make the repo public and paste the video URL into `submission/SUBMISSION.md` (Arvind).
-4. W12: submit by Dec 14.
+3. Done: the repo is public and the video URL is in `submission/SUBMISSION.md`.
+4. W12: done, submitted 2026-12-14.
 
 ### Status on 2026-11-30, morning (Windows PC, first pass, before the SDP was installed)
 
